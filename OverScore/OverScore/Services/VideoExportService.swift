@@ -35,7 +35,8 @@ final class VideoExportService {
         }
     }
 
-    func export(match: Match) async throws -> URL {
+    /// - Parameter addWatermark: 無料版の書き出しでは true（右下に「OverScore」を入れる）
+    func export(match: Match, addWatermark: Bool) async throws -> URL {
         let urls = match.videoURLs
         guard !urls.isEmpty else {
             throw ExportError.noVideoTrack
@@ -52,7 +53,8 @@ final class VideoExportService {
         do {
             let url = try await performExport(
                 urls: urls,
-                match: match
+                match: match,
+                addWatermark: addWatermark
             )
             exportedURL = url
             isExporting = false
@@ -96,10 +98,13 @@ final class VideoExportService {
         var frameRate: Double { frameDuration.seconds > 0 ? 1.0 / frameDuration.seconds : 0 }
     }
 
-    static func makePlan(urls: [URL], skipOverlay: Bool) async throws -> ExportPlan {
+    /// - Parameters:
+    ///   - skipOverlay: スコアボードを重ねない
+    ///   - addWatermark: ウォーターマークを重ねる（スコアボードなしでもレイヤー合成が必要になる）
+    static func makePlan(urls: [URL], skipOverlay: Bool, addWatermark: Bool) async throws -> ExportPlan {
         let result = try await VideoCompositionBuilder.build(from: urls)
 
-        if skipOverlay {
+        if skipOverlay && !addWatermark {
             // オーバーレイなし: 素材が出力コーデック（通常 H.264、4K60 等は HEVC）・SDR で揃っていれば
             // Passthrough で高速エクスポート、それ以外は再エンコードして出力を揃える
             let reencodePreset = VideoCompositionBuilder.exportPresetName(
@@ -117,7 +122,7 @@ final class VideoExportService {
             )
         }
 
-        // オーバーレイ合成は重いので高フレームレート素材は 60fps に丸める
+        // レイヤー合成は重いので高フレームレート素材は 60fps に丸める
         let frameDuration = VideoCompositionBuilder.clampedFrameDuration(result.frameDuration)
         return ExportPlan(
             result: result,
@@ -150,8 +155,8 @@ final class VideoExportService {
 
     // MARK: - Core Export Pipeline
 
-    private func performExport(urls: [URL], match: Match) async throws -> URL {
-        let plan = try await Self.makePlan(urls: urls, skipOverlay: match.skipOverlay)
+    private func performExport(urls: [URL], match: Match, addWatermark: Bool) async throws -> URL {
+        let plan = try await Self.makePlan(urls: urls, skipOverlay: match.skipOverlay, addWatermark: addWatermark)
         let result = plan.result
 
         // 構築中にキャンセルされていたらここで脱出
@@ -167,7 +172,7 @@ final class VideoExportService {
             .appendingPathComponent("OverScore_\(UUID().uuidString)")
             .appendingPathExtension("mp4")
 
-        if match.skipOverlay {
+        if match.skipOverlay && !addWatermark {
             guard let session = AVAssetExportSession(
                 asset: result.composition,
                 presetName: plan.presetName
@@ -201,26 +206,7 @@ final class VideoExportService {
             }
         }
 
-        // オーバーレイあり: 通常エクスポート
-        let videoDuration = result.duration.seconds
-
-        let style = match.scoreboardStyle
-        let config = ScoreboardLayerBuilder.Config(
-            homeTeamName: match.homeTeamName,
-            awayTeamName: match.awayTeamName,
-            events: match.sortedEvents,
-            style: style,
-            videoSize: videoSize,
-            videoDuration: videoDuration,
-            timerSegments: match.timerSegments,
-            homeTeamColor: style.homeTeamColor.flatMap { UIColor($0).cgColor },
-            awayTeamColor: style.awayTeamColor.flatMap { UIColor($0).cgColor },
-            matchInfo: match.matchInfo,
-            pkKicks: match.pkKicks,
-            penaltyTimers: match.penaltyTimers,
-            timeouts: match.timeouts
-        )
-
+        // レイヤー合成あり（スコアボードとウォーターマークのどちらか、または両方）
         let parentLayer = CALayer()
         parentLayer.frame = CGRect(origin: .zero, size: videoSize)
         parentLayer.isGeometryFlipped = true
@@ -229,8 +215,12 @@ final class VideoExportService {
         videoLayer.frame = CGRect(origin: .zero, size: videoSize)
         parentLayer.addSublayer(videoLayer)
 
-        let overlayLayer = ScoreboardLayerBuilder.buildOverlayLayer(config: config)
-        parentLayer.addSublayer(overlayLayer)
+        if !match.skipOverlay {
+            parentLayer.addSublayer(Self.makeScoreboardLayer(match: match, result: result))
+        }
+        if addWatermark {
+            parentLayer.addSublayer(WatermarkLayerBuilder.buildLayer(videoSize: videoSize))
+        }
 
         let videoComposition = VideoCompositionBuilder.makeVideoComposition(
             result: result,
@@ -269,6 +259,30 @@ final class VideoExportService {
         default:
             throw ExportError.exportFailed("Unexpected status: \(session.status.rawValue)")
         }
+    }
+
+    private static func makeScoreboardLayer(match: Match, result: VideoCompositionBuilder.Result) -> CALayer {
+        let videoSize = result.videoSize
+        let videoDuration = result.duration.seconds
+
+        let style = match.scoreboardStyle
+        let config = ScoreboardLayerBuilder.Config(
+            homeTeamName: match.homeTeamName,
+            awayTeamName: match.awayTeamName,
+            events: match.sortedEvents,
+            style: style,
+            videoSize: videoSize,
+            videoDuration: videoDuration,
+            timerSegments: match.timerSegments,
+            homeTeamColor: style.homeTeamColor.flatMap { UIColor($0).cgColor },
+            awayTeamColor: style.awayTeamColor.flatMap { UIColor($0).cgColor },
+            matchInfo: match.matchInfo,
+            pkKicks: match.pkKicks,
+            penaltyTimers: match.penaltyTimers,
+            timeouts: match.timeouts
+        )
+
+        return ScoreboardLayerBuilder.buildOverlayLayer(config: config)
     }
 
     // MARK: - Background Task

@@ -4,6 +4,7 @@ import SwiftData
 @main
 struct OverScoreApp: App {
     let container: ModelContainer
+    @State private var entitlements = EntitlementStore()
 
     init() {
         do {
@@ -18,6 +19,7 @@ struct OverScoreApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
+                .environment(entitlements)
         }
         .modelContainer(container)
     }

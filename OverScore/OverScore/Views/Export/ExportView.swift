@@ -3,11 +3,16 @@ import AVKit
 
 struct ExportView: View {
     @Environment(Router.self) private var router
+    @Environment(EntitlementStore.self) private var entitlements
     let match: Match
     @State private var viewModel: ExportViewModel?
     @State private var player: AVPlayer?
     @State private var videoAspectRatio: CGFloat = 16.0 / 9.0
     @State private var hasStarted = false
+    @State private var showPaywall = false
+
+    /// 無料版はウォーターマークを入れて書き出す
+    private var addWatermark: Bool { !entitlements.isPro }
 
     var body: some View {
         Group {
@@ -48,6 +53,9 @@ struct ExportView: View {
         .onDisappear {
             player?.pause()
         }
+        .sheet(isPresented: $showPaywall) {
+            ProPaywallView()
+        }
     }
 
     private func confirmationView(vm: ExportViewModel) -> some View {
@@ -68,15 +76,21 @@ struct ExportView: View {
                 Divider()
                 summaryRow(label: String(localized: "スコアボード"), value: match.skipOverlay ? String(localized: "なし（動画のみ結合）") : String(localized: "あり"))
                 Divider()
+                summaryRow(label: String(localized: "ウォーターマーク"), value: addWatermark ? String(localized: "あり") : String(localized: "なし（Pro）"))
+                Divider()
                 outputPreviewRows(vm: vm)
             }
             .padding()
             .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
             .frame(maxWidth: 400)
 
+            if addWatermark {
+                proUpsellButton(text: String(localized: "Pro ならウォーターマークなしで書き出せます"))
+            }
+
             Button {
                 hasStarted = true
-                vm.startExport()
+                vm.startExport(addWatermark: addWatermark)
             } label: {
                 Label("エクスポート開始", systemImage: "square.and.arrow.up")
                     .font(.headline)
@@ -89,7 +103,18 @@ struct ExportView: View {
             Spacer()
         }
         .padding()
-        .task { await vm.loadOutputPreview() }
+        // Pro になったら（購入・復元）ウォーターマークなしの条件で見積もり直す
+        .task(id: addWatermark) { await vm.loadOutputPreview(addWatermark: addWatermark) }
+    }
+
+    private func proUpsellButton(text: String) -> some View {
+        Button {
+            showPaywall = true
+        } label: {
+            Label(text, systemImage: "star.circle")
+                .font(.subheadline)
+        }
+        .buttonStyle(.bordered)
     }
 
     /// エクスポート後の動画の見込み（解像度・FPS・予想サイズ）
@@ -224,6 +249,22 @@ struct ExportView: View {
                     .foregroundStyle(.red)
             }
 
+            if vm.exportedWithWatermark {
+                if entitlements.isPro {
+                    // 書き出した後に Pro を購入した場合
+                    Button {
+                        player?.pause()
+                        player = nil
+                        vm.startExport(addWatermark: false)
+                    } label: {
+                        Label("ウォーターマークなしで書き出し直す", systemImage: "arrow.clockwise")
+                    }
+                    .buttonStyle(.bordered)
+                } else {
+                    proUpsellButton(text: String(localized: "Pro でウォーターマークを消す"))
+                }
+            }
+
             Spacer(minLength: 0)
         }
         .onAppear {
@@ -244,7 +285,7 @@ struct ExportView: View {
                 .font(.headline)
 
             Button("再開する") {
-                viewModel?.startExport()
+                viewModel?.startExport(addWatermark: addWatermark)
             }
             .buttonStyle(.borderedProminent)
 
@@ -269,7 +310,7 @@ struct ExportView: View {
                 .multilineTextAlignment(.center)
 
             Button("再試行") {
-                viewModel?.startExport()
+                viewModel?.startExport(addWatermark: addWatermark)
             }
             .buttonStyle(.borderedProminent)
 

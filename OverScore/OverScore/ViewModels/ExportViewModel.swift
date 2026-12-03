@@ -21,21 +21,34 @@ final class ExportViewModel {
 
     private(set) var outputPreview: OutputPreview?
     private(set) var isLoadingOutputPreview = false
+    /// outputPreview をどちらの条件で見積もったか（Pro になったら見積もり直す）
+    private var outputPreviewHasWatermark: Bool?
+
+    /// 最後に開始した書き出しにウォーターマークを入れたか
+    private(set) var exportedWithWatermark = false
 
     init(match: Match) {
         self.match = match
     }
 
-    func loadOutputPreview() async {
-        guard outputPreview == nil, !isLoadingOutputPreview else { return }
+    func loadOutputPreview(addWatermark: Bool) async {
+        guard outputPreviewHasWatermark != addWatermark else { return }
+        // 見積もり中に条件が変わった場合（Pro を購入した等）は、呼び出し元の .task(id:) がキャンセルして呼び直す
         isLoadingOutputPreview = true
-        defer { isLoadingOutputPreview = false }
+        outputPreview = nil
 
         guard let plan = try? await VideoExportService.makePlan(
             urls: match.videoURLs,
-            skipOverlay: match.skipOverlay
-        ) else { return }
+            skipOverlay: match.skipOverlay,
+            addWatermark: addWatermark
+        ) else {
+            if !Task.isCancelled { isLoadingOutputPreview = false }
+            return
+        }
         let fileSize = await VideoExportService.estimatedFileSize(for: plan)
+        guard !Task.isCancelled else { return }
+        isLoadingOutputPreview = false
+        outputPreviewHasWatermark = addWatermark
         outputPreview = OutputPreview(
             renderSize: plan.renderSize,
             frameRate: plan.frameRate,
@@ -56,10 +69,14 @@ final class ExportViewModel {
         return false
     }
 
-    func startExport() {
+    func startExport(addWatermark: Bool) {
+        cleanupExportedFile()
+        savedToPhotos = false
+        saveError = nil
+        exportedWithWatermark = addWatermark
         Task {
             do {
-                _ = try await exportService.export(match: match)
+                _ = try await exportService.export(match: match, addWatermark: addWatermark)
             } catch {
                 // Error is captured in exportService.error
             }
