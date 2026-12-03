@@ -5,6 +5,8 @@ import Photos
 @Observable
 final class ExportViewModel {
     let match: Match
+    /// ハイライトを書き出すか（false なら試合全体）
+    let isHighlight: Bool
     let exportService = VideoExportService()
 
     var showShareSheet = false
@@ -17,6 +19,8 @@ final class ExportViewModel {
         let frameRate: Double
         /// 見積もれなかった場合は nil
         let estimatedFileSize: Int64?
+        /// 書き出す動画の長さ（秒）
+        let duration: TimeInterval
     }
 
     private(set) var outputPreview: OutputPreview?
@@ -27,8 +31,14 @@ final class ExportViewModel {
     /// 最後に開始した書き出しにウォーターマークを入れたか
     private(set) var exportedWithWatermark = false
 
-    init(match: Match) {
+    init(match: Match, isHighlight: Bool = false) {
         self.match = match
+        self.isHighlight = isHighlight
+    }
+
+    /// 無料版（ウォーターマークあり）はハイライトの切り出す長さを既定値に固定する
+    private func content(addWatermark: Bool) -> VideoExportService.Content {
+        isHighlight ? .highlight(isPro: !addWatermark) : .fullMatch
     }
 
     func loadOutputPreview(addWatermark: Bool) async {
@@ -40,7 +50,11 @@ final class ExportViewModel {
         guard let plan = try? await VideoExportService.makePlan(
             urls: match.videoURLs,
             skipOverlay: match.skipOverlay,
-            addWatermark: addWatermark
+            addWatermark: addWatermark,
+            highlightClips: VideoExportService.highlightClipsProvider(
+                match: match,
+                content: content(addWatermark: addWatermark)
+            )
         ) else {
             if !Task.isCancelled { isLoadingOutputPreview = false }
             return
@@ -52,7 +66,8 @@ final class ExportViewModel {
         outputPreview = OutputPreview(
             renderSize: plan.renderSize,
             frameRate: plan.frameRate,
-            estimatedFileSize: fileSize
+            estimatedFileSize: fileSize,
+            duration: plan.result.duration.seconds
         )
     }
 
@@ -76,7 +91,11 @@ final class ExportViewModel {
         exportedWithWatermark = addWatermark
         Task {
             do {
-                _ = try await exportService.export(match: match, addWatermark: addWatermark)
+                _ = try await exportService.export(
+                    match: match,
+                    content: content(addWatermark: addWatermark),
+                    addWatermark: addWatermark
+                )
             } catch {
                 // Error is captured in exportService.error
             }

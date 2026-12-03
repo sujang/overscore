@@ -198,6 +198,13 @@ struct MatchDetailView: View {
                     Label("スコアボード設定", systemImage: "paintbrush")
                 }
                 .disabled(match.skipOverlay)
+
+                Button {
+                    router.navigate(to: .highlightEditor(match))
+                } label: {
+                    Label("ハイライト作成", systemImage: "sparkles")
+                }
+                .disabled(match.videoURLs.isEmpty)
             } header: {
                 Text("アクション")
             } footer: {

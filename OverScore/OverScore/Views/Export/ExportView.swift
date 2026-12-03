@@ -5,6 +5,8 @@ struct ExportView: View {
     @Environment(Router.self) private var router
     @Environment(EntitlementStore.self) private var entitlements
     let match: Match
+    /// ハイライトを書き出すか（false なら試合全体）
+    var isHighlight: Bool = false
     @State private var viewModel: ExportViewModel?
     @State private var player: AVPlayer?
     @State private var videoAspectRatio: CGFloat = 16.0 / 9.0
@@ -28,7 +30,7 @@ struct ExportView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .navigationTitle("エクスポート")
+        .navigationTitle(isHighlight ? String(localized: "ハイライトのエクスポート") : String(localized: "エクスポート"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -74,6 +76,10 @@ struct ExportView: View {
                 Divider()
                 summaryRow(label: String(localized: "動画"), value: String(localized: "\(match.videoURLs.count)本"))
                 Divider()
+                if isHighlight {
+                    summaryRow(label: String(localized: "内容"), value: String(localized: "ハイライト"))
+                    Divider()
+                }
                 summaryRow(label: String(localized: "スコアボード"), value: match.skipOverlay ? String(localized: "なし（動画のみ結合）") : String(localized: "あり"))
                 Divider()
                 summaryRow(label: String(localized: "ウォーターマーク"), value: addWatermark ? String(localized: "あり") : String(localized: "なし（Pro）"))
@@ -123,6 +129,11 @@ struct ExportView: View {
         let preview = vm.outputPreview
         let placeholder = vm.isLoadingOutputPreview ? String(localized: "計算中...") : "—"
 
+        summaryRow(
+            label: String(localized: "長さ"),
+            value: preview.map { TimeFormatting.format(seconds: $0.duration) } ?? placeholder
+        )
+        Divider()
         summaryRow(
             label: String(localized: "解像度"),
             value: preview.map { "\(Int($0.renderSize.width))×\(Int($0.renderSize.height))" } ?? placeholder
@@ -320,6 +331,6 @@ struct ExportView: View {
 
     private func prepareViewModel() {
         guard viewModel == nil else { return }
-        viewModel = ExportViewModel(match: match)
+        viewModel = ExportViewModel(match: match, isHighlight: isHighlight)
     }
 }

@@ -5,6 +5,7 @@ struct ScoreEditorView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(Router.self) private var router
+    @Environment(EntitlementStore.self) private var entitlements
     @Bindable var match: Match
     @State private var playerVM: PlayerViewModel?
     @State private var videoAspectRatio: CGFloat = 16.0 / 9.0
@@ -24,6 +25,10 @@ struct ScoreEditorView: View {
     @State private var liveDisplayTime: TimeInterval = 0
     /// ライブタイマーのリセット確認（計測中の経過時間を誤って失わないため）
     @State private var showResetConfirm = false
+
+    /// ハイライト用マーカーを追加した直後の通知表示
+    @State private var markerToastID: UUID?
+    @State private var showPaywall = false
 
     private var currentTime: TimeInterval {
         playerVM?.currentTime ?? 0
@@ -55,6 +60,15 @@ struct ScoreEditorView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
+            if playerVM != nil {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        addHighlightMarker()
+                    } label: {
+                        Label("ハイライトのマーカーを付ける", systemImage: "star")
+                    }
+                }
+            }
             ToolbarItem(placement: .confirmationAction) {
                 Button("完了") {
                     playerVM?.pause()
@@ -63,6 +77,20 @@ struct ScoreEditorView: View {
                     router.navigate(to: .matchDetail(match))
                 }
             }
+        }
+        .overlay(alignment: .top) {
+            if markerToastID != nil {
+                Label(String(localized: "マーカーを付けました（\(match.highlightMarkers.count)）"), systemImage: "star.fill")
+                    .font(.subheadline.bold())
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(Capsule().fill(.regularMaterial))
+                    .padding(.top, 8)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .sheet(isPresented: $showPaywall) {
+            ProPaywallView()
         }
         .onAppear {
             setupPlayer()
@@ -284,6 +312,25 @@ struct ScoreEditorView: View {
         .background(RoundedRectangle(cornerRadius: 12).fill(.quaternary))
     }
 
+    /// 再生位置にハイライト用のマーカーを付ける（無料版は試合ごとに上限あり）
+    private func addHighlightMarker() {
+        guard let playerVM else { return }
+        if !entitlements.isPro && match.highlightMarkers.count >= HighlightSettings.freeMarkerLimit {
+            showPaywall = true
+            return
+        }
+        match.highlightMarkers.append(HighlightMarker(timestamp: playerVM.currentTime))
+
+        let id = UUID()
+        withAnimation { markerToastID = id }
+        Task {
+            try? await Task.sleep(for: .seconds(1.5))
+            if markerToastID == id {
+                withAnimation { markerToastID = nil }
+            }
+        }
+    }
+
     private func videoWithOverlay(playerVM: PlayerViewModel) -> some View {
         ZoomableView {
             videoFrame(playerVM: playerVM)
@@ -296,29 +343,11 @@ struct ScoreEditorView: View {
             VideoPlayerView(player: playerVM.player)
                 .background(.black)
 
-            let currentTime = playerVM.currentTime
-            let score = match.scoreAt(time: currentTime)
-            let timerSeg = match.activeTimerSegment(at: currentTime)
-            ScoreboardPreviewView(
-                homeTeamName: match.homeTeamName,
-                awayTeamName: match.awayTeamName,
-                homeScore: score.home,
-                awayScore: score.away,
-                style: match.scoreboardStyle,
-                currentPeriodLabel: match.currentPeriodLabel(at: currentTime),
-                matchInfo: match.matchInfo,
-                pkKicks: match.pkKicksAt(time: currentTime),
-                videoAspectRatio: videoAspectRatio,
-                timerShowPlusPrefix: timerSeg?.showPlusPrefix ?? false,
-                timerDisplayColor: timerSeg?.timerColorHex.flatMap { Color(hex: $0) },
-                penaltyTimers: match.penaltyTimers,
-                timeouts: match.timeouts,
-                timerSegments: match.timerSegments,
-                currentVideoTime: currentTime,
-                homeSetCount: match.effectiveSetCount(at: currentTime, for: .home),
-                awaySetCount: match.effectiveSetCount(at: currentTime, for: .away)
+            MatchScoreboardOverlay(
+                match: match,
+                time: playerVM.currentTime,
+                videoAspectRatio: videoAspectRatio
             )
-            .allowsHitTesting(false)
         }
     }
 

@@ -40,6 +40,11 @@ final class PlayerViewModel {
         return PlayerViewModel(playerItem: item)
     }
 
+    /// 組み立て済みのコンポジション（ハイライトなど）を再生する
+    static func create(composition: AVComposition) -> PlayerViewModel {
+        PlayerViewModel(playerItem: AVPlayerItem(asset: composition))
+    }
+
     deinit {
         if let timeObserver {
             player.removeTimeObserver(timeObserver)

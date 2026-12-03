@@ -62,9 +62,14 @@ struct ProPaywallView: View {
                 detail: String(localized: "右下の「OverScore」表示が入らなくなります")
             )
             featureRow(
+                icon: "film.stack",
+                title: String(localized: "ハイライト作成をもっと自由に"),
+                detail: String(localized: "切り出す長さを調整でき、マーカーを何個でも付けられます（無料版は1試合3個まで）")
+            )
+            featureRow(
                 icon: "sparkles",
                 title: String(localized: "今後追加する Pro 機能"),
-                detail: String(localized: "ハイライト動画の作成などの新機能も追加料金なしで使えます")
+                detail: String(localized: "これから追加する Pro 機能も追加料金なしで使えます")
             )
         }
         .padding()

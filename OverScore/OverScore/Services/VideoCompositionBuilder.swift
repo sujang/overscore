@@ -114,6 +114,53 @@ enum VideoCompositionBuilder {
         )
     }
 
+    // MARK: - Highlight Composition
+
+    /// 試合全体のコンポジションから区間を切り出してつなぐ
+    static func buildHighlight(from source: Result, clips: [HighlightClip]) throws -> Result {
+        let composition = AVMutableComposition()
+        guard let videoTrack = composition.addMutableTrack(
+            withMediaType: .video,
+            preferredTrackID: kCMPersistentTrackID_Invalid
+        ) else {
+            throw BuildError.trackCreationFailed
+        }
+
+        // AVMutableComposition のトラックは読み込み済みなので同期で取得できる
+        guard let sourceVideoTrack = source.composition.tracks(withMediaType: .video).first else {
+            throw BuildError.trackCreationFailed
+        }
+        let sourceAudioTrack = source.composition.tracks(withMediaType: .audio).first
+        let audioTrack = sourceAudioTrack == nil ? nil : composition.addMutableTrack(
+            withMediaType: .audio,
+            preferredTrackID: kCMPersistentTrackID_Invalid
+        )
+
+        let timescale: CMTimeScale = 600
+        var cursor = CMTime.zero
+        for clip in clips {
+            let range = CMTimeRange(
+                start: CMTime(seconds: clip.sourceStart, preferredTimescale: timescale),
+                duration: CMTime(seconds: clip.duration, preferredTimescale: timescale)
+            )
+            try videoTrack.insertTimeRange(range, of: sourceVideoTrack, at: cursor)
+            if let sourceAudioTrack, let audioTrack {
+                try audioTrack.insertTimeRange(range, of: sourceAudioTrack, at: cursor)
+            }
+            cursor = CMTimeAdd(cursor, range.duration)
+        }
+
+        // 試合全体のコンポジションは全素材が1本のトラックに入り、最初の素材の向きで補正している。それに合わせる
+        let first = source.segmentTransforms.first
+        return Result(
+            composition: composition,
+            videoSize: source.videoSize,
+            duration: cursor,
+            segmentTransforms: first.map { [(track: videoTrack, transform: $0.transform, naturalSize: $0.naturalSize)] } ?? [],
+            frameDuration: source.frameDuration
+        )
+    }
+
     // MARK: - Video Composition (Layer Instructions)
 
     static func makeVideoComposition(
