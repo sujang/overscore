@@ -60,15 +60,6 @@ struct ScoreEditorView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
-            if playerVM != nil {
-                ToolbarItem(placement: .primaryAction) {
-                    Button {
-                        addHighlightMarker()
-                    } label: {
-                        Label("ハイライトのマーカーを付ける", systemImage: "star")
-                    }
-                }
-            }
             ToolbarItem(placement: .confirmationAction) {
                 Button("完了") {
                     playerVM?.pause()
@@ -115,7 +106,7 @@ struct ScoreEditorView: View {
                 .aspectRatio(videoAspectRatio, contentMode: .fit)
                 .clipped()
 
-            PlaybackControlsView(playerVM: playerVM)
+            PlaybackControlsView(playerVM: playerVM, onAddMarker: addHighlightMarker)
                 .padding(.vertical, 6)
 
             goalTimeline(duration: playerVM.duration)
@@ -148,7 +139,7 @@ struct ScoreEditorView: View {
                         .frame(maxWidth: leftWidth)
                         .clipped()
 
-                    PlaybackControlsView(playerVM: playerVM)
+                    PlaybackControlsView(playerVM: playerVM, onAddMarker: addHighlightMarker)
                         .padding(.vertical, 8)
                         .padding(.horizontal)
 
