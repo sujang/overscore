@@ -191,14 +191,31 @@ struct ScoreEditorView: View {
     @ViewBuilder
     private func goalTimeline(duration: TimeInterval) -> some View {
         let goals = match.scoreEvents.filter { $0.kind == .point }
+        let markers = match.highlightMarkers
         Group {
-            if duration > 0 && !goals.isEmpty {
+            if duration > 0 && (!goals.isEmpty || !markers.isEmpty) {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         RoundedRectangle(cornerRadius: 3)
                             .fill(.quaternary)
                             .frame(height: 6)
                             .frame(maxHeight: .infinity, alignment: .center)
+
+                        // マーカーはゴールの下に描き、重なったときはゴールのタップを優先する
+                        ForEach(markers) { marker in
+                            let ratio = min(max(marker.timestamp / duration, 0), 1)
+                            Image(systemName: "star.fill")
+                                .font(.system(size: 12))
+                                .foregroundStyle(.yellow)
+                                .shadow(color: .black.opacity(0.4), radius: 0.5)
+                                .frame(width: 28, height: 28)
+                                .contentShape(Rectangle())
+                                .position(x: geo.size.width * ratio, y: geo.size.height / 2)
+                                .onTapGesture {
+                                    playerVM?.seek(to: marker.timestamp)
+                                }
+                                .accessibilityLabel("マーカー \(TimeFormatting.format(seconds: marker.timestamp)) へ移動")
+                        }
 
                         ForEach(goals, id: \.id) { goal in
                             let ratio = min(max(goal.timestamp / duration, 0), 1)

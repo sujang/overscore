@@ -6145,6 +6145,28 @@
           }
         }
       }
+    },
+    "マーカー %@ へ移動": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jump to marker at %@"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 마커로 이동"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳转到 %@ 的标记"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
