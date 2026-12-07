@@ -47,7 +47,7 @@ final class VideoExportService {
     }
 
     /// - Parameter addWatermark: 無料版の書き出しでは true（右下に「OverScore」を入れる）
-    func export(match: Match, content: Content = .fullMatch, addWatermark: Bool) async throws -> URL {
+    func export(match: Match, content: Content = .fullMatch, addWatermark: Bool, fadeTransitions: Bool) async throws -> URL {
         let urls = match.videoURLs
         guard !urls.isEmpty else {
             throw ExportError.noVideoTrack
@@ -66,7 +66,8 @@ final class VideoExportService {
                 urls: urls,
                 match: match,
                 content: content,
-                addWatermark: addWatermark
+                addWatermark: addWatermark,
+                fadeTransitions: fadeTransitions
             )
             exportedURL = url
             isExporting = false
@@ -117,19 +118,27 @@ final class VideoExportService {
     /// - Parameters:
     ///   - skipOverlay: スコアボードを重ねない
     ///   - addWatermark: ウォーターマークを重ねる（スコアボードなしでもレイヤー合成が必要になる）
+    ///   - fadeTransitions: 動画（ハイライトなら場面）の切り替わりにブラックフェードを入れる
     ///   - highlightClips: ハイライトの場合、試合全体の長さから区間を求める関数（nil なら試合全体）
     static func makePlan(
         urls: [URL],
         skipOverlay: Bool,
         addWatermark: Bool,
+        fadeTransitions: Bool,
         highlightClips: ((TimeInterval) -> [HighlightClip])? = nil
     ) async throws -> ExportPlan {
-        let fullResult = try await VideoCompositionBuilder.build(from: urls)
+        var fullResult = try await VideoCompositionBuilder.build(from: urls)
+        if !fadeTransitions {
+            fullResult.transitionTimes = []
+        }
 
         if let highlightClips {
             let clips = highlightClips(fullResult.duration.seconds)
             guard !clips.isEmpty else { throw ExportError.noHighlightClips }
-            let result = try VideoCompositionBuilder.buildHighlight(from: fullResult, clips: clips)
+            var result = try VideoCompositionBuilder.buildHighlight(from: fullResult, clips: clips)
+            if !fadeTransitions {
+                result.transitionTimes = []
+            }
             // 区間の切れ目がキーフレームと揃わないため、Passthrough は使わず常に再エンコードする
             let frameDuration = VideoCompositionBuilder.clampedFrameDuration(result.frameDuration)
             return ExportPlan(
@@ -147,7 +156,8 @@ final class VideoExportService {
         let result = fullResult
         if skipOverlay && !addWatermark {
             // オーバーレイなし: 素材が出力コーデック（通常 H.264、4K60 等は HEVC）・SDR で揃っていれば
-            // Passthrough で高速エクスポート、それ以外は再エンコードして出力を揃える
+            // Passthrough で高速エクスポート、それ以外は再エンコードして出力を揃える。
+            // フェードを入れる場合も映像を作り直す必要があるため再エンコードする
             let reencodePreset = VideoCompositionBuilder.exportPresetName(
                 renderSize: result.videoSize,
                 frameDuration: result.frameDuration
@@ -155,7 +165,9 @@ final class VideoExportService {
             let codec = reencodePreset == AVAssetExportPresetHEVCHighestQuality
                 ? kCMVideoCodecType_HEVC
                 : kCMVideoCodecType_H264
-            let passthrough = await VideoCompositionBuilder.canPassthrough(urls: urls, codec: codec)
+            let passthrough = result.transitionTimes.isEmpty
+                ? await VideoCompositionBuilder.canPassthrough(urls: urls, codec: codec)
+                : false
             return ExportPlan(
                 result: result,
                 presetName: passthrough ? AVAssetExportPresetPassthrough : reencodePreset,
@@ -196,11 +208,12 @@ final class VideoExportService {
 
     // MARK: - Core Export Pipeline
 
-    private func performExport(urls: [URL], match: Match, content: Content, addWatermark: Bool) async throws -> URL {
+    private func performExport(urls: [URL], match: Match, content: Content, addWatermark: Bool, fadeTransitions: Bool) async throws -> URL {
         let plan = try await Self.makePlan(
             urls: urls,
             skipOverlay: match.skipOverlay,
             addWatermark: addWatermark,
+            fadeTransitions: fadeTransitions,
             highlightClips: Self.highlightClipsProvider(match: match, content: content)
         )
         let result = plan.result

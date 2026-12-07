@@ -25,8 +25,14 @@ final class ExportViewModel {
 
     private(set) var outputPreview: OutputPreview?
     private(set) var isLoadingOutputPreview = false
-    /// outputPreview をどちらの条件で見積もったか（Pro になったら見積もり直す）
-    private var outputPreviewHasWatermark: Bool?
+    /// 見積もりの条件（Pro になった・フェードを切り替えたら見積もり直す）
+    struct OutputOptions: Equatable, Hashable {
+        let addWatermark: Bool
+        let fadeTransitions: Bool
+    }
+
+    /// outputPreview をどの条件で見積もったか
+    private var outputPreviewOptions: OutputOptions?
 
     /// 最後に開始した書き出しにウォーターマークを入れたか
     private(set) var exportedWithWatermark = false
@@ -41,8 +47,9 @@ final class ExportViewModel {
         isHighlight ? .highlight(isPro: !addWatermark) : .fullMatch
     }
 
-    func loadOutputPreview(addWatermark: Bool) async {
-        guard outputPreviewHasWatermark != addWatermark else { return }
+    func loadOutputPreview(options: OutputOptions) async {
+        guard outputPreviewOptions != options else { return }
+        let addWatermark = options.addWatermark
         // 見積もり中に条件が変わった場合（Pro を購入した等）は、呼び出し元の .task(id:) がキャンセルして呼び直す
         isLoadingOutputPreview = true
         outputPreview = nil
@@ -51,6 +58,7 @@ final class ExportViewModel {
             urls: match.videoURLs,
             skipOverlay: match.skipOverlay,
             addWatermark: addWatermark,
+            fadeTransitions: options.fadeTransitions,
             highlightClips: VideoExportService.highlightClipsProvider(
                 match: match,
                 content: content(addWatermark: addWatermark)
@@ -62,7 +70,7 @@ final class ExportViewModel {
         let fileSize = await VideoExportService.estimatedFileSize(for: plan)
         guard !Task.isCancelled else { return }
         isLoadingOutputPreview = false
-        outputPreviewHasWatermark = addWatermark
+        outputPreviewOptions = options
         outputPreview = OutputPreview(
             renderSize: plan.renderSize,
             frameRate: plan.frameRate,
@@ -84,7 +92,7 @@ final class ExportViewModel {
         return false
     }
 
-    func startExport(addWatermark: Bool) {
+    func startExport(addWatermark: Bool, fadeTransitions: Bool) {
         cleanupExportedFile()
         savedToPhotos = false
         saveError = nil
@@ -94,7 +102,8 @@ final class ExportViewModel {
                 _ = try await exportService.export(
                     match: match,
                     content: content(addWatermark: addWatermark),
-                    addWatermark: addWatermark
+                    addWatermark: addWatermark,
+                    fadeTransitions: fadeTransitions
                 )
             } catch {
                 // Error is captured in exportService.error

@@ -6167,6 +6167,50 @@
           }
         }
       }
+    },
+    "動画の切り替わりをフェード": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fade between videos"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "영상 전환 시 페이드"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "视频切换时淡入淡出"
+          }
+        }
+      }
+    },
+    "場面の切り替わりをフェード": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fade between scenes"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "장면 전환 시 페이드"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "场景切换时淡入淡出"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

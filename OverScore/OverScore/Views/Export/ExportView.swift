@@ -12,9 +12,22 @@ struct ExportView: View {
     @State private var videoAspectRatio: CGFloat = 16.0 / 9.0
     @State private var hasStarted = false
     @State private var showPaywall = false
+    /// 動画の切り替わりにブラックフェードを入れる（次回以降も同じ設定を使う）
+    @AppStorage("exportFadeTransitions") private var fadeTransitions = true
 
     /// 無料版はウォーターマークを入れて書き出す
     private var addWatermark: Bool { !entitlements.isPro }
+
+    /// 切り替わりがある書き出しか（複数の動画、またはハイライト）
+    private var hasTransitions: Bool { isHighlight || match.videoURLs.count > 1 }
+
+    private var outputOptions: ExportViewModel.OutputOptions {
+        .init(addWatermark: addWatermark, fadeTransitions: hasTransitions && fadeTransitions)
+    }
+
+    private func startExport(vm: ExportViewModel, addWatermark: Bool) {
+        vm.startExport(addWatermark: addWatermark, fadeTransitions: hasTransitions && fadeTransitions)
+    }
 
     var body: some View {
         Group {
@@ -84,6 +97,14 @@ struct ExportView: View {
                 Divider()
                 summaryRow(label: String(localized: "ウォーターマーク"), value: addWatermark ? String(localized: "あり") : String(localized: "なし（Pro）"))
                 Divider()
+                if hasTransitions {
+                    Toggle(isOn: $fadeTransitions) {
+                        Text(isHighlight ? String(localized: "場面の切り替わりをフェード") : String(localized: "動画の切り替わりをフェード"))
+                            .foregroundStyle(.secondary)
+                    }
+                    .font(.subheadline)
+                    Divider()
+                }
                 outputPreviewRows(vm: vm)
             }
             .padding()
@@ -96,7 +117,7 @@ struct ExportView: View {
 
             Button {
                 hasStarted = true
-                vm.startExport(addWatermark: addWatermark)
+                startExport(vm: vm, addWatermark: addWatermark)
             } label: {
                 Label("エクスポート開始", systemImage: "square.and.arrow.up")
                     .font(.headline)
@@ -109,8 +130,8 @@ struct ExportView: View {
             Spacer()
         }
         .padding()
-        // Pro になったら（購入・復元）ウォーターマークなしの条件で見積もり直す
-        .task(id: addWatermark) { await vm.loadOutputPreview(addWatermark: addWatermark) }
+        // Pro になったら（購入・復元）、またはフェードを切り替えたら見積もり直す
+        .task(id: outputOptions) { await vm.loadOutputPreview(options: outputOptions) }
     }
 
     private func proUpsellButton(text: String) -> some View {
@@ -266,7 +287,7 @@ struct ExportView: View {
                     Button {
                         player?.pause()
                         player = nil
-                        vm.startExport(addWatermark: false)
+                        startExport(vm: vm, addWatermark: false)
                     } label: {
                         Label("ウォーターマークなしで書き出し直す", systemImage: "arrow.clockwise")
                     }
@@ -296,7 +317,7 @@ struct ExportView: View {
                 .font(.headline)
 
             Button("再開する") {
-                viewModel?.startExport(addWatermark: addWatermark)
+                if let viewModel { startExport(vm: viewModel, addWatermark: addWatermark) }
             }
             .buttonStyle(.borderedProminent)
 
@@ -321,7 +342,7 @@ struct ExportView: View {
                 .multilineTextAlignment(.center)
 
             Button("再試行") {
-                viewModel?.startExport(addWatermark: addWatermark)
+                if let viewModel { startExport(vm: viewModel, addWatermark: addWatermark) }
             }
             .buttonStyle(.borderedProminent)
 

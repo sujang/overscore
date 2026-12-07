@@ -11,6 +11,8 @@ enum VideoCompositionBuilder {
         /// 元動画のフレーム間隔。29.97fps のようなドロップフレームレートを
         /// 1001/30000 の有理数のまま保持する（整数丸めによるコマ重複を防ぐため）。
         let frameDuration: CMTime
+        /// 素材（試合全体なら動画ファイル、ハイライトなら区間）が切り替わる時刻。書き出し時にブラックフェードを入れる
+        var transitionTimes: [CMTime] = []
 
         var nominalFrameRate: Float {
             let seconds = frameDuration.seconds
@@ -58,6 +60,7 @@ enum VideoCompositionBuilder {
         var referenceSize: CGSize?
         var shortestFrameDuration: CMTime?
         var segments: [(track: AVMutableCompositionTrack, transform: CGAffineTransform, naturalSize: CGSize)] = []
+        var transitionTimes: [CMTime] = []
 
         for url in urls {
             let asset = AVURLAsset(url: url)
@@ -99,6 +102,9 @@ enum VideoCompositionBuilder {
                 naturalSize: naturalSize
             ))
 
+            if currentTime > .zero {
+                transitionTimes.append(currentTime)
+            }
             currentTime = CMTimeAdd(currentTime, duration)
         }
 
@@ -110,7 +116,8 @@ enum VideoCompositionBuilder {
             videoSize: videoSize,
             duration: currentTime,
             segmentTransforms: segments,
-            frameDuration: frameDuration
+            frameDuration: frameDuration,
+            transitionTimes: transitionTimes
         )
     }
 
@@ -138,11 +145,15 @@ enum VideoCompositionBuilder {
 
         let timescale: CMTimeScale = 600
         var cursor = CMTime.zero
+        var transitionTimes: [CMTime] = []
         for clip in clips {
             let range = CMTimeRange(
                 start: CMTime(seconds: clip.sourceStart, preferredTimescale: timescale),
                 duration: CMTime(seconds: clip.duration, preferredTimescale: timescale)
             )
+            if cursor > .zero {
+                transitionTimes.append(cursor)
+            }
             try videoTrack.insertTimeRange(range, of: sourceVideoTrack, at: cursor)
             if let sourceAudioTrack, let audioTrack {
                 try audioTrack.insertTimeRange(range, of: sourceAudioTrack, at: cursor)
@@ -157,7 +168,8 @@ enum VideoCompositionBuilder {
             videoSize: source.videoSize,
             duration: cursor,
             segmentTransforms: first.map { [(track: videoTrack, transform: $0.transform, naturalSize: $0.naturalSize)] } ?? [],
-            frameDuration: source.frameDuration
+            frameDuration: source.frameDuration,
+            transitionTimes: transitionTimes
         )
     }
 
@@ -182,12 +194,14 @@ enum VideoCompositionBuilder {
         instruction.timeRange = CMTimeRange(start: .zero, duration: result.duration)
 
         // 最初のセグメントの transform を使用（全セグメント同一トラック）
+        instruction.backgroundColor = CGColor(gray: 0, alpha: 1)
         if let first = result.segmentTransforms.first {
             let layerInstruction = AVMutableVideoCompositionLayerInstruction(assetTrack: first.track)
             layerInstruction.setTransform(
                 correctedTransform(first.transform, naturalSize: first.naturalSize),
                 at: .zero
             )
+            applyBlackFades(to: layerInstruction, result: result)
             instruction.layerInstructions = [layerInstruction]
         }
 
@@ -208,17 +222,59 @@ enum VideoCompositionBuilder {
         let instruction = AVMutableVideoCompositionInstruction()
         instruction.timeRange = CMTimeRange(start: .zero, duration: result.duration)
 
+        instruction.backgroundColor = CGColor(gray: 0, alpha: 1)
         if let first = result.segmentTransforms.first {
             let layerInstruction = AVMutableVideoCompositionLayerInstruction(assetTrack: first.track)
             layerInstruction.setTransform(
                 correctedTransform(first.transform, naturalSize: first.naturalSize),
                 at: .zero
             )
+            applyBlackFades(to: layerInstruction, result: result)
             instruction.layerInstructions = [layerInstruction]
         }
 
         videoComposition.instructions = [instruction]
         return videoComposition
+    }
+
+    // MARK: - Transition
+
+    /// 切り替わりの前後それぞれにかけるフェードの長さ（暗転は合計でこの2倍）
+    static let transitionFadeDuration: TimeInterval = 0.4
+
+    /// 素材の切り替わりで映像を黒にフェードアウト→フェードインさせる。
+    /// 背景（黒）の上で動画の不透明度を変えるだけなので、スコアボードは表示されたまま。
+    private static func applyBlackFades(
+        to layerInstruction: AVMutableVideoCompositionLayerInstruction,
+        result: Result
+    ) {
+        guard !result.transitionTimes.isEmpty else { return }
+        let timescale: CMTimeScale = 600
+        let fade = CMTime(seconds: transitionFadeDuration, preferredTimescale: timescale)
+        // 素材ごとの区切り（先頭・切り替わり・末尾）
+        let edges = [CMTime.zero] + result.transitionTimes + [result.duration]
+
+        for (index, time) in result.transitionTimes.enumerated() {
+            // 短い素材ではフェードが隣の切り替わりと重ならないよう、素材の長さの半分までに抑える
+            let before = CMTimeSubtract(time, edges[index])
+            let after = CMTimeSubtract(edges[index + 2], time)
+            let fadeOut = CMTimeMinimum(fade, CMTimeMultiplyByRatio(before, multiplier: 1, divisor: 2))
+            let fadeIn = CMTimeMinimum(fade, CMTimeMultiplyByRatio(after, multiplier: 1, divisor: 2))
+            if fadeOut > .zero {
+                layerInstruction.setOpacityRamp(
+                    fromStartOpacity: 1,
+                    toEndOpacity: 0,
+                    timeRange: CMTimeRange(start: CMTimeSubtract(time, fadeOut), duration: fadeOut)
+                )
+            }
+            if fadeIn > .zero {
+                layerInstruction.setOpacityRamp(
+                    fromStartOpacity: 0,
+                    toEndOpacity: 1,
+                    timeRange: CMTimeRange(start: time, duration: fadeIn)
+                )
+            }
+        }
     }
 
     // MARK: - Color
