@@ -343,7 +343,42 @@
     }
 
     /* Responsive */
+    /* Pricing */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      max-width: 760px;
+      margin: 0 auto;
+    }
+    .plan-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 28px 24px;
+      border: 1px solid rgba(255,255,255,0.06);
+      text-align: left;
+    }
+    .plan-card.pro { border-color: rgba(52, 199, 89, 0.45); }
+    .plan-card h3 { font-size: 1.2em; margin-bottom: 4px; }
+    .plan-price { font-size: 1.05em; font-weight: 600; color: var(--accent); margin-bottom: 14px; }
+    .plan-card ul { list-style: none; }
+    .plan-card li {
+      font-size: 0.92em;
+      color: var(--text-secondary);
+      padding: 6px 0 6px 22px;
+      position: relative;
+    }
+    .plan-card li::before { content: "\2713"; position: absolute; left: 0; color: var(--accent); }
+    .plan-note {
+      max-width: 760px;
+      margin: 20px auto 0;
+      font-size: 0.85em;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
     @media (max-width: 768px) {
+      .pricing-grid { grid-template-columns: 1fr; }
       .phone-showcase { gap: 12px; }
       .phone-frame { width: 140px; border-radius: 18px; }
       .showcase-row { grid-template-columns: 1fr; gap: 32px; }
@@ -369,7 +404,7 @@
 
   <!-- Campaign Banner -->
   <div class="campaign-strip">
-    <span class="i18n" data-ja="&#127881; 4月末まで無料キャンペーン中 &#127881;" data-en="&#127881; FREE until end of April &#127881;" data-ko="&#127881; 4월 말까지 무료 캠페인 &#127881;"></span>
+    <span class="i18n" data-ja="バージョン2.0：ハイライト作成に対応。12月10日からアプリが無料に" data-en="Version 2.0: Create highlight videos. OverScore is free from December 10" data-ko="버전 2.0: 하이라이트 영상 제작 지원. 12월 10일부터 앱이 무료로"></span>
     <a href="https://apps.apple.com/app/id6760339051" style="color:#fff;text-decoration:none;">
       <span class="i18n" data-ja="今すぐダウンロード" data-en="Download Now" data-ko="지금 다운로드"></span>
     </a>
@@ -489,6 +524,42 @@
     </div>
   </section>
 
+  <!-- Highlights -->
+  <section class="section" id="highlights">
+    <div class="section-label">New in 2.0</div>
+    <h2 class="i18n" data-ja="ハイライト動画もかんたん" data-en="Highlights Made Easy" data-ko="하이라이트 영상도 간단하게"></h2>
+    <p class="section-desc i18n"
+       data-ja="得点シーンと、気になる場面に付けたマーカーの前後を自動で切り出してつなぎます。含める場面を選んでプレビューし、スコアボード付きでそのまま書き出せます。"
+       data-en="OverScore cuts out the moments around each goal and around the markers you add, then joins them together. Choose which moments to include, preview the result, and export it with the scoreboard."
+       data-ko="득점 장면과 마커를 붙인 장면의 앞뒤를 자동으로 잘라 이어 붙입니다. 포함할 장면을 고르고 미리 본 뒤, 스코어보드와 함께 바로 내보낼 수 있습니다."></p>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-icon">&#11088;</div>
+        <h3 class="i18n" data-ja="マーカー" data-en="Markers" data-ko="마커"></h3>
+        <p class="i18n"
+           data-ja="スコア記録中にボタンひとつで場面に印を付けられます"
+           data-en="Mark a moment with one tap while recording scores"
+           data-ko="스코어 기록 중 버튼 하나로 장면에 표시"></p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#127910;</div>
+        <h3 class="i18n" data-ja="自動で切り出し" data-en="Automatic Clips" data-ko="자동 잘라내기"></h3>
+        <p class="i18n"
+           data-ja="得点とマーカーの前後をつないだ動画を自動で作成"
+           data-en="Clips around goals and markers are joined automatically"
+           data-ko="득점과 마커 앞뒤를 이어 붙인 영상을 자동으로 생성"></p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">&#127769;</div>
+        <h3 class="i18n" data-ja="ブラックフェード" data-en="Fade to Black" data-ko="블랙 페이드"></h3>
+        <p class="i18n"
+           data-ja="動画や場面の切り替わりで映像が黒くフェード（オン・オフ可能）"
+           data-en="Fades to black where videos or moments switch (can be turned off)"
+           data-ko="영상이나 장면이 바뀌는 곳에서 검게 페이드 (끄기 가능)"></p>
+      </div>
+    </div>
+  </section>
+
   <!-- iPad -->
   <section style="padding: 60px 0;">
     <div class="ipad-section">
@@ -591,11 +662,42 @@
     </div>
   </section>
 
+  <!-- Pricing -->
+  <section class="section" id="pricing">
+    <div class="section-label">Pricing</div>
+    <h2 class="i18n" data-ja="無料ではじめて、必要なら Pro に" data-en="Start Free, Go Pro When You Need It" data-ko="무료로 시작하고, 필요하면 Pro로"></h2>
+    <div class="pricing-grid">
+      <div class="plan-card">
+        <h3 class="i18n" data-ja="無料版" data-en="Free" data-ko="무료 버전"></h3>
+        <div class="plan-price i18n" data-ja="無料" data-en="Free" data-ko="무료"></div>
+        <ul>
+          <li class="i18n" data-ja="スコアボードの合成とMP4書き出し" data-en="Scoreboard overlay and MP4 export" data-ko="스코어보드 합성과 MP4 내보내기"></li>
+          <li class="i18n" data-ja="ハイライト作成（マーカーは1試合3個まで）" data-en="Highlights (up to 3 markers per match)" data-ko="하이라이트 제작 (마커는 경기당 3개까지)"></li>
+          <li class="i18n" data-ja="書き出した動画の右下にアプリのロゴが入ります" data-en="Exported videos include the app logo in the corner" data-ko="내보낸 영상 오른쪽 아래에 앱 로고가 들어갑니다"></li>
+        </ul>
+      </div>
+      <div class="plan-card pro">
+        <h3>OverScore Pro</h3>
+        <div class="plan-price i18n" data-ja="月額・年額・買い切り" data-en="Monthly, yearly, or one-time purchase" data-ko="월간·연간·일회 구매"></div>
+        <ul>
+          <li class="i18n" data-ja="ロゴなしで書き出し" data-en="Export without the logo" data-ko="로고 없이 내보내기"></li>
+          <li class="i18n" data-ja="ハイライトの切り出す長さを調整" data-en="Adjust how much is cut out around each highlight moment" data-ko="하이라이트 잘라내는 길이 조정"></li>
+          <li class="i18n" data-ja="マーカーを何個でも追加" data-en="Add unlimited markers" data-ko="마커 무제한 추가"></li>
+          <li class="i18n" data-ja="年額プランは1週間の無料トライアル付き" data-en="The yearly plan includes a 1-week free trial" data-ko="연간 플랜은 1주일 무료 체험 포함"></li>
+        </ul>
+      </div>
+    </div>
+    <p class="plan-note i18n"
+       data-ja="これまでに有料版をご購入いただいた方は、Pro のすべての機能を追加料金なしでご利用いただけます。価格はアプリ内および App Store でご確認ください。"
+       data-en="If you purchased OverScore before it became free, you get every Pro feature at no extra cost. See the app or the App Store for prices."
+       data-ko="이전에 유료 버전을 구매하신 분은 Pro의 모든 기능을 추가 요금 없이 이용하실 수 있습니다. 가격은 앱 및 App Store에서 확인해 주세요."></p>
+  </section>
+
   <!-- Footer -->
   <footer>
     <nav>
       <a href="privacy.html" class="i18n" data-ja="プライバシーポリシー" data-en="Privacy Policy" data-ko="개인정보 처리방침"></a>
-      <a href="https://github.com/kangsujang/overscore/issues" class="i18n" data-ja="サポート" data-en="Support" data-ko="지원"></a>
+      <a href="https://github.com/sujang/overscore/issues" class="i18n" data-ja="サポート" data-en="Support" data-ko="지원"></a>
       <a href="mailto:sujang.kang@gmail.com" class="i18n" data-ja="お問い合わせ" data-en="Contact" data-ko="문의"></a>
     </nav>
     <p class="copyright">&copy; 2026 sujang. All rights reserved.</p>
