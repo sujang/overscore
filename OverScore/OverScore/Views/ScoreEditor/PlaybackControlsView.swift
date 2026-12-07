@@ -2,6 +2,8 @@ import SwiftUI
 
 struct PlaybackControlsView: View {
     @Bindable var playerVM: PlayerViewModel
+    /// 現在位置にハイライトのマーカーを付ける（nil ならボタンを出さない）
+    var onAddMarker: (() -> Void)? = nil
 
     /// 誤タップを防ぐためのタップ領域サイズ（Appleの推奨44ptを上回る値）
     private let controlWidth: CGFloat = 72
@@ -32,6 +34,10 @@ struct PlaybackControlsView: View {
                     .monospacedDigit()
                     .font(.caption2)
                     .foregroundStyle(.secondary)
+
+                if let onAddMarker {
+                    markerButton(action: onAddMarker)
+                }
 
                 rateMenu
             }
@@ -95,6 +101,20 @@ struct PlaybackControlsView: View {
                 .background(.quaternary, in: RoundedRectangle(cornerRadius: 8))
         }
         .accessibilityLabel("再生速度")
+    }
+
+    /// 「完了」など画面上部のボタンと離し、再生位置の操作と並べて置く
+    private func markerButton(action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label("マーカー", systemImage: "star")
+                .font(.footnote.weight(.medium))
+                .padding(.horizontal, 10)
+                .frame(height: 32)
+                .contentShape(Rectangle())
+                .background(Color.yellow.opacity(0.2), in: RoundedRectangle(cornerRadius: 8))
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("ハイライトのマーカーを付ける")
     }
 
     private func skipButton(systemImage: String, label: String, action: @escaping () -> Void) -> some View {

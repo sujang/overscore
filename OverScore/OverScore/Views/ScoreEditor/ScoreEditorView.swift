@@ -5,6 +5,7 @@ struct ScoreEditorView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(Router.self) private var router
+    @Environment(EntitlementStore.self) private var entitlements
     @Bindable var match: Match
     @State private var playerVM: PlayerViewModel?
     @State private var videoAspectRatio: CGFloat = 16.0 / 9.0
@@ -24,6 +25,10 @@ struct ScoreEditorView: View {
     @State private var liveDisplayTime: TimeInterval = 0
     /// ライブタイマーのリセット確認（計測中の経過時間を誤って失わないため）
     @State private var showResetConfirm = false
+
+    /// ハイライト用マーカーを追加した直後の通知表示
+    @State private var markerToastID: UUID?
+    @State private var showPaywall = false
 
     private var currentTime: TimeInterval {
         playerVM?.currentTime ?? 0
@@ -64,6 +69,20 @@ struct ScoreEditorView: View {
                 }
             }
         }
+        .overlay(alignment: .top) {
+            if markerToastID != nil {
+                Label(String(localized: "マーカーを付けました（\(match.highlightMarkers.count)）"), systemImage: "star.fill")
+                    .font(.subheadline.bold())
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(Capsule().fill(.regularMaterial))
+                    .padding(.top, 8)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+            }
+        }
+        .sheet(isPresented: $showPaywall) {
+            ProPaywallView()
+        }
         .onAppear {
             setupPlayer()
             ensureAtLeastOneSegment()
@@ -87,7 +106,7 @@ struct ScoreEditorView: View {
                 .aspectRatio(videoAspectRatio, contentMode: .fit)
                 .clipped()
 
-            PlaybackControlsView(playerVM: playerVM)
+            PlaybackControlsView(playerVM: playerVM, onAddMarker: addHighlightMarker)
                 .padding(.vertical, 6)
 
             goalTimeline(duration: playerVM.duration)
@@ -120,7 +139,7 @@ struct ScoreEditorView: View {
                         .frame(maxWidth: leftWidth)
                         .clipped()
 
-                    PlaybackControlsView(playerVM: playerVM)
+                    PlaybackControlsView(playerVM: playerVM, onAddMarker: addHighlightMarker)
                         .padding(.vertical, 8)
                         .padding(.horizontal)
 
@@ -172,14 +191,49 @@ struct ScoreEditorView: View {
     @ViewBuilder
     private func goalTimeline(duration: TimeInterval) -> some View {
         let goals = match.scoreEvents.filter { $0.kind == .point }
+        let markers = match.highlightMarkers
+        let boundaries = playerVM?.videoBoundaries ?? []
         Group {
-            if duration > 0 && !goals.isEmpty {
+            if duration > 0 && (!goals.isEmpty || !markers.isEmpty || !boundaries.isEmpty) {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         RoundedRectangle(cornerRadius: 3)
                             .fill(.quaternary)
                             .frame(height: 6)
                             .frame(maxHeight: .infinity, alignment: .center)
+
+                        // 動画の切り替わり位置。タップでその位置へ移動する
+                        // （ゴールやマーカーより下に描き、重なったときはそちらのタップを優先する）
+                        ForEach(boundaries, id: \.self) { time in
+                            let ratio = min(max(time / duration, 0), 1)
+                            Capsule()
+                                .fill(Color.secondary)
+                                .frame(width: 2, height: 18)
+                                .frame(width: 28, height: 28)
+                                .contentShape(Rectangle())
+                                .position(x: geo.size.width * ratio, y: geo.size.height / 2)
+                                .onTapGesture {
+                                    playerVM?.seek(to: time)
+                                }
+                                .accessibilityLabel("動画の切り替わり \(TimeFormatting.format(seconds: time)) へ移動")
+                                .accessibilityAddTraits(.isButton)
+                        }
+
+                        // マーカーはゴールの下に描き、重なったときはゴールのタップを優先する
+                        ForEach(markers) { marker in
+                            let ratio = min(max(marker.timestamp / duration, 0), 1)
+                            Image(systemName: "star.fill")
+                                .font(.system(size: 12))
+                                .foregroundStyle(.yellow)
+                                .shadow(color: .black.opacity(0.4), radius: 0.5)
+                                .frame(width: 28, height: 28)
+                                .contentShape(Rectangle())
+                                .position(x: geo.size.width * ratio, y: geo.size.height / 2)
+                                .onTapGesture {
+                                    playerVM?.seek(to: marker.timestamp)
+                                }
+                                .accessibilityLabel("マーカー \(TimeFormatting.format(seconds: marker.timestamp)) へ移動")
+                        }
 
                         ForEach(goals, id: \.id) { goal in
                             let ratio = min(max(goal.timestamp / duration, 0), 1)
@@ -225,6 +279,9 @@ struct ScoreEditorView: View {
             timeouts: match.timeouts,
             onDeleteTimeout: { id in deleteTimeout(id: id) },
             onEditTimeoutTimestamp: { id, time in updateTimeoutTimestamp(id: id, time: time) },
+            markers: match.highlightMarkers,
+            onDeleteMarker: { id in deleteHighlightMarker(id: id) },
+            onEditMarkerTimestamp: { id, time in updateHighlightMarkerTimestamp(id: id, time: time) },
             onSeek: playerVM != nil ? { time in playerVM?.seek(to: time) } : nil
         )
     }
@@ -284,6 +341,25 @@ struct ScoreEditorView: View {
         .background(RoundedRectangle(cornerRadius: 12).fill(.quaternary))
     }
 
+    /// 再生位置にハイライト用のマーカーを付ける（無料版は試合ごとに上限あり）
+    private func addHighlightMarker() {
+        guard let playerVM else { return }
+        if !entitlements.isPro && match.highlightMarkers.count >= HighlightSettings.freeMarkerLimit {
+            showPaywall = true
+            return
+        }
+        match.highlightMarkers.append(HighlightMarker(timestamp: playerVM.currentTime))
+
+        let id = UUID()
+        withAnimation { markerToastID = id }
+        Task {
+            try? await Task.sleep(for: .seconds(1.5))
+            if markerToastID == id {
+                withAnimation { markerToastID = nil }
+            }
+        }
+    }
+
     private func videoWithOverlay(playerVM: PlayerViewModel) -> some View {
         ZoomableView {
             videoFrame(playerVM: playerVM)
@@ -296,29 +372,11 @@ struct ScoreEditorView: View {
             VideoPlayerView(player: playerVM.player)
                 .background(.black)
 
-            let currentTime = playerVM.currentTime
-            let score = match.scoreAt(time: currentTime)
-            let timerSeg = match.activeTimerSegment(at: currentTime)
-            ScoreboardPreviewView(
-                homeTeamName: match.homeTeamName,
-                awayTeamName: match.awayTeamName,
-                homeScore: score.home,
-                awayScore: score.away,
-                style: match.scoreboardStyle,
-                currentPeriodLabel: match.currentPeriodLabel(at: currentTime),
-                matchInfo: match.matchInfo,
-                pkKicks: match.pkKicksAt(time: currentTime),
-                videoAspectRatio: videoAspectRatio,
-                timerShowPlusPrefix: timerSeg?.showPlusPrefix ?? false,
-                timerDisplayColor: timerSeg?.timerColorHex.flatMap { Color(hex: $0) },
-                penaltyTimers: match.penaltyTimers,
-                timeouts: match.timeouts,
-                timerSegments: match.timerSegments,
-                currentVideoTime: currentTime,
-                homeSetCount: match.effectiveSetCount(at: currentTime, for: .home),
-                awaySetCount: match.effectiveSetCount(at: currentTime, for: .away)
+            MatchScoreboardOverlay(
+                match: match,
+                time: playerVM.currentTime,
+                videoAspectRatio: videoAspectRatio
             )
-            .allowsHitTesting(false)
         }
     }
 
@@ -513,6 +571,22 @@ struct ScoreEditorView: View {
         guard let idx = list.firstIndex(where: { $0.id == id }) else { return }
         list[idx].timestamp = time
         match.timeouts = list
+    }
+
+    private func deleteHighlightMarker(id: UUID) {
+        match.highlightMarkers.removeAll { $0.id == id }
+        // ハイライト作成画面でオフにしていた場合の記録も消す
+        var settings = match.highlightSettings
+        if settings.excludedIDs.remove(id) != nil {
+            match.highlightSettings = settings
+        }
+    }
+
+    private func updateHighlightMarkerTimestamp(id: UUID, time: TimeInterval) {
+        var list = match.highlightMarkers
+        guard let idx = list.firstIndex(where: { $0.id == id }) else { return }
+        list[idx].timestamp = time
+        match.highlightMarkers = list
     }
 
     // MARK: - Segment Actions

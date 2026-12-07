@@ -24,6 +24,10 @@ struct ContentView: View {
                         MatchDetailView(match: match)
                     case .export(let match):
                         ExportView(match: match)
+                    case .highlightEditor(let match):
+                        HighlightEditorView(match: match)
+                    case .highlightExport(let match):
+                        ExportView(match: match, isHighlight: true)
                     }
                 }
         }

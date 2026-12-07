@@ -1,0 +1,213 @@
+import Foundation
+import StoreKit
+
+/// Pro 機能の利用権を管理する。
+///
+/// Pro になる条件は次のどちらか。
+/// - 有料配信時代にアプリを購入したユーザー（`isLegacyPurchaser`）
+/// - アプリ内課金で Pro（月額・年額・買い切り）を購入したユーザー
+@MainActor
+@Observable
+final class EntitlementStore {
+    enum ProductID {
+        static let monthly = "com.sujang.overscore.pro.monthly"
+        static let yearly = "com.sujang.overscore.pro.yearly"
+        static let lifetime = "com.sujang.overscore.pro.lifetime"
+
+        static let all: [String] = [yearly, lifetime, monthly]
+    }
+
+    /// 無料配信に切り替えた最初のリリースのビルド番号（CFBundleVersion）。
+    /// これより前のビルドを最初にダウンロードしたユーザーは、有料でアプリを購入しているので Pro を付与する。
+    /// 有料のまま別のビルドを公開した場合は、この値も引き上げること。
+    nonisolated static let firstFreeBuild = 98
+
+    /// 無料化の日時（App Store Connect で価格を無料にする予定の日時）。
+    /// 無料化ビルドの公開から価格変更が反映されるまでの間に、有料で購入したユーザーを救うための補助判定。
+    /// 決まったら設定する。nil の間はビルド番号だけで判定する。
+    nonisolated static let paidUntil: Date? = nil
+
+    /// 利用規約（Apple 標準 EULA）とプライバシーポリシー
+    static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
+    static let privacyURL = URL(string: "https://sujang.github.io/overscore/privacy.html")!
+
+    private(set) var products: [Product] = []
+    private(set) var purchasedProductIDs: Set<String> = []
+    private(set) var isLegacyPurchaser = false
+    private(set) var isLoadingProducts = false
+    private(set) var isPurchasing = false
+    var errorMessage: String?
+
+    #if DEBUG
+    /// デバッグ用: 有料配信時代の購入者として扱う
+    var debugForceLegacy = false {
+        didSet { UserDefaults.standard.set(debugForceLegacy, forKey: Keys.debugForceLegacy) }
+    }
+    #endif
+
+    var isPro: Bool {
+        effectiveLegacyPurchaser || !purchasedProductIDs.isEmpty
+    }
+
+    var effectiveLegacyPurchaser: Bool {
+        #if DEBUG
+        if debugForceLegacy { return true }
+        #endif
+        return isLegacyPurchaser
+    }
+
+    /// 現在有効なプランの表示名（設定画面用）
+    var activePlanName: String? {
+        if purchasedProductIDs.contains(ProductID.lifetime) { return String(localized: "買い切り") }
+        if purchasedProductIDs.contains(ProductID.yearly) { return String(localized: "年額プラン") }
+        if purchasedProductIDs.contains(ProductID.monthly) { return String(localized: "月額プラン") }
+        if effectiveLegacyPurchaser { return String(localized: "購入者特典") }
+        return nil
+    }
+
+    var hasActiveSubscription: Bool {
+        purchasedProductIDs.contains(ProductID.yearly) || purchasedProductIDs.contains(ProductID.monthly)
+    }
+
+    func product(for id: String) -> Product? {
+        products.first { $0.id == id }
+    }
+
+    private enum Keys {
+        static let legacyPurchaser = "entitlement.legacyPurchaser"
+        static let debugForceLegacy = "entitlement.debugForceLegacy"
+    }
+
+    /// アプリ起動中ずっと購入の更新（他端末での購入・返金・更新）を監視する
+    @ObservationIgnored private var updatesTask: Task<Void, Never>?
+
+    init() {
+        // 一度判定できた購入者特典は保存しておき、オフラインでも Pro として扱う
+        isLegacyPurchaser = UserDefaults.standard.bool(forKey: Keys.legacyPurchaser)
+        #if DEBUG
+        debugForceLegacy = UserDefaults.standard.bool(forKey: Keys.debugForceLegacy)
+        #endif
+
+        updatesTask = Task { [weak self] in
+            for await result in Transaction.updates {
+                if case .verified(let transaction) = result {
+                    await transaction.finish()
+                }
+                await self?.refreshPurchasedProducts()
+            }
+        }
+
+        Task {
+            await refreshLegacyPurchase()
+            await refreshPurchasedProducts()
+            await loadProducts()
+        }
+    }
+
+    // MARK: - Products
+
+    func loadProducts() async {
+        guard products.isEmpty, !isLoadingProducts else { return }
+        isLoadingProducts = true
+        defer { isLoadingProducts = false }
+
+        do {
+            let loaded = try await Product.products(for: ProductID.all)
+            // 表示順は ProductID.all に揃える
+            products = ProductID.all.compactMap { id in loaded.first { $0.id == id } }
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+    }
+
+    // MARK: - Purchase
+
+    /// 購入する。購入が完了したら true を返す。
+    @discardableResult
+    func purchase(_ product: Product) async -> Bool {
+        isPurchasing = true
+        errorMessage = nil
+        defer { isPurchasing = false }
+
+        do {
+            switch try await product.purchase() {
+            case .success(let verification):
+                guard case .verified(let transaction) = verification else {
+                    errorMessage = String(localized: "購入の検証に失敗しました")
+                    return false
+                }
+                await transaction.finish()
+                await refreshPurchasedProducts()
+                return true
+            case .pending:
+                errorMessage = String(localized: "購入の承認待ちです。承認されると Pro が有効になります。")
+                return false
+            case .userCancelled:
+                return false
+            @unknown default:
+                return false
+            }
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+
+    func restore() async {
+        isPurchasing = true
+        errorMessage = nil
+        defer { isPurchasing = false }
+
+        do {
+            try await AppStore.sync()
+        } catch {
+            errorMessage = error.localizedDescription
+        }
+        await refreshLegacyPurchase()
+        await refreshPurchasedProducts()
+
+        if !isPro {
+            errorMessage = String(localized: "復元できる購入が見つかりませんでした")
+        }
+    }
+
+    // MARK: - Entitlements
+
+    func refreshPurchasedProducts() async {
+        var ids: Set<String> = []
+        for await result in Transaction.currentEntitlements {
+            // 返金・取り消し済みのものは currentEntitlements に含まれない
+            if case .verified(let transaction) = result,
+               ProductID.all.contains(transaction.productID) {
+                ids.insert(transaction.productID)
+            }
+        }
+        purchasedProductIDs = ids
+    }
+
+    /// 有料配信時代にアプリを購入したかどうかを判定する
+    func refreshLegacyPurchase() async {
+        guard !isLegacyPurchaser else { return }
+        guard case .verified(let appTransaction)? = try? await AppTransaction.shared else { return }
+
+        if Self.isLegacy(
+            originalAppVersion: appTransaction.originalAppVersion,
+            originalPurchaseDate: appTransaction.originalPurchaseDate
+        ) {
+            isLegacyPurchaser = true
+            UserDefaults.standard.set(true, forKey: Keys.legacyPurchaser)
+        }
+    }
+
+    /// - Parameter originalAppVersion: iOS では最初にダウンロードしたビルドの CFBundleVersion（ビルド番号）。
+    ///   サンドボックス・TestFlight では常に "1.0" になり、整数として読めないので購入者扱いにはならない。
+    nonisolated static func isLegacy(originalAppVersion: String, originalPurchaseDate: Date) -> Bool {
+        if let build = Int(originalAppVersion), build < firstFreeBuild {
+            return true
+        }
+        if let paidUntil, originalPurchaseDate < paidUntil {
+            return true
+        }
+        return false
+    }
+}

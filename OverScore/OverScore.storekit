@@ -1,0 +1,101 @@
+{
+  "identifier" : "6C1F8A0E",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "4800",
+      "familyShareable" : true,
+      "internalID" : "71000003",
+      "localizations" : [
+        {
+          "description" : "Pro 機能をずっと使えます",
+          "displayName" : "OverScore Pro（買い切り）",
+          "locale" : "ja"
+        }
+      ],
+      "productID" : "com.sujang.overscore.pro.lifetime",
+      "referenceName" : "Pro Lifetime",
+      "type" : "NonConsumable"
+    }
+  ],
+  "settings" : {
+    "_locale" : "ja",
+    "_storefront" : "JPN"
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "71000000",
+      "localizations" : [
+
+      ],
+      "name" : "OverScore Pro",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "3000",
+          "familyShareable" : true,
+          "groupNumber" : 1,
+          "internalID" : "71000002",
+          "introductoryOffer" : {
+            "internalID" : "71000012",
+            "paymentMode" : "free",
+            "subscriptionPeriod" : "P1W"
+          },
+          "localizations" : [
+            {
+              "description" : "Pro 機能を1年間使えます",
+              "displayName" : "OverScore Pro（年額）",
+              "locale" : "ja"
+            }
+          ],
+          "productID" : "com.sujang.overscore.pro.yearly",
+          "recurringSubscriptionPeriod" : "P1Y",
+          "referenceName" : "Pro Yearly",
+          "subscriptionGroupID" : "71000000",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "500",
+          "familyShareable" : true,
+          "groupNumber" : 2,
+          "internalID" : "71000001",
+          "localizations" : [
+            {
+              "description" : "Pro 機能を1か月使えます",
+              "displayName" : "OverScore Pro（月額）",
+              "locale" : "ja"
+            }
+          ],
+          "productID" : "com.sujang.overscore.pro.monthly",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "Pro Monthly",
+          "subscriptionGroupID" : "71000000",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}

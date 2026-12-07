@@ -16,6 +16,9 @@ struct EventListView: View {
     var timeouts: [TimeoutEvent] = []
     var onDeleteTimeout: ((UUID) -> Void)? = nil
     var onEditTimeoutTimestamp: ((UUID, TimeInterval) -> Void)? = nil
+    var markers: [HighlightMarker] = []
+    var onDeleteMarker: ((UUID) -> Void)? = nil
+    var onEditMarkerTimestamp: ((UUID, TimeInterval) -> Void)? = nil
     var onSeek: ((TimeInterval) -> Void)? = nil
 
     @State private var editingItem: EventItem? = nil
@@ -46,6 +49,7 @@ struct EventListView: View {
                     case .pkKick: onEditPKKickTimestamp?(item.sourceID, newTime)
                     case .penaltyTimer: onEditPenaltyTimerTimestamp?(item.sourceID, newTime)
                     case .timeout: onEditTimeoutTimestamp?(item.sourceID, newTime)
+                    case .marker: onEditMarkerTimestamp?(item.sourceID, newTime)
                     }
                 }
                 .presentationDetents([.height(240)])
@@ -65,6 +69,7 @@ struct EventListView: View {
                         case .pkKick: onDeletePKKick?(item.sourceID)
                         case .penaltyTimer: onDeletePenaltyTimer?(item.sourceID)
                         case .timeout: onDeleteTimeout?(item.sourceID)
+                        case .marker: onDeleteMarker?(item.sourceID)
                         }
                         confirmingDeleteItem = nil
                     }
@@ -141,6 +146,13 @@ struct EventListView: View {
                         Text("タイムアウト")
                             .font(.subheadline.weight(.semibold))
                             .foregroundStyle(.orange)
+
+                    case .marker:
+                        Image(systemName: "star.fill")
+                            .foregroundStyle(.yellow)
+                        Text("マーカー")
+                            .font(.subheadline)
+                        Spacer()
                     }
                 }
                 .padding(.vertical, 14)
@@ -230,6 +242,18 @@ struct EventListView: View {
                 sourceID: timeout.id,
                 timestamp: timeout.timestamp,
                 kind: .timeout(team: timeout.team),
+                homeScore: 0,
+                awayScore: 0
+            ))
+        }
+
+        // ハイライトのマーカー
+        for marker in markers {
+            result.append(EventItem(
+                id: marker.id.uuidString,
+                sourceID: marker.id,
+                timestamp: marker.timestamp,
+                kind: .marker,
                 homeScore: 0,
                 awayScore: 0
             ))
@@ -326,6 +350,7 @@ private enum EventKind {
     case pkKick(team: Team, isGoal: Bool)
     case penaltyTimer(team: Team, durationSeconds: TimeInterval)
     case timeout(team: Team)
+    case marker
 }
 
 private struct EventItem: Identifiable {

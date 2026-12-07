@@ -8,6 +8,8 @@ enum Route: Hashable {
     case scoreEditor(Match)
     case matchDetail(Match)
     case export(Match)
+    case highlightEditor(Match)
+    case highlightExport(Match)
 
     func hash(into hasher: inout Hasher) {
         switch self {
@@ -27,6 +29,12 @@ enum Route: Hashable {
         case .export(let match):
             hasher.combine("export")
             hasher.combine(match.id)
+        case .highlightEditor(let match):
+            hasher.combine("highlightEditor")
+            hasher.combine(match.id)
+        case .highlightExport(let match):
+            hasher.combine("highlightExport")
+            hasher.combine(match.id)
         }
     }
 
@@ -43,6 +51,10 @@ enum Route: Hashable {
         case (.matchDetail(let a), .matchDetail(let b)):
             return a.id == b.id
         case (.export(let a), .export(let b)):
+            return a.id == b.id
+        case (.highlightEditor(let a), .highlightEditor(let b)):
+            return a.id == b.id
+        case (.highlightExport(let a), .highlightExport(let b)):
             return a.id == b.id
         default:
             return false

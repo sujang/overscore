@@ -20,6 +20,7 @@ final class VideoExportService {
         case exportSessionCreationFailed
         case exportFailed(String)
         case cancelled
+        case noHighlightClips
 
         var errorDescription: String? {
             switch self {
@@ -31,11 +32,22 @@ final class VideoExportService {
                 return String(localized: "エクスポートに失敗: \(reason)")
             case .cancelled:
                 return String(localized: "エクスポートがキャンセルされました")
+            case .noHighlightClips:
+                return String(localized: "ハイライトにする場面がありません")
             }
         }
     }
 
-    func export(match: Match) async throws -> URL {
+    /// 書き出す内容
+    enum Content: Equatable {
+        /// 試合全体
+        case fullMatch
+        /// 得点・マーカーの前後だけをつないだハイライト。isPro は切り出す長さの設定を使うかどうか
+        case highlight(isPro: Bool)
+    }
+
+    /// - Parameter addWatermark: 無料版の書き出しでは true（右下に「OverScore」を入れる）
+    func export(match: Match, content: Content = .fullMatch, addWatermark: Bool, fadeTransitions: Bool) async throws -> URL {
         let urls = match.videoURLs
         guard !urls.isEmpty else {
             throw ExportError.noVideoTrack
@@ -52,7 +64,10 @@ final class VideoExportService {
         do {
             let url = try await performExport(
                 urls: urls,
-                match: match
+                match: match,
+                content: content,
+                addWatermark: addWatermark,
+                fadeTransitions: fadeTransitions
             )
             exportedURL = url
             isExporting = false
@@ -90,18 +105,59 @@ final class VideoExportService {
         let presetName: String
         /// 出力のフレーム間隔（Passthrough の場合は素材のもの）
         let frameDuration: CMTime
+        /// ハイライトの場合の区間（result はこれらをつないだもの）
+        var clips: [HighlightClip]? = nil
+        /// ハイライトの場合の元動画（試合全体）の長さ。スコアボードはこの時間軸で作る
+        var sourceDuration: CMTime? = nil
 
         var renderSize: CGSize { result.videoSize }
         var isPassthrough: Bool { presetName == AVAssetExportPresetPassthrough }
         var frameRate: Double { frameDuration.seconds > 0 ? 1.0 / frameDuration.seconds : 0 }
     }
 
-    static func makePlan(urls: [URL], skipOverlay: Bool) async throws -> ExportPlan {
-        let result = try await VideoCompositionBuilder.build(from: urls)
+    /// - Parameters:
+    ///   - skipOverlay: スコアボードを重ねない
+    ///   - addWatermark: ウォーターマークを重ねる（スコアボードなしでもレイヤー合成が必要になる）
+    ///   - fadeTransitions: 動画（ハイライトなら場面）の切り替わりにブラックフェードを入れる
+    ///   - highlightClips: ハイライトの場合、試合全体の長さから区間を求める関数（nil なら試合全体）
+    static func makePlan(
+        urls: [URL],
+        skipOverlay: Bool,
+        addWatermark: Bool,
+        fadeTransitions: Bool,
+        highlightClips: ((TimeInterval) -> [HighlightClip])? = nil
+    ) async throws -> ExportPlan {
+        var fullResult = try await VideoCompositionBuilder.build(from: urls)
+        if !fadeTransitions {
+            fullResult.transitionTimes = []
+        }
 
-        if skipOverlay {
+        if let highlightClips {
+            let clips = highlightClips(fullResult.duration.seconds)
+            guard !clips.isEmpty else { throw ExportError.noHighlightClips }
+            var result = try VideoCompositionBuilder.buildHighlight(from: fullResult, clips: clips)
+            if !fadeTransitions {
+                result.transitionTimes = []
+            }
+            // 区間の切れ目がキーフレームと揃わないため、Passthrough は使わず常に再エンコードする
+            let frameDuration = VideoCompositionBuilder.clampedFrameDuration(result.frameDuration)
+            return ExportPlan(
+                result: result,
+                presetName: VideoCompositionBuilder.exportPresetName(
+                    renderSize: result.videoSize,
+                    frameDuration: frameDuration
+                ),
+                frameDuration: frameDuration,
+                clips: clips,
+                sourceDuration: fullResult.duration
+            )
+        }
+
+        let result = fullResult
+        if skipOverlay && !addWatermark {
             // オーバーレイなし: 素材が出力コーデック（通常 H.264、4K60 等は HEVC）・SDR で揃っていれば
-            // Passthrough で高速エクスポート、それ以外は再エンコードして出力を揃える
+            // Passthrough で高速エクスポート、それ以外は再エンコードして出力を揃える。
+            // フェードを入れる場合も映像を作り直す必要があるため再エンコードする
             let reencodePreset = VideoCompositionBuilder.exportPresetName(
                 renderSize: result.videoSize,
                 frameDuration: result.frameDuration
@@ -109,7 +165,9 @@ final class VideoExportService {
             let codec = reencodePreset == AVAssetExportPresetHEVCHighestQuality
                 ? kCMVideoCodecType_HEVC
                 : kCMVideoCodecType_H264
-            let passthrough = await VideoCompositionBuilder.canPassthrough(urls: urls, codec: codec)
+            let passthrough = result.transitionTimes.isEmpty
+                ? await VideoCompositionBuilder.canPassthrough(urls: urls, codec: codec)
+                : false
             return ExportPlan(
                 result: result,
                 presetName: passthrough ? AVAssetExportPresetPassthrough : reencodePreset,
@@ -117,7 +175,7 @@ final class VideoExportService {
             )
         }
 
-        // オーバーレイ合成は重いので高フレームレート素材は 60fps に丸める
+        // レイヤー合成は重いので高フレームレート素材は 60fps に丸める
         let frameDuration = VideoCompositionBuilder.clampedFrameDuration(result.frameDuration)
         return ExportPlan(
             result: result,
@@ -150,8 +208,14 @@ final class VideoExportService {
 
     // MARK: - Core Export Pipeline
 
-    private func performExport(urls: [URL], match: Match) async throws -> URL {
-        let plan = try await Self.makePlan(urls: urls, skipOverlay: match.skipOverlay)
+    private func performExport(urls: [URL], match: Match, content: Content, addWatermark: Bool, fadeTransitions: Bool) async throws -> URL {
+        let plan = try await Self.makePlan(
+            urls: urls,
+            skipOverlay: match.skipOverlay,
+            addWatermark: addWatermark,
+            fadeTransitions: fadeTransitions,
+            highlightClips: Self.highlightClipsProvider(match: match, content: content)
+        )
         let result = plan.result
 
         // 構築中にキャンセルされていたらここで脱出
@@ -167,7 +231,7 @@ final class VideoExportService {
             .appendingPathComponent("OverScore_\(UUID().uuidString)")
             .appendingPathExtension("mp4")
 
-        if match.skipOverlay {
+        if match.skipOverlay && !addWatermark {
             guard let session = AVAssetExportSession(
                 asset: result.composition,
                 presetName: plan.presetName
@@ -201,26 +265,7 @@ final class VideoExportService {
             }
         }
 
-        // オーバーレイあり: 通常エクスポート
-        let videoDuration = result.duration.seconds
-
-        let style = match.scoreboardStyle
-        let config = ScoreboardLayerBuilder.Config(
-            homeTeamName: match.homeTeamName,
-            awayTeamName: match.awayTeamName,
-            events: match.sortedEvents,
-            style: style,
-            videoSize: videoSize,
-            videoDuration: videoDuration,
-            timerSegments: match.timerSegments,
-            homeTeamColor: style.homeTeamColor.flatMap { UIColor($0).cgColor },
-            awayTeamColor: style.awayTeamColor.flatMap { UIColor($0).cgColor },
-            matchInfo: match.matchInfo,
-            pkKicks: match.pkKicks,
-            penaltyTimers: match.penaltyTimers,
-            timeouts: match.timeouts
-        )
-
+        // レイヤー合成あり（スコアボードとウォーターマークのどちらか、または両方）
         let parentLayer = CALayer()
         parentLayer.frame = CGRect(origin: .zero, size: videoSize)
         parentLayer.isGeometryFlipped = true
@@ -229,8 +274,26 @@ final class VideoExportService {
         videoLayer.frame = CGRect(origin: .zero, size: videoSize)
         parentLayer.addSublayer(videoLayer)
 
-        let overlayLayer = ScoreboardLayerBuilder.buildOverlayLayer(config: config)
-        parentLayer.addSublayer(overlayLayer)
+        if !match.skipOverlay {
+            if let clips = plan.clips, let sourceDuration = plan.sourceDuration {
+                parentLayer.addSublayer(Self.makeHighlightScoreboardLayer(
+                    match: match,
+                    videoSize: videoSize,
+                    sourceDuration: sourceDuration.seconds,
+                    highlightDuration: result.duration.seconds,
+                    clips: clips
+                ))
+            } else {
+                parentLayer.addSublayer(Self.makeScoreboardLayer(
+                    match: match,
+                    videoSize: videoSize,
+                    videoDuration: result.duration.seconds
+                ))
+            }
+        }
+        if addWatermark {
+            parentLayer.addSublayer(WatermarkLayerBuilder.buildLayer(videoSize: videoSize))
+        }
 
         let videoComposition = VideoCompositionBuilder.makeVideoComposition(
             result: result,
@@ -269,6 +332,75 @@ final class VideoExportService {
         default:
             throw ExportError.exportFailed("Unexpected status: \(session.status.rawValue)")
         }
+    }
+
+    static func highlightClipsProvider(match: Match, content: Content) -> ((TimeInterval) -> [HighlightClip])? {
+        guard case .highlight(let isPro) = content else { return nil }
+        return { duration in match.highlightClips(videoDuration: duration, isPro: isPro) }
+    }
+
+    /// ハイライト用のスコアボード。
+    /// 試合全体の時間軸で作ったスコアボードを区間ごとに用意し、timeOffset で区間の元の時刻に合わせて、
+    /// その区間の間だけ表示する。得点・タイマーなどは元の時刻どおりの状態になる。
+    private static func makeHighlightScoreboardLayer(
+        match: Match,
+        videoSize: CGSize,
+        sourceDuration: TimeInterval,
+        highlightDuration: TimeInterval,
+        clips: [HighlightClip]
+    ) -> CALayer {
+        let container = CALayer()
+        container.frame = CGRect(origin: .zero, size: videoSize)
+
+        for clip in clips {
+            let visibility = CALayer()
+            visibility.frame = container.bounds
+            visibility.opacity = 0
+
+            let show = CAKeyframeAnimation(keyPath: "opacity")
+            show.values = [0, 1, 0, 0]
+            show.keyTimes = [
+                0,
+                NSNumber(value: clip.destStart / highlightDuration),
+                NSNumber(value: min(clip.destEnd / highlightDuration, 1)),
+                1,
+            ]
+            show.calculationMode = .discrete
+            show.duration = highlightDuration
+            show.beginTime = AVCoreAnimationBeginTimeAtZero
+            show.isRemovedOnCompletion = false
+            show.fillMode = .both
+            visibility.add(show, forKey: "highlightClipVisibility")
+
+            let scoreboard = makeScoreboardLayer(match: match, videoSize: videoSize, videoDuration: sourceDuration)
+            // レイヤーの時刻 = ハイライト内の時刻 + (元の開始時刻 - ハイライト内の開始時刻)
+            scoreboard.timeOffset = clip.sourceStart - clip.destStart
+            visibility.addSublayer(scoreboard)
+
+            container.addSublayer(visibility)
+        }
+        return container
+    }
+
+    private static func makeScoreboardLayer(match: Match, videoSize: CGSize, videoDuration: TimeInterval) -> CALayer {
+        let style = match.scoreboardStyle
+        let config = ScoreboardLayerBuilder.Config(
+            homeTeamName: match.homeTeamName,
+            awayTeamName: match.awayTeamName,
+            events: match.sortedEvents,
+            style: style,
+            videoSize: videoSize,
+            videoDuration: videoDuration,
+            timerSegments: match.timerSegments,
+            homeTeamColor: style.homeTeamColor.flatMap { UIColor($0).cgColor },
+            awayTeamColor: style.awayTeamColor.flatMap { UIColor($0).cgColor },
+            matchInfo: match.matchInfo,
+            pkKicks: match.pkKicks,
+            penaltyTimers: match.penaltyTimers,
+            timeouts: match.timeouts
+        )
+
+        return ScoreboardLayerBuilder.buildOverlayLayer(config: config)
     }
 
     // MARK: - Background Task

@@ -3,11 +3,31 @@ import AVKit
 
 struct ExportView: View {
     @Environment(Router.self) private var router
+    @Environment(EntitlementStore.self) private var entitlements
     let match: Match
+    /// ハイライトを書き出すか（false なら試合全体）
+    var isHighlight: Bool = false
     @State private var viewModel: ExportViewModel?
     @State private var player: AVPlayer?
     @State private var videoAspectRatio: CGFloat = 16.0 / 9.0
     @State private var hasStarted = false
+    @State private var showPaywall = false
+    /// 動画の切り替わりにブラックフェードを入れる（次回以降も同じ設定を使う）
+    @AppStorage("exportFadeTransitions") private var fadeTransitions = true
+
+    /// 無料版はウォーターマークを入れて書き出す
+    private var addWatermark: Bool { !entitlements.isPro }
+
+    /// 切り替わりがある書き出しか（複数の動画、またはハイライト）
+    private var hasTransitions: Bool { isHighlight || match.videoURLs.count > 1 }
+
+    private var outputOptions: ExportViewModel.OutputOptions {
+        .init(addWatermark: addWatermark, fadeTransitions: hasTransitions && fadeTransitions)
+    }
+
+    private func startExport(vm: ExportViewModel, addWatermark: Bool) {
+        vm.startExport(addWatermark: addWatermark, fadeTransitions: hasTransitions && fadeTransitions)
+    }
 
     var body: some View {
         Group {
@@ -23,7 +43,7 @@ struct ExportView: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .navigationTitle("エクスポート")
+        .navigationTitle(isHighlight ? String(localized: "ハイライトのエクスポート") : String(localized: "エクスポート"))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
@@ -48,6 +68,9 @@ struct ExportView: View {
         .onDisappear {
             player?.pause()
         }
+        .sheet(isPresented: $showPaywall) {
+            ProPaywallView()
+        }
     }
 
     private func confirmationView(vm: ExportViewModel) -> some View {
@@ -66,17 +89,35 @@ struct ExportView: View {
                 Divider()
                 summaryRow(label: String(localized: "動画"), value: String(localized: "\(match.videoURLs.count)本"))
                 Divider()
+                if isHighlight {
+                    summaryRow(label: String(localized: "内容"), value: String(localized: "ハイライト"))
+                    Divider()
+                }
                 summaryRow(label: String(localized: "スコアボード"), value: match.skipOverlay ? String(localized: "なし（動画のみ結合）") : String(localized: "あり"))
                 Divider()
+                summaryRow(label: String(localized: "ウォーターマーク"), value: addWatermark ? String(localized: "あり") : String(localized: "なし（Pro）"))
+                Divider()
+                if hasTransitions {
+                    Toggle(isOn: $fadeTransitions) {
+                        Text(isHighlight ? String(localized: "場面の切り替わりをフェード") : String(localized: "動画の切り替わりをフェード"))
+                            .foregroundStyle(.secondary)
+                    }
+                    .font(.subheadline)
+                    Divider()
+                }
                 outputPreviewRows(vm: vm)
             }
             .padding()
             .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
             .frame(maxWidth: 400)
 
+            if addWatermark {
+                proUpsellButton(text: String(localized: "Pro ならウォーターマークなしで書き出せます"))
+            }
+
             Button {
                 hasStarted = true
-                vm.startExport()
+                startExport(vm: vm, addWatermark: addWatermark)
             } label: {
                 Label("エクスポート開始", systemImage: "square.and.arrow.up")
                     .font(.headline)
@@ -89,7 +130,18 @@ struct ExportView: View {
             Spacer()
         }
         .padding()
-        .task { await vm.loadOutputPreview() }
+        // Pro になったら（購入・復元）、またはフェードを切り替えたら見積もり直す
+        .task(id: outputOptions) { await vm.loadOutputPreview(options: outputOptions) }
+    }
+
+    private func proUpsellButton(text: String) -> some View {
+        Button {
+            showPaywall = true
+        } label: {
+            Label(text, systemImage: "star.circle")
+                .font(.subheadline)
+        }
+        .buttonStyle(.bordered)
     }
 
     /// エクスポート後の動画の見込み（解像度・FPS・予想サイズ）
@@ -98,6 +150,11 @@ struct ExportView: View {
         let preview = vm.outputPreview
         let placeholder = vm.isLoadingOutputPreview ? String(localized: "計算中...") : "—"
 
+        summaryRow(
+            label: String(localized: "長さ"),
+            value: preview.map { TimeFormatting.format(seconds: $0.duration) } ?? placeholder
+        )
+        Divider()
         summaryRow(
             label: String(localized: "解像度"),
             value: preview.map { "\(Int($0.renderSize.width))×\(Int($0.renderSize.height))" } ?? placeholder
@@ -224,6 +281,22 @@ struct ExportView: View {
                     .foregroundStyle(.red)
             }
 
+            if vm.exportedWithWatermark {
+                if entitlements.isPro {
+                    // 書き出した後に Pro を購入した場合
+                    Button {
+                        player?.pause()
+                        player = nil
+                        startExport(vm: vm, addWatermark: false)
+                    } label: {
+                        Label("ウォーターマークなしで書き出し直す", systemImage: "arrow.clockwise")
+                    }
+                    .buttonStyle(.bordered)
+                } else {
+                    proUpsellButton(text: String(localized: "Pro でウォーターマークを消す"))
+                }
+            }
+
             Spacer(minLength: 0)
         }
         .onAppear {
@@ -244,7 +317,7 @@ struct ExportView: View {
                 .font(.headline)
 
             Button("再開する") {
-                viewModel?.startExport()
+                if let viewModel { startExport(vm: viewModel, addWatermark: addWatermark) }
             }
             .buttonStyle(.borderedProminent)
 
@@ -269,7 +342,7 @@ struct ExportView: View {
                 .multilineTextAlignment(.center)
 
             Button("再試行") {
-                viewModel?.startExport()
+                if let viewModel { startExport(vm: viewModel, addWatermark: addWatermark) }
             }
             .buttonStyle(.borderedProminent)
 
@@ -279,6 +352,6 @@ struct ExportView: View {
 
     private func prepareViewModel() {
         guard viewModel == nil else { return }
-        viewModel = ExportViewModel(match: match)
+        viewModel = ExportViewModel(match: match, isHighlight: isHighlight)
     }
 }

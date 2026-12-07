@@ -20,6 +20,8 @@ final class Match {
     var timeoutsData: Data?            // [TimeoutEvent] を JSON エンコード保存
     var skipOverlay: Bool = false       // スコアボードオーバーレイを付けず動画のみ結合
     var sportTypeRaw: String?           // SportType (旧データは nil → サッカー扱い)
+    var highlightMarkersData: Data?     // [HighlightMarker] を JSON エンコード保存
+    var highlightSettingsData: Data?    // HighlightSettings を JSON エンコード保存
 
     var sportType: SportType {
         get { sportTypeRaw.flatMap(SportType.init(rawValue:)) ?? .soccer }

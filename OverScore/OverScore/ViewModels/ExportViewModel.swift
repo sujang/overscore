@@ -5,6 +5,8 @@ import Photos
 @Observable
 final class ExportViewModel {
     let match: Match
+    /// ハイライトを書き出すか（false なら試合全体）
+    let isHighlight: Bool
     let exportService = VideoExportService()
 
     var showShareSheet = false
@@ -17,29 +19,63 @@ final class ExportViewModel {
         let frameRate: Double
         /// 見積もれなかった場合は nil
         let estimatedFileSize: Int64?
+        /// 書き出す動画の長さ（秒）
+        let duration: TimeInterval
     }
 
     private(set) var outputPreview: OutputPreview?
     private(set) var isLoadingOutputPreview = false
-
-    init(match: Match) {
-        self.match = match
+    /// 見積もりの条件（Pro になった・フェードを切り替えたら見積もり直す）
+    struct OutputOptions: Equatable, Hashable {
+        let addWatermark: Bool
+        let fadeTransitions: Bool
     }
 
-    func loadOutputPreview() async {
-        guard outputPreview == nil, !isLoadingOutputPreview else { return }
+    /// outputPreview をどの条件で見積もったか
+    private var outputPreviewOptions: OutputOptions?
+
+    /// 最後に開始した書き出しにウォーターマークを入れたか
+    private(set) var exportedWithWatermark = false
+
+    init(match: Match, isHighlight: Bool = false) {
+        self.match = match
+        self.isHighlight = isHighlight
+    }
+
+    /// 無料版（ウォーターマークあり）はハイライトの切り出す長さを既定値に固定する
+    private func content(addWatermark: Bool) -> VideoExportService.Content {
+        isHighlight ? .highlight(isPro: !addWatermark) : .fullMatch
+    }
+
+    func loadOutputPreview(options: OutputOptions) async {
+        guard outputPreviewOptions != options else { return }
+        let addWatermark = options.addWatermark
+        // 見積もり中に条件が変わった場合（Pro を購入した等）は、呼び出し元の .task(id:) がキャンセルして呼び直す
         isLoadingOutputPreview = true
-        defer { isLoadingOutputPreview = false }
+        outputPreview = nil
 
         guard let plan = try? await VideoExportService.makePlan(
             urls: match.videoURLs,
-            skipOverlay: match.skipOverlay
-        ) else { return }
+            skipOverlay: match.skipOverlay,
+            addWatermark: addWatermark,
+            fadeTransitions: options.fadeTransitions,
+            highlightClips: VideoExportService.highlightClipsProvider(
+                match: match,
+                content: content(addWatermark: addWatermark)
+            )
+        ) else {
+            if !Task.isCancelled { isLoadingOutputPreview = false }
+            return
+        }
         let fileSize = await VideoExportService.estimatedFileSize(for: plan)
+        guard !Task.isCancelled else { return }
+        isLoadingOutputPreview = false
+        outputPreviewOptions = options
         outputPreview = OutputPreview(
             renderSize: plan.renderSize,
             frameRate: plan.frameRate,
-            estimatedFileSize: fileSize
+            estimatedFileSize: fileSize,
+            duration: plan.result.duration.seconds
         )
     }
 
@@ -56,10 +92,19 @@ final class ExportViewModel {
         return false
     }
 
-    func startExport() {
+    func startExport(addWatermark: Bool, fadeTransitions: Bool) {
+        cleanupExportedFile()
+        savedToPhotos = false
+        saveError = nil
+        exportedWithWatermark = addWatermark
         Task {
             do {
-                _ = try await exportService.export(match: match)
+                _ = try await exportService.export(
+                    match: match,
+                    content: content(addWatermark: addWatermark),
+                    addWatermark: addWatermark,
+                    fadeTransitions: fadeTransitions
+                )
             } catch {
                 // Error is captured in exportService.error
             }

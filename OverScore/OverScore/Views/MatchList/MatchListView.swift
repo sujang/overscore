@@ -4,6 +4,10 @@ import SwiftData
 struct MatchListView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(Router.self) private var router
+    @Environment(EntitlementStore.self) private var entitlements
+    /// 有料版の購入者へ Pro 付与のお知らせを表示済みか
+    @AppStorage("legacyProNoticeShown") private var legacyProNoticeShown = false
+    @State private var showLegacyProNotice = false
     @Query(sort: \Match.createdAt, order: .reverse) private var matches: [Match]
     @State private var showDeleteConfirmation = false
     @State private var matchToDelete: Match?
@@ -49,6 +53,16 @@ struct MatchListView: View {
         }
         .sheet(isPresented: $showSettings) {
             SettingsView()
+        }
+        .onChange(of: entitlements.effectiveLegacyPurchaser, initial: true) { _, isLegacy in
+            if isLegacy && !legacyProNoticeShown {
+                showLegacyProNotice = true
+            }
+        }
+        .alert("ご購入ありがとうございます", isPresented: $showLegacyProNotice) {
+            Button("OK") { legacyProNoticeShown = true }
+        } message: {
+            Text("有料版をご購入いただいた方は、OverScore Pro の機能（ウォーターマークなしの書き出し、今後追加する Pro 機能）をすべて無料でご利用いただけます。")
         }
         .alert("試合を削除", isPresented: $showDeleteConfirmation) {
             Button("削除", role: .destructive) {
