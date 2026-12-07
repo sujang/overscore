@@ -202,14 +202,21 @@ struct ScoreEditorView: View {
                             .frame(height: 6)
                             .frame(maxHeight: .infinity, alignment: .center)
 
-                        // 動画の切り替わり位置（タップ操作はなく、目印として縦線を引く）
+                        // 動画の切り替わり位置。タップでその位置へ移動する
+                        // （ゴールやマーカーより下に描き、重なったときはそちらのタップを優先する）
                         ForEach(boundaries, id: \.self) { time in
                             let ratio = min(max(time / duration, 0), 1)
                             Capsule()
                                 .fill(Color.secondary)
                                 .frame(width: 2, height: 18)
+                                .frame(width: 28, height: 28)
+                                .contentShape(Rectangle())
                                 .position(x: geo.size.width * ratio, y: geo.size.height / 2)
-                                .accessibilityHidden(true)
+                                .onTapGesture {
+                                    playerVM?.seek(to: time)
+                                }
+                                .accessibilityLabel("動画の切り替わり \(TimeFormatting.format(seconds: time)) へ移動")
+                                .accessibilityAddTraits(.isButton)
                         }
 
                         // マーカーはゴールの下に描き、重なったときはゴールのタップを優先する
