@@ -1,9 +1,11 @@
 import QuartzCore
 import UIKit
 
-/// 無料版の書き出し動画に入れるウォーターマーク（右下の「OverScore」表示）
+/// 無料版の書き出し動画に入れるウォーターマーク（右下にアプリアイコンと「OverScore」）
 enum WatermarkLayerBuilder {
     static let text = "OverScore"
+    /// アプリアイコンをもとにした画像（旧名の文字を消してある）
+    static let iconImageName = "WatermarkIcon"
 
     /// 動画全体を覆うレイヤーを返す。親レイヤーは isGeometryFlipped = true（原点が左上）の前提。
     static func buildLayer(videoSize: CGSize) -> CALayer {
@@ -20,9 +22,15 @@ enum WatermarkLayerBuilder {
         let paddingY = fontSize * 0.3
         let margin = shortSide * 0.03
 
+        // アイコンは文字より一回り大きくし、バッジの上下の余白に少しはみ出す程度にする
+        let iconImage = UIImage(named: iconImageName)?.cgImage
+        let iconSide = iconImage == nil ? 0 : ceil(textSize.height * 1.25)
+        let iconGap = iconImage == nil ? 0 : fontSize * 0.35
+        let contentHeight = max(textSize.height, iconSide)
+
         let badgeSize = CGSize(
-            width: ceil(textSize.width + paddingX * 2),
-            height: ceil(textSize.height + paddingY * 2)
+            width: ceil(iconSide + iconGap + textSize.width + paddingX * 2),
+            height: ceil(contentHeight + paddingY * 2)
         )
 
         let badge = CALayer()
@@ -35,10 +43,27 @@ enum WatermarkLayerBuilder {
         badge.backgroundColor = UIColor.black.withAlphaComponent(0.45).cgColor
         badge.cornerRadius = badgeSize.height * 0.25
 
+        if let iconImage {
+            let iconLayer = CALayer()
+            iconLayer.frame = CGRect(
+                x: paddingX,
+                y: (badgeSize.height - iconSide) / 2,
+                width: iconSide,
+                height: iconSide
+            )
+            iconLayer.contents = iconImage
+            iconLayer.contentsGravity = .resizeAspect
+            // iOS のアイコンと同じく角を丸める（画像自体の角丸より少し大きめにして縁を整える）
+            iconLayer.cornerRadius = iconSide * 0.225
+            iconLayer.masksToBounds = true
+            iconLayer.opacity = 0.95
+            badge.addSublayer(iconLayer)
+        }
+
         let textLayer = CATextLayer()
         textLayer.frame = CGRect(
-            x: paddingX,
-            y: paddingY,
+            x: paddingX + iconSide + iconGap,
+            y: (badgeSize.height - textSize.height) / 2,
             width: ceil(textSize.width),
             height: ceil(textSize.height)
         )
