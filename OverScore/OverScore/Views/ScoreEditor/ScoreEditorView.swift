@@ -272,6 +272,9 @@ struct ScoreEditorView: View {
             timeouts: match.timeouts,
             onDeleteTimeout: { id in deleteTimeout(id: id) },
             onEditTimeoutTimestamp: { id, time in updateTimeoutTimestamp(id: id, time: time) },
+            markers: match.highlightMarkers,
+            onDeleteMarker: { id in deleteHighlightMarker(id: id) },
+            onEditMarkerTimestamp: { id, time in updateHighlightMarkerTimestamp(id: id, time: time) },
             onSeek: playerVM != nil ? { time in playerVM?.seek(to: time) } : nil
         )
     }
@@ -561,6 +564,22 @@ struct ScoreEditorView: View {
         guard let idx = list.firstIndex(where: { $0.id == id }) else { return }
         list[idx].timestamp = time
         match.timeouts = list
+    }
+
+    private func deleteHighlightMarker(id: UUID) {
+        match.highlightMarkers.removeAll { $0.id == id }
+        // ハイライト作成画面でオフにしていた場合の記録も消す
+        var settings = match.highlightSettings
+        if settings.excludedIDs.remove(id) != nil {
+            match.highlightSettings = settings
+        }
+    }
+
+    private func updateHighlightMarkerTimestamp(id: UUID, time: TimeInterval) {
+        var list = match.highlightMarkers
+        guard let idx = list.firstIndex(where: { $0.id == id }) else { return }
+        list[idx].timestamp = time
+        match.highlightMarkers = list
     }
 
     // MARK: - Segment Actions
