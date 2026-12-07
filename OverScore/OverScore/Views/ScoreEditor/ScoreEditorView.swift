@@ -192,14 +192,25 @@ struct ScoreEditorView: View {
     private func goalTimeline(duration: TimeInterval) -> some View {
         let goals = match.scoreEvents.filter { $0.kind == .point }
         let markers = match.highlightMarkers
+        let boundaries = playerVM?.videoBoundaries ?? []
         Group {
-            if duration > 0 && (!goals.isEmpty || !markers.isEmpty) {
+            if duration > 0 && (!goals.isEmpty || !markers.isEmpty || !boundaries.isEmpty) {
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
                         RoundedRectangle(cornerRadius: 3)
                             .fill(.quaternary)
                             .frame(height: 6)
                             .frame(maxHeight: .infinity, alignment: .center)
+
+                        // 動画の切り替わり位置（タップ操作はなく、目印として縦線を引く）
+                        ForEach(boundaries, id: \.self) { time in
+                            let ratio = min(max(time / duration, 0), 1)
+                            Capsule()
+                                .fill(Color.secondary)
+                                .frame(width: 2, height: 18)
+                                .position(x: geo.size.width * ratio, y: geo.size.height / 2)
+                                .accessibilityHidden(true)
+                        }
 
                         // マーカーはゴールの下に描き、重なったときはゴールのタップを優先する
                         ForEach(markers) { marker in

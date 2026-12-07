@@ -8,6 +8,8 @@ final class PlayerViewModel {
     private(set) var duration: TimeInterval = 0
     private(set) var isPlaying = false
     var playbackRate: Float = 1.0
+    /// 複数の動画をつないだ場合の、動画が切り替わる時刻（秒）
+    private(set) var videoBoundaries: [TimeInterval] = []
 
     // nonisolated(unsafe) needed for deinit access from @MainActor @Observable class
     private nonisolated(unsafe) var timeObserver: Any?
@@ -37,7 +39,9 @@ final class PlayerViewModel {
 
         let result = try await VideoCompositionBuilder.build(from: urls)
         let item = AVPlayerItem(asset: result.composition)
-        return PlayerViewModel(playerItem: item)
+        let viewModel = PlayerViewModel(playerItem: item)
+        viewModel.videoBoundaries = result.transitionTimes.map(\.seconds)
+        return viewModel
     }
 
     /// 組み立て済みのコンポジション（ハイライトなど）を再生する
