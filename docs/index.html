@@ -424,13 +424,13 @@
 
     <div class="phone-showcase">
       <div class="phone-frame">
-        <img src="images/style-settings.png" alt="Scoreboard Settings" loading="lazy">
+        <img src="images/ja/style-settings.jpg" data-shot="style-settings.jpg" alt="Scoreboard Settings" loading="lazy">
       </div>
       <div class="phone-frame">
-        <img src="images/score-recording.png" alt="Score Recording" loading="lazy">
+        <img src="images/ja/score-recording.jpg" data-shot="score-recording.jpg" alt="Score Recording" loading="lazy">
       </div>
       <div class="phone-frame">
-        <img src="images/export.png" alt="Export" loading="lazy">
+        <img src="images/ja/export.jpg" data-shot="export.jpg" alt="Export" loading="lazy">
       </div>
     </div>
   </section>
@@ -479,7 +479,7 @@
   <section class="section">
     <div class="showcase-row">
       <div class="showcase-img">
-        <img src="images/score-recording.png" alt="Score Recording" loading="lazy">
+        <img src="images/ja/score-recording.jpg" data-shot="score-recording.jpg" alt="Score Recording" loading="lazy">
       </div>
       <div class="showcase-text">
         <h3 class="i18n"
@@ -494,7 +494,7 @@
     </div>
     <div class="showcase-row reverse">
       <div class="showcase-img">
-        <img src="images/style-settings.png" alt="Style Settings" loading="lazy">
+        <img src="images/ja/style-settings.jpg" data-shot="style-settings.jpg" alt="Style Settings" loading="lazy">
       </div>
       <div class="showcase-text">
         <h3 class="i18n"
@@ -509,7 +509,7 @@
     </div>
     <div class="showcase-row">
       <div class="showcase-img">
-        <img src="images/match-detail.png" alt="Match Detail" loading="lazy">
+        <img src="images/ja/match-detail.jpg" data-shot="match-detail.jpg" alt="Match Detail" loading="lazy">
       </div>
       <div class="showcase-text">
         <h3 class="i18n"
@@ -573,7 +573,7 @@
          data-en="Landscape layout shows video and score controls side by side"
          data-ko="가로 화면 레이아웃으로 영상과 스코어 컨트롤을 동시에 표시"></p>
       <div class="ipad-frame">
-        <img src="images/ipad-score.png" alt="iPad" loading="lazy">
+        <img src="images/ja/ipad-score.jpg" data-shot="ipad-score.jpg" alt="iPad" loading="lazy">
       </div>
     </div>
   </section>
@@ -715,6 +715,9 @@
       LANGS.forEach(l => {
         const btn = document.getElementById('lang-' + l);
         if (btn) btn.classList.toggle('active', l === lang);
+      });
+      document.querySelectorAll('img[data-shot]').forEach(img => {
+        img.src = 'images/' + lang + '/' + img.dataset.shot;
       });
       try { localStorage.setItem('sf-lang', lang); } catch(e) {}
     }
