@@ -69,7 +69,7 @@ struct ExportView: View {
             player?.pause()
         }
         .sheet(isPresented: $showPaywall) {
-            ProPaywallView()
+            ProPaywallView(trigger: .watermark)
         }
     }
 
@@ -142,6 +142,32 @@ struct ExportView: View {
                 .font(.subheadline)
         }
         .buttonStyle(.bordered)
+    }
+
+    /// 書き出し完了後の案内。ウォーターマーク入りの仕上がりを見た直後がいちばん Pro の価値が伝わる
+    private var watermarkUpsellCard: some View {
+        VStack(spacing: 10) {
+            Label("右下に「OverScore」のロゴが入っています", systemImage: "drop.triangle")
+                .font(.subheadline.weight(.semibold))
+            Text("Pro にすると、この動画をロゴなしですぐに書き出し直せます。")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            Button {
+                player?.pause()
+                showPaywall = true
+            } label: {
+                Label("Pro でウォーターマークを消す", systemImage: "star.circle.fill")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(.yellow)
+            .foregroundStyle(.black)
+        }
+        .padding()
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
+        .frame(maxWidth: 400)
     }
 
     /// エクスポート後の動画の見込み（解像度・FPS・予想サイズ）
@@ -290,10 +316,12 @@ struct ExportView: View {
                         startExport(vm: vm, addWatermark: false)
                     } label: {
                         Label("ウォーターマークなしで書き出し直す", systemImage: "arrow.clockwise")
+                            .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.bordered)
+                    .buttonStyle(.borderedProminent)
+                    .frame(maxWidth: 400)
                 } else {
-                    proUpsellButton(text: String(localized: "Pro でウォーターマークを消す"))
+                    watermarkUpsellCard
                 }
             }
 

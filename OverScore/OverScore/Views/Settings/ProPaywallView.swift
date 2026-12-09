@@ -1,13 +1,79 @@
 import SwiftUI
 import StoreKit
 
+/// どこから購入画面を開いたか。見出しと、最初に見せる Pro 機能を変える。
+enum PaywallTrigger {
+    /// 設定・一覧画面など、特定の機能に紐づかない入口
+    case general
+    /// 書き出し（ウォーターマーク）
+    case watermark
+    /// ハイライトの切り出す長さ
+    case highlightLength
+    /// ハイライトのマーカー数の上限
+    case markerLimit
+
+    var headline: String {
+        switch self {
+        case .general:
+            return String(localized: "書き出した動画をそのまま共有できる仕上がりに")
+        case .watermark:
+            return String(localized: "ウォーターマークなしで、チームや家族に共有しよう")
+        case .highlightLength:
+            return String(localized: "ハイライトの切り出す長さを自由に調整できます")
+        case .markerLimit:
+            return String(localized: "無料版のマーカーは1試合\(HighlightSettings.freeMarkerLimit)個までです。Pro なら何個でも付けられます")
+        }
+    }
+
+    fileprivate var highlightedFeature: ProFeature {
+        switch self {
+        case .general, .watermark: return .noWatermark
+        case .highlightLength, .markerLimit: return .highlights
+        }
+    }
+}
+
+private enum ProFeature: CaseIterable {
+    case noWatermark
+    case highlights
+    case future
+
+    var icon: String {
+        switch self {
+        case .noWatermark: return "drop.triangle"
+        case .highlights: return "film.stack"
+        case .future: return "sparkles"
+        }
+    }
+
+    var title: String {
+        switch self {
+        case .noWatermark: return String(localized: "ウォーターマークなしで書き出し")
+        case .highlights: return String(localized: "ハイライト作成をもっと自由に")
+        case .future: return String(localized: "今後追加する Pro 機能")
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .noWatermark: return String(localized: "右下の「OverScore」表示が入らなくなります")
+        case .highlights: return String(localized: "切り出す長さを調整でき、マーカーを何個でも付けられます（無料版は1試合3個まで）")
+        case .future: return String(localized: "これから追加する Pro 機能も追加料金なしで使えます")
+        }
+    }
+}
+
 /// OverScore Pro の購入画面
 struct ProPaywallView: View {
     @Environment(EntitlementStore.self) private var entitlements
     @Environment(\.dismiss) private var dismiss
 
+    var trigger: PaywallTrigger = .general
+
     /// 無料トライアルを使えるサブスクの productID
     @State private var trialEligibleIDs: Set<String> = []
+    /// 選択中のプラン（既定は年額）
+    @State private var selectedID: String = EntitlementStore.ProductID.yearly
 
     var body: some View {
         NavigationStack {
@@ -18,7 +84,7 @@ struct ProPaywallView: View {
                     if entitlements.isPro {
                         alreadyProView
                     } else {
-                        productButtons
+                        productSection
                     }
                     footer
                 }
@@ -35,9 +101,14 @@ struct ProPaywallView: View {
             .task {
                 await entitlements.loadProducts()
                 await loadTrialEligibility()
+                if entitlements.product(for: selectedID) == nil, let first = entitlements.products.first {
+                    selectedID = first.id
+                }
             }
         }
     }
+
+    // MARK: - Header / Features
 
     private var header: some View {
         VStack(spacing: 8) {
@@ -46,7 +117,7 @@ struct ProPaywallView: View {
                 .foregroundStyle(.yellow)
             Text("OverScore Pro")
                 .font(.largeTitle.bold())
-            Text("書き出した動画をそのまま共有できる仕上がりに")
+            Text(trigger.headline)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -54,44 +125,43 @@ struct ProPaywallView: View {
         .padding(.top, 8)
     }
 
+    /// 開いた理由に関係する機能を先頭に出す
+    private var orderedFeatures: [ProFeature] {
+        let first = trigger.highlightedFeature
+        return [first] + ProFeature.allCases.filter { $0 != first }
+    }
+
     private var featureList: some View {
         VStack(alignment: .leading, spacing: 14) {
-            featureRow(
-                icon: "drop.triangle",
-                title: String(localized: "ウォーターマークなしで書き出し"),
-                detail: String(localized: "右下の「OverScore」表示が入らなくなります")
-            )
-            featureRow(
-                icon: "film.stack",
-                title: String(localized: "ハイライト作成をもっと自由に"),
-                detail: String(localized: "切り出す長さを調整でき、マーカーを何個でも付けられます（無料版は1試合3個まで）")
-            )
-            featureRow(
-                icon: "sparkles",
-                title: String(localized: "今後追加する Pro 機能"),
-                detail: String(localized: "これから追加する Pro 機能も追加料金なしで使えます")
-            )
+            ForEach(orderedFeatures, id: \.self) { feature in
+                featureRow(feature, emphasized: feature == trigger.highlightedFeature && trigger != .general)
+            }
         }
         .padding()
         .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
     }
 
-    private func featureRow(icon: String, title: String, detail: String) -> some View {
+    private func featureRow(_ feature: ProFeature, emphasized: Bool) -> some View {
         HStack(alignment: .top, spacing: 12) {
-            Image(systemName: icon)
+            Image(systemName: feature.icon)
                 .font(.title3)
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(emphasized ? Color.yellow : Color.accentColor)
                 .frame(width: 28)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
-                Text(detail).font(.caption).foregroundStyle(.secondary)
+                Text(feature.title).font(.headline)
+                Text(feature.detail).font(.caption).foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
+            Image(systemName: "checkmark")
+                .font(.subheadline.bold())
+                .foregroundStyle(.green)
         }
     }
 
+    // MARK: - Plans
+
     @ViewBuilder
-    private var productButtons: some View {
+    private var productSection: some View {
         VStack(spacing: 12) {
             if entitlements.products.isEmpty {
                 if entitlements.isLoadingProducts {
@@ -107,7 +177,10 @@ struct ProPaywallView: View {
                 }
             } else {
                 ForEach(entitlements.products, id: \.id) { product in
-                    productButton(product)
+                    planCard(product)
+                }
+                if let selected = entitlements.product(for: selectedID) {
+                    purchaseButton(selected)
                 }
             }
 
@@ -126,21 +199,21 @@ struct ProPaywallView: View {
         }
     }
 
-    private func productButton(_ product: Product) -> some View {
-        let isRecommended = product.id == EntitlementStore.ProductID.yearly
+    private func planCard(_ product: Product) -> some View {
+        let isSelected = product.id == selectedID
+        let badge = planBadge(for: product)
         return Button {
-            Task {
-                if await entitlements.purchase(product) {
-                    dismiss()
-                }
-            }
+            selectedID = product.id
         } label: {
-            HStack {
+            HStack(spacing: 12) {
+                Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                    .font(.title3)
+                    .foregroundStyle(isSelected ? Color.accentColor : Color.secondary)
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 6) {
                         Text(planTitle(for: product)).font(.headline)
-                        if isRecommended {
-                            Text("おすすめ")
+                        if let badge {
+                            Text(badge)
                                 .font(.caption2.bold())
                                 .padding(.horizontal, 6)
                                 .padding(.vertical, 2)
@@ -149,7 +222,9 @@ struct ProPaywallView: View {
                         }
                     }
                     if let note = planNote(for: product) {
-                        Text(note).font(.caption)
+                        Text(note)
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
                     }
                 }
                 Spacer()
@@ -157,12 +232,52 @@ struct ProPaywallView: View {
                     .font(.headline)
                     .monospacedDigit()
             }
-            .padding(.vertical, 6)
+            .padding()
             .frame(maxWidth: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(isSelected ? Color.accentColor.opacity(0.12) : Color(.secondarySystemBackground))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 12)
+                    .strokeBorder(isSelected ? Color.accentColor : Color.clear, lineWidth: 2)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: 12))
         }
-        .buttonStyle(.borderedProminent)
-        .tint(isRecommended ? Color.accentColor : Color.gray.opacity(0.6))
+        .buttonStyle(.plain)
         .disabled(entitlements.isPurchasing)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+    }
+
+    private func purchaseButton(_ product: Product) -> some View {
+        VStack(spacing: 6) {
+            Button {
+                Task {
+                    if await entitlements.purchase(product) {
+                        dismiss()
+                    }
+                }
+            } label: {
+                Group {
+                    if entitlements.isPurchasing {
+                        ProgressView()
+                    } else {
+                        Text(purchaseButtonTitle(for: product))
+                    }
+                }
+                .font(.headline)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 8)
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(entitlements.isPurchasing)
+
+            Text(purchaseCaption(for: product))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+        }
+        .padding(.top, 4)
     }
 
     private func planTitle(for product: Product) -> String {
@@ -174,16 +289,41 @@ struct ProPaywallView: View {
         }
     }
 
+    /// 年額は月額と比べた割引率、なければ「おすすめ」
+    private func planBadge(for product: Product) -> String? {
+        guard product.id == EntitlementStore.ProductID.yearly else { return nil }
+        if let savings = yearlySavings, savings >= 0.05 {
+            let percent = savings.formatted(.percent.precision(.fractionLength(0)))
+            return String(localized: "\(percent)おトク")
+        }
+        return String(localized: "おすすめ")
+    }
+
     private func planNote(for product: Product) -> String? {
         switch product.id {
         case EntitlementStore.ProductID.lifetime:
             return String(localized: "一度の購入でずっと使えます")
+        case EntitlementStore.ProductID.yearly:
+            let monthly = String(localized: "月あたり\(monthlyEquivalent(of: product))")
+            if let trial = trialText(for: product) {
+                return "\(trial)・\(monthly)"
+            }
+            return monthly
         default:
-            guard trialEligibleIDs.contains(product.id),
-                  let offer = product.subscription?.introductoryOffer,
-                  offer.paymentMode == .freeTrial else { return nil }
-            return String(localized: "\(periodText(offer.period))の無料トライアル")
+            return trialText(for: product)
         }
+    }
+
+    private func trialText(for product: Product) -> String? {
+        guard let period = trialPeriod(for: product) else { return nil }
+        return String(localized: "\(periodText(period))の無料トライアル")
+    }
+
+    private func trialPeriod(for product: Product) -> Product.SubscriptionPeriod? {
+        guard trialEligibleIDs.contains(product.id),
+              let offer = product.subscription?.introductoryOffer,
+              offer.paymentMode == .freeTrial else { return nil }
+        return offer.period
     }
 
     private func priceText(for product: Product) -> String {
@@ -192,6 +332,46 @@ struct ProPaywallView: View {
         case EntitlementStore.ProductID.monthly: return String(localized: "\(product.displayPrice)/月")
         default: return product.displayPrice
         }
+    }
+
+    private func purchaseButtonTitle(for product: Product) -> String {
+        if let period = trialPeriod(for: product) {
+            return String(localized: "\(periodText(period))無料で試す")
+        }
+        if product.id == EntitlementStore.ProductID.lifetime {
+            return String(localized: "\(product.displayPrice)で購入")
+        }
+        return String(localized: "Pro を始める")
+    }
+
+    /// 購入ボタンの下に、支払いの条件を短く出す
+    private func purchaseCaption(for product: Product) -> String {
+        switch product.id {
+        case EntitlementStore.ProductID.lifetime:
+            return String(localized: "追加料金や自動更新はありません")
+        default:
+            if let period = trialPeriod(for: product) {
+                return String(localized: "\(periodText(period))後に\(priceText(for: product))。期間中はいつでも解約できます")
+            }
+            return String(localized: "\(priceText(for: product))。いつでも解約できます")
+        }
+    }
+
+    /// 年額の月あたりの金額（通貨の書式は App Store の価格に合わせる）
+    private func monthlyEquivalent(of product: Product) -> String {
+        (product.price / 12).formatted(product.priceFormatStyle)
+    }
+
+    /// 月額を12か月続けた場合と比べて、年額がどれだけ安いか（0.33 なら33%）
+    private var yearlySavings: Double? {
+        guard let yearly = entitlements.product(for: EntitlementStore.ProductID.yearly),
+              let monthly = entitlements.product(for: EntitlementStore.ProductID.monthly),
+              monthly.price > 0 else { return nil }
+        let ratio = yearly.price / (monthly.price * 12)
+        let savings = 1 - NSDecimalNumber(decimal: ratio).doubleValue
+        guard savings > 0 else { return nil }
+        // 「おトク」を大きく見せすぎないよう切り捨てる
+        return (savings * 100).rounded(.down) / 100
     }
 
     private func periodText(_ period: Product.SubscriptionPeriod) -> String {

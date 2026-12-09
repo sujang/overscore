@@ -81,7 +81,7 @@ struct ScoreEditorView: View {
             }
         }
         .sheet(isPresented: $showPaywall) {
-            ProPaywallView()
+            ProPaywallView(trigger: .markerLimit)
         }
         .onAppear {
             setupPlayer()
