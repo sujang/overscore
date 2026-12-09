@@ -1945,28 +1945,6 @@
         }
       }
     },
-    "月額より%@お得": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Save %@ vs. monthly"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "월간 대비 %@ 할인"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "比月付省%@"
-          }
-        }
-      }
-    },
     "次へ: スコアボード設定": {
       "localizations": {
         "en": {
