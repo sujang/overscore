@@ -12,6 +12,7 @@ struct MatchListView: View {
     @State private var showDeleteConfirmation = false
     @State private var matchToDelete: Match?
     @State private var showSettings = false
+    @State private var showPaywall = false
     /// 入力途中の新規試合（動画の取り込み中にアプリが終了した場合などに残る）
     @State private var draft: MatchDraft?
     @State private var showDiscardDraftConfirmation = false
@@ -42,6 +43,19 @@ struct MatchListView: View {
                 }
                 .accessibilityLabel("設定")
             }
+            if !entitlements.isPro {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button {
+                        showPaywall = true
+                    } label: {
+                        Label("Pro", systemImage: "star.circle.fill")
+                            .labelStyle(.titleAndIcon)
+                            .font(.subheadline.bold())
+                            .foregroundStyle(.yellow)
+                    }
+                    .accessibilityLabel("OverScore Pro")
+                }
+            }
             ToolbarItem(placement: .primaryAction) {
                 Button {
                     router.navigate(to: .sportSelect)
@@ -53,6 +67,9 @@ struct MatchListView: View {
         }
         .sheet(isPresented: $showSettings) {
             SettingsView()
+        }
+        .sheet(isPresented: $showPaywall) {
+            ProPaywallView()
         }
         .onChange(of: entitlements.effectiveLegacyPurchaser, initial: true) { _, isLegacy in
             if isLegacy && !legacyProNoticeShown {

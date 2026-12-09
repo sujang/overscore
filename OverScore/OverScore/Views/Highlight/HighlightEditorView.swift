@@ -48,7 +48,7 @@ struct HighlightEditorView: View {
         .task(id: source == nil ? nil : clips) { await rebuildPreview() }
         .onDisappear { playerVM?.pause() }
         .sheet(isPresented: $showPaywall) {
-            ProPaywallView()
+            ProPaywallView(trigger: .highlightLength)
         }
     }
 
