@@ -179,11 +179,29 @@ struct ProPaywallView: View {
         case EntitlementStore.ProductID.lifetime:
             return String(localized: "一度の購入でずっと使えます")
         default:
-            guard trialEligibleIDs.contains(product.id),
-                  let offer = product.subscription?.introductoryOffer,
-                  offer.paymentMode == .freeTrial else { return nil }
-            return String(localized: "\(periodText(offer.period))の無料トライアル")
+            let notes = [trialNote(for: product), savingsNote(for: product)].compactMap { $0 }
+            return notes.isEmpty ? nil : notes.joined(separator: " ・ ")
         }
+    }
+
+    private func trialNote(for product: Product) -> String? {
+        guard trialEligibleIDs.contains(product.id),
+              let offer = product.subscription?.introductoryOffer,
+              offer.paymentMode == .freeTrial else { return nil }
+        return String(localized: "\(periodText(offer.period))の無料トライアル")
+    }
+
+    /// 年額プランが月額プランを12か月続けるよりどれだけ安いか
+    private func savingsNote(for product: Product) -> String? {
+        guard product.id == EntitlementStore.ProductID.yearly,
+              let monthly = entitlements.product(for: EntitlementStore.ProductID.monthly),
+              monthly.price > 0 else { return nil }
+        let monthlyTotal = monthly.price * 12
+        let ratio = (monthlyTotal - product.price) / monthlyTotal
+        let percent = Int(truncating: (ratio * 100) as NSDecimalNumber)
+        guard percent >= 5 else { return nil }
+        let percentText = (Double(percent) / 100).formatted(.percent.precision(.fractionLength(0)))
+        return String(localized: "月額より\(percentText)お得")
     }
 
     private func priceText(for product: Product) -> String {

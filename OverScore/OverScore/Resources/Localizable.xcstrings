@@ -470,6 +470,28 @@
         }
       }
     },
+    "オファーコードを使う": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redeem Offer Code"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오퍼 코드 사용"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "兑换优惠代码"
+          }
+        }
+      }
+    },
     "オプション": {
       "localizations": {
         "en": {
@@ -1919,6 +1941,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "新建比赛"
+          }
+        }
+      }
+    },
+    "月額より%@お得": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Save %@ vs. monthly"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "월간 대비 %@ 할인"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "比月付省%@"
           }
         }
       }

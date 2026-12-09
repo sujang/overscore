@@ -32,8 +32,19 @@ KEY FEATURES
 - Merge multiple videos (e.g., first half + second half)
 - Display match info (tournament name, date, etc.)
 - Set team colors
+- Create highlight videos (automatically clips the moments around goals and markers)
+- Black fade transitions between clips
 - Export as MP4
 - Save to photo library or share
+
+OVERSCORE PRO
+The app is free, and all core features are included. Upgrade to OverScore Pro (monthly, yearly, or lifetime) to unlock:
+- Export without the watermark (logo in the bottom-right corner)
+- Adjust how much is clipped around each highlight
+- Unlimited highlight markers (free version: 3 per match)
+- Future Pro features
+The yearly plan includes a 1-week free trial for new subscribers.
+* If you bought the paid version of OverScore, all Pro features are yours at no extra cost.
 
 HOW TO USE
 1. Select your match video (or start without one)
@@ -52,6 +63,12 @@ Soccer, futsal, handball, rugby, hockey, basketball, and more
 
 LANGUAGES
 Japanese, English, Korean, Simplified Chinese
+
+SUBSCRIPTIONS
+The monthly and yearly plans are auto-renewing subscriptions. Payment is charged to your Apple ID at confirmation of purchase. Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period. You can cancel in your App Store account settings. If you cancel during the free trial, you will not be charged.
+
+Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://sujang.github.io/overscore/privacy.html
 
 ## Keywords (100 chars max, comma-separated)
 
