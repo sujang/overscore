@@ -7,11 +7,19 @@ enum WatermarkLayerBuilder {
     /// アプリアイコンをもとにした画像（旧名の文字を消してある）
     static let iconImageName = "WatermarkIcon"
 
-    /// 動画全体を覆うレイヤーを返す。親レイヤーは isGeometryFlipped = true（原点が左上）の前提。
-    static func buildLayer(videoSize: CGSize) -> CALayer {
-        let container = CALayer()
-        container.frame = CGRect(origin: .zero, size: videoSize)
+    /// バッジの大きさと配置。レイヤーの構築と、Pro 案内の比較画像（ロゴ部分の差し替え）で同じ値を使う
+    struct Metrics {
+        let font: UIFont
+        let textSize: CGSize
+        let paddingX: CGFloat
+        let iconSide: CGFloat
+        let iconGap: CGFloat
+        let iconImage: CGImage?
+        /// 動画上のバッジの位置（原点が左上）
+        let badgeFrame: CGRect
+    }
 
+    static func metrics(videoSize: CGSize) -> Metrics {
         // 縦長・横長どちらでも同じ見た目になるよう、短辺を基準に大きさを決める
         let shortSide = min(videoSize.width, videoSize.height)
         let fontSize = max(14, (shortSide * 0.045).rounded())
@@ -32,14 +40,39 @@ enum WatermarkLayerBuilder {
             width: ceil(iconSide + iconGap + textSize.width + paddingX * 2),
             height: ceil(contentHeight + paddingY * 2)
         )
-
-        let badge = CALayer()
-        badge.frame = CGRect(
+        let badgeFrame = CGRect(
             x: videoSize.width - margin - badgeSize.width,
             y: videoSize.height - margin - badgeSize.height,
             width: badgeSize.width,
             height: badgeSize.height
         )
+        return Metrics(
+            font: font,
+            textSize: textSize,
+            paddingX: paddingX,
+            iconSide: iconSide,
+            iconGap: iconGap,
+            iconImage: iconImage,
+            badgeFrame: badgeFrame
+        )
+    }
+
+    /// 動画全体を覆うレイヤーを返す。親レイヤーは isGeometryFlipped = true（原点が左上）の前提。
+    static func buildLayer(videoSize: CGSize) -> CALayer {
+        let container = CALayer()
+        container.frame = CGRect(origin: .zero, size: videoSize)
+
+        let m = metrics(videoSize: videoSize)
+        let font = m.font
+        let textSize = m.textSize
+        let paddingX = m.paddingX
+        let iconImage = m.iconImage
+        let iconSide = m.iconSide
+        let iconGap = m.iconGap
+        let badgeSize = m.badgeFrame.size
+
+        let badge = CALayer()
+        badge.frame = m.badgeFrame
         badge.backgroundColor = UIColor.black.withAlphaComponent(0.45).cgColor
         badge.cornerRadius = badgeSize.height * 0.25
 

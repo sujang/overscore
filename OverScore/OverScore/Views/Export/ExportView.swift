@@ -12,6 +12,8 @@ struct ExportView: View {
     @State private var videoAspectRatio: CGFloat = 16.0 / 9.0
     @State private var hasStarted = false
     @State private var showPaywall = false
+    /// 書き出し後の Pro 案内（ロゴあり・なしの比較）
+    @State private var showComparison = false
     /// 動画の切り替わりにブラックフェードを入れる（次回以降も同じ設定を使う）
     @AppStorage("exportFadeTransitions") private var fadeTransitions = true
 
@@ -95,7 +97,7 @@ struct ExportView: View {
                 }
                 summaryRow(label: String(localized: "スコアボード"), value: match.skipOverlay ? String(localized: "なし（動画のみ結合）") : String(localized: "あり"))
                 Divider()
-                summaryRow(label: String(localized: "ウォーターマーク"), value: addWatermark ? String(localized: "あり") : String(localized: "なし（Pro）"))
+                noLogoToggleRow
                 Divider()
                 if hasTransitions {
                     Toggle(isOn: $fadeTransitions) {
@@ -110,10 +112,6 @@ struct ExportView: View {
             .padding()
             .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
             .frame(maxWidth: 400)
-
-            if addWatermark {
-                proUpsellButton(text: String(localized: "Pro ならウォーターマークなしで書き出せます"))
-            }
 
             Button {
                 hasStarted = true
@@ -134,18 +132,42 @@ struct ExportView: View {
         .task(id: outputOptions) { await vm.loadOutputPreview(options: outputOptions) }
     }
 
-    private func proUpsellButton(text: String) -> some View {
-        Button {
-            showPaywall = true
-        } label: {
-            Label(text, systemImage: "star.circle")
-                .font(.subheadline)
+    /// 「ロゴを入れない（Pro）」。無料版でオンにしようとすると購入画面を開く。
+    /// Pro になれば addWatermark が変わるので、その場でオンに切り替わる
+    private var noLogoToggleRow: some View {
+        Toggle(isOn: Binding(
+            get: { !addWatermark },
+            set: { newValue in
+                if newValue && !entitlements.isPro {
+                    showPaywall = true
+                }
+            }
+        )) {
+            HStack(spacing: 6) {
+                Text("ロゴを入れない")
+                    .foregroundStyle(.secondary)
+                Text("PRO")
+                    .font(.caption2.bold())
+                    .padding(.horizontal, 5)
+                    .padding(.vertical, 1)
+                    .background(Capsule().fill(Color.yellow))
+                    .foregroundStyle(.black)
+            }
         }
-        .buttonStyle(.bordered)
+        .font(.subheadline)
+        // Pro はロゴなしで固定（ロゴを入れる理由がないため切り替えさせない）
+        .disabled(entitlements.isPro)
+    }
+
+    /// Pro を購入した後、ロゴなしで書き出し直す
+    private func reexportWithoutWatermark(vm: ExportViewModel) {
+        player?.pause()
+        player = nil
+        startExport(vm: vm, addWatermark: false)
     }
 
     /// 書き出し完了後の案内。ウォーターマーク入りの仕上がりを見た直後がいちばん Pro の価値が伝わる
-    private var watermarkUpsellCard: some View {
+    private func watermarkUpsellCard(vm: ExportViewModel) -> some View {
         VStack(spacing: 10) {
             Label("右下に「OverScore」のロゴが入っています", systemImage: "drop.triangle")
                 .font(.subheadline.weight(.semibold))
@@ -155,7 +177,12 @@ struct ExportView: View {
                 .multilineTextAlignment(.center)
             Button {
                 player?.pause()
-                showPaywall = true
+                // 比較画像ができていれば、ロゴあり・なしを並べた案内を出す
+                if vm.watermarkComparison != nil {
+                    showComparison = true
+                } else {
+                    showPaywall = true
+                }
             } label: {
                 Label("Pro でウォーターマークを消す", systemImage: "star.circle.fill")
                     .font(.headline)
@@ -236,6 +263,23 @@ struct ExportView: View {
                 ShareSheet(items: [url])
             }
         }
+        .sheet(isPresented: $showComparison) {
+            if let comparison = vm.watermarkComparison {
+                ProComparisonSheet(
+                    comparison: comparison,
+                    onSaveAsIs: { if !vm.savedToPhotos { vm.saveToPhotos() } },
+                    onBecamePro: { reexportWithoutWatermark(vm: vm) }
+                )
+            }
+        }
+        // 無料版の書き出しの1回目・3回目は、完了後に比較つきの Pro 案内を自動で出す
+        .onChange(of: vm.shouldAutoPresentComparison) { _, shouldPresent in
+            guard shouldPresent else { return }
+            vm.shouldAutoPresentComparison = false
+            if !entitlements.isPro && vm.exportedURL != nil {
+                showComparison = true
+            }
+        }
     }
 
     private func exportingView(vm: ExportViewModel) -> some View {
@@ -311,9 +355,7 @@ struct ExportView: View {
                 if entitlements.isPro {
                     // 書き出した後に Pro を購入した場合
                     Button {
-                        player?.pause()
-                        player = nil
-                        startExport(vm: vm, addWatermark: false)
+                        reexportWithoutWatermark(vm: vm)
                     } label: {
                         Label("ウォーターマークなしで書き出し直す", systemImage: "arrow.clockwise")
                             .frame(maxWidth: .infinity)
@@ -321,7 +363,7 @@ struct ExportView: View {
                     .buttonStyle(.borderedProminent)
                     .frame(maxWidth: 400)
                 } else {
-                    watermarkUpsellCard
+                    watermarkUpsellCard(vm: vm)
                 }
             }
 

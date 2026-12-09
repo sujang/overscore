@@ -320,41 +320,19 @@ struct ProPaywallView: View {
     }
 
     private func trialPeriod(for product: Product) -> Product.SubscriptionPeriod? {
-        guard trialEligibleIDs.contains(product.id),
-              let offer = product.subscription?.introductoryOffer,
-              offer.paymentMode == .freeTrial else { return nil }
-        return offer.period
+        ProPricing.trialPeriod(for: product, eligibleIDs: trialEligibleIDs)
     }
 
     private func priceText(for product: Product) -> String {
-        switch product.id {
-        case EntitlementStore.ProductID.yearly: return String(localized: "\(product.displayPrice)/年")
-        case EntitlementStore.ProductID.monthly: return String(localized: "\(product.displayPrice)/月")
-        default: return product.displayPrice
-        }
+        ProPricing.priceText(for: product)
     }
 
     private func purchaseButtonTitle(for product: Product) -> String {
-        if let period = trialPeriod(for: product) {
-            return String(localized: "\(periodText(period))無料で試す")
-        }
-        if product.id == EntitlementStore.ProductID.lifetime {
-            return String(localized: "\(product.displayPrice)で購入")
-        }
-        return String(localized: "Pro を始める")
+        ProPricing.purchaseButtonTitle(for: product, eligibleIDs: trialEligibleIDs)
     }
 
-    /// 購入ボタンの下に、支払いの条件を短く出す
     private func purchaseCaption(for product: Product) -> String {
-        switch product.id {
-        case EntitlementStore.ProductID.lifetime:
-            return String(localized: "追加料金や自動更新はありません")
-        default:
-            if let period = trialPeriod(for: product) {
-                return String(localized: "\(periodText(period))後に\(priceText(for: product))。期間中はいつでも解約できます")
-            }
-            return String(localized: "\(priceText(for: product))。いつでも解約できます")
-        }
+        ProPricing.purchaseCaption(for: product, eligibleIDs: trialEligibleIDs)
     }
 
     /// 年額の月あたりの金額（通貨の書式は App Store の価格に合わせる）
@@ -375,25 +353,11 @@ struct ProPaywallView: View {
     }
 
     private func periodText(_ period: Product.SubscriptionPeriod) -> String {
-        switch period.unit {
-        case .day: return String(localized: "\(period.value)日間")
-        case .week: return String(localized: "\(period.value)週間")
-        case .month: return String(localized: "\(period.value)か月")
-        case .year: return String(localized: "\(period.value)年")
-        @unknown default: return ""
-        }
+        ProPricing.periodText(period)
     }
 
     private func loadTrialEligibility() async {
-        var ids: Set<String> = []
-        for product in entitlements.products {
-            if let subscription = product.subscription,
-               subscription.introductoryOffer != nil,
-               await subscription.isEligibleForIntroOffer {
-                ids.insert(product.id)
-            }
-        }
-        trialEligibleIDs = ids
+        trialEligibleIDs = await ProPricing.trialEligibleIDs(in: entitlements.products)
     }
 
     private var alreadyProView: some View {
@@ -422,5 +386,220 @@ struct ProPaywallView: View {
             }
             .font(.caption)
         }
+    }
+}
+
+// MARK: - 価格表示の共通処理
+
+/// 購入画面と書き出し後の Pro 案内で、価格・トライアルの表示をそろえる
+enum ProPricing {
+    static func priceText(for product: Product) -> String {
+        switch product.id {
+        case EntitlementStore.ProductID.yearly: return String(localized: "\(product.displayPrice)/年")
+        case EntitlementStore.ProductID.monthly: return String(localized: "\(product.displayPrice)/月")
+        default: return product.displayPrice
+        }
+    }
+
+    static func periodText(_ period: Product.SubscriptionPeriod) -> String {
+        switch period.unit {
+        case .day: return String(localized: "\(period.value)日間")
+        case .week: return String(localized: "\(period.value)週間")
+        case .month: return String(localized: "\(period.value)か月")
+        case .year: return String(localized: "\(period.value)年")
+        @unknown default: return ""
+        }
+    }
+
+    /// 無料トライアルを使えるサブスクの productID
+    static func trialEligibleIDs(in products: [Product]) async -> Set<String> {
+        var ids: Set<String> = []
+        for product in products {
+            if let subscription = product.subscription,
+               subscription.introductoryOffer != nil,
+               await subscription.isEligibleForIntroOffer {
+                ids.insert(product.id)
+            }
+        }
+        return ids
+    }
+
+    static func trialPeriod(for product: Product, eligibleIDs: Set<String>) -> Product.SubscriptionPeriod? {
+        guard eligibleIDs.contains(product.id),
+              let offer = product.subscription?.introductoryOffer,
+              offer.paymentMode == .freeTrial else { return nil }
+        return offer.period
+    }
+
+    static func purchaseButtonTitle(for product: Product, eligibleIDs: Set<String>) -> String {
+        if let period = trialPeriod(for: product, eligibleIDs: eligibleIDs) {
+            return String(localized: "\(periodText(period))無料で試す")
+        }
+        if product.id == EntitlementStore.ProductID.lifetime {
+            return String(localized: "\(product.displayPrice)で購入")
+        }
+        return String(localized: "Pro を始める")
+    }
+
+    /// 購入ボタンの下に、支払いの条件を短く出す
+    static func purchaseCaption(for product: Product, eligibleIDs: Set<String>) -> String {
+        switch product.id {
+        case EntitlementStore.ProductID.lifetime:
+            return String(localized: "追加料金や自動更新はありません")
+        default:
+            if let period = trialPeriod(for: product, eligibleIDs: eligibleIDs) {
+                return String(localized: "\(periodText(period))後に\(priceText(for: product))。期間中はいつでも解約できます")
+            }
+            return String(localized: "\(priceText(for: product))。いつでも解約できます")
+        }
+    }
+}
+
+// MARK: - 書き出し後の Pro 案内
+
+/// 書き出し完了後に出すハーフシート。書き出した動画の右下をロゴあり・なしで並べて見せ、年額プランへ誘導する
+struct ProComparisonSheet: View {
+    @Environment(EntitlementStore.self) private var entitlements
+    @Environment(\.dismiss) private var dismiss
+
+    let comparison: ExportViewModel.WatermarkComparison
+    /// 「今はこのまま保存」
+    let onSaveAsIs: () -> Void
+    /// Pro になった後（購入・復元）。ロゴなしで書き出し直す
+    let onBecamePro: () -> Void
+
+    @State private var trialEligibleIDs: Set<String> = []
+    @State private var showPaywall = false
+
+    private var yearly: Product? {
+        entitlements.product(for: EntitlementStore.ProductID.yearly)
+    }
+
+    var body: some View {
+        NavigationStack {
+            ScrollView {
+                VStack(spacing: 16) {
+                    Text("ロゴなしで仕上げませんか？")
+                        .font(.title3.bold())
+                        .multilineTextAlignment(.center)
+
+                    HStack(alignment: .top, spacing: 10) {
+                        comparisonImage(comparison.withLogo, label: String(localized: "ロゴあり（無料版）"), isPro: false)
+                        comparisonImage(comparison.withoutLogo, label: String(localized: "ロゴなし（Pro）"), isPro: true)
+                    }
+
+                    Text("Pro にすると、この動画をそのままロゴなしで書き出し直します。")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+
+                    purchaseSection
+
+                    Button("今はこのまま保存") {
+                        onSaveAsIs()
+                        dismiss()
+                    }
+                    .font(.subheadline)
+                    .disabled(entitlements.isPurchasing)
+                }
+                .padding()
+                .frame(maxWidth: 500)
+                .frame(maxWidth: .infinity)
+            }
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("閉じる") { dismiss() }
+                }
+            }
+            .task {
+                await entitlements.loadProducts()
+                trialEligibleIDs = await ProPricing.trialEligibleIDs(in: entitlements.products)
+            }
+            .sheet(isPresented: $showPaywall, onDismiss: finishIfPro) {
+                ProPaywallView(trigger: .watermark)
+            }
+        }
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
+    }
+
+    private func comparisonImage(_ image: UIImage, label: String, isPro: Bool) -> some View {
+        VStack(spacing: 6) {
+            Image(uiImage: image)
+                .resizable()
+                .aspectRatio(contentMode: .fit)
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+                .overlay(
+                    RoundedRectangle(cornerRadius: 8)
+                        .strokeBorder(isPro ? Color.yellow : Color.clear, lineWidth: 2)
+                )
+            Label(label, systemImage: isPro ? "star.circle.fill" : "drop.triangle")
+                .font(.caption.weight(isPro ? .bold : .regular))
+                .foregroundStyle(isPro ? Color.primary : Color.secondary)
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    @ViewBuilder
+    private var purchaseSection: some View {
+        VStack(spacing: 6) {
+            if let yearly {
+                Button {
+                    Task {
+                        if await entitlements.purchase(yearly) {
+                            finishIfPro()
+                        }
+                    }
+                } label: {
+                    Group {
+                        if entitlements.isPurchasing {
+                            ProgressView()
+                        } else {
+                            Text(ProPricing.purchaseButtonTitle(for: yearly, eligibleIDs: trialEligibleIDs))
+                        }
+                    }
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(entitlements.isPurchasing)
+
+                Text(String(localized: "年額プラン") + "・" + ProPricing.purchaseCaption(for: yearly, eligibleIDs: trialEligibleIDs))
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+
+                if let error = entitlements.errorMessage {
+                    Text(error)
+                        .font(.caption)
+                        .foregroundStyle(.red)
+                        .multilineTextAlignment(.center)
+                }
+
+                Button("ほかのプランを見る") { showPaywall = true }
+                    .font(.subheadline)
+                    .disabled(entitlements.isPurchasing)
+            } else if entitlements.isLoadingProducts {
+                ProgressView()
+            } else {
+                Button {
+                    showPaywall = true
+                } label: {
+                    Text("Pro について見る")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 8)
+                }
+                .buttonStyle(.borderedProminent)
+            }
+        }
+    }
+
+    private func finishIfPro() {
+        guard entitlements.isPro else { return }
+        dismiss()
+        onBecamePro()
     }
 }
