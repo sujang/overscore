@@ -2,19 +2,21 @@
 
 ## App Name (30 chars max)
 
-OverScore - Sport Scoreboard
+OverScore: Scoreboard Video
 
 ## Subtitle (30 chars max)
 
-Overlay scores on match videos
+Scores & highlights for games
 
 ## Promotional Text (170 chars max)
 
-Turn your match videos into professional broadcasts. Add scoreboards to soccer, handball, rugby, hockey and more. Export with ease.
+Now free! Add broadcast-style scoreboards to game videos and auto-build highlight reels from every goal. Go Pro for watermark-free exports (1-week free trial on yearly).
 
 ## Description (4000 chars max)
 
-OverScore lets you overlay scoreboards onto sports match videos and export them as polished MP4 files.
+Add a scoreboard to the match videos you've already shot.
+Just tap each goal while you watch, and you get a video that looks like a TV broadcast.
+Auto-build highlight reels from every goal, too. All core features are free.
 
 Whether it's your child's youth soccer game, a recreational league match, a handball tournament, or a rugby fixture, OverScore transforms ordinary match footage into professional-looking broadcasts — complete with live-updating scoreboards.
 
@@ -72,7 +74,7 @@ Privacy Policy: https://sujang.github.io/overscore/privacy.html
 
 ## Keywords (100 chars max, comma-separated)
 
-soccer,scoreboard,match video,handball,rugby,youth soccer,video editor,score overlay,timeout,hockey
+soccer,football,overlay,scorebug,editor,timer,basketball,handball,rugby,hockey,futsal,volleyball
 
 ## Category
 
