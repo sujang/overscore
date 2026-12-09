@@ -23,7 +23,8 @@ In-App Purchases (OverScore Pro):
 - Pro removes the watermark from exported videos, lets users adjust the highlight clip length, and removes the limit of 3 highlight markers per match.
 - Where to find the purchase screen:
   - Settings (gear icon on the match list) > "Upgrade to Pro"
-  - Export confirmation screen > "Export without a watermark with Pro"
+  - Export confirmation screen > turn on "Remove logo (PRO)"
+  - After an export finishes > "Remove watermark with Pro" (a comparison sheet is also shown automatically after the 1st and 3rd export)
 - "Restore Purchases" is available on the purchase screen and in Settings.
 - Users who bought the app while it was a paid app get Pro for free. This is determined from AppTransaction.originalAppVersion, so in the review/sandbox environment the app behaves as a new free user and the purchase screen is shown normally.
 
@@ -34,7 +35,7 @@ Network: the app only connects to the App Store for in-app purchases. Everything
 
 - アプリは無料。OverScore Pro は自動更新サブスクリプション（月額・年額、同じサブスクリプショングループ）と、買い切り（非消耗型）で提供
 - Pro の内容: 書き出し動画のウォーターマークなし、ハイライトの切り出す長さの調整、マーカーの上限（1試合3個）解除
-- 購入画面の場所: 設定（試合一覧の歯車）>「Pro にアップグレード」、エクスポート確認画面 >「Pro ならウォーターマークなしで書き出せます」
+- 購入画面の場所: 設定（試合一覧の歯車）>「Pro にアップグレード」、エクスポート確認画面 >「ロゴを入れない（PRO）」をオン、書き出し完了後 >「Pro でウォーターマークを消す」（1回目・3回目の書き出し後は比較シートを自動表示）
 - 「購入を復元」は購入画面と設定画面にある
 - 有料版の購入者は `AppTransaction.originalAppVersion` で判定して Pro を付与する。審査・サンドボックスでは originalAppVersion が "1.0" になるため、新規の無料ユーザーとして動く
 
