@@ -80,6 +80,8 @@ final class EntitlementStore {
 
     /// アプリ起動中ずっと購入の更新（他端末での購入・返金・更新）を監視する
     @ObservationIgnored private var updatesTask: Task<Void, Never>?
+    /// App Store のアプリページ（プロモーション表示）から始まった購入を受け取る
+    @ObservationIgnored private var purchaseIntentsTask: Task<Void, Never>?
 
     init() {
         // 一度判定できた購入者特典は保存しておき、オフラインでも Pro として扱う
@@ -94,6 +96,12 @@ final class EntitlementStore {
                     await transaction.finish()
                 }
                 await self?.refreshPurchasedProducts()
+            }
+        }
+
+        purchaseIntentsTask = Task { [weak self] in
+            for await intent in PurchaseIntent.intents {
+                await self?.purchase(intent.product)
             }
         }
 
@@ -115,6 +123,8 @@ final class EntitlementStore {
             let loaded = try await Product.products(for: ProductID.all)
             // 表示順は ProductID.all に揃える
             products = ProductID.all.compactMap { id in loaded.first { $0.id == id } }
+            // 前回の読み込み失敗のメッセージが残らないようにする
+            if !products.isEmpty { errorMessage = nil }
         } catch {
             errorMessage = error.localizedDescription
         }
@@ -125,6 +135,7 @@ final class EntitlementStore {
     /// 購入する。購入が完了したら true を返す。
     @discardableResult
     func purchase(_ product: Product) async -> Bool {
+        guard !isPurchasing else { return false }
         isPurchasing = true
         errorMessage = nil
         defer { isPurchasing = false }
@@ -160,13 +171,20 @@ final class EntitlementStore {
 
         do {
             try await AppStore.sync()
+        } catch StoreKitError.userCancelled {
+            // Apple ID のサインインをキャンセルした場合は何も表示しない
+            return
         } catch {
             errorMessage = error.localizedDescription
         }
-        await refreshLegacyPurchase()
+        // 購入者特典は App Store から最新のアプリ購入情報を取り直して判定する
+        // （初回起動時にオフラインなどで判定できなかった有料版購入者を救う）
+        await refreshLegacyPurchase(forceRefresh: true)
         await refreshPurchasedProducts()
 
-        if !isPro {
+        if isPro {
+            errorMessage = nil
+        } else if errorMessage == nil {
             errorMessage = String(localized: "復元できる購入が見つかりませんでした")
         }
     }
@@ -186,9 +204,16 @@ final class EntitlementStore {
     }
 
     /// 有料配信時代にアプリを購入したかどうかを判定する
-    func refreshLegacyPurchase() async {
+    /// - Parameter forceRefresh: true なら端末のキャッシュを使わず App Store から取り直す（サインインを求められる場合がある）
+    func refreshLegacyPurchase(forceRefresh: Bool = false) async {
         guard !isLegacyPurchaser else { return }
-        guard case .verified(let appTransaction)? = try? await AppTransaction.shared else { return }
+        let result: VerificationResult<AppTransaction>?
+        if forceRefresh {
+            result = try? await AppTransaction.refresh()
+        } else {
+            result = try? await AppTransaction.shared
+        }
+        guard case .verified(let appTransaction)? = result else { return }
 
         if Self.isLegacy(
             originalAppVersion: appTransaction.originalAppVersion,

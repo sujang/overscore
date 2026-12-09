@@ -1,5 +1,6 @@
 import AVFoundation
 import Photos
+import StoreKit
 import UIKit
 
 @MainActor
@@ -126,6 +127,8 @@ final class ExportViewModel {
                 if addWatermark {
                     await prepareWatermarkComparison(exportedURL: url, fadeTransitions: fadeTransitions)
                 }
+                // Pro 案内を自動で出す回は評価ダイアログを重ねない
+                ReviewRequester.exportDidSucceed(canPrompt: !shouldAutoPresentComparison)
             } catch {
                 // Error is captured in exportService.error
             }
@@ -260,5 +263,46 @@ private enum PhotoLibrarySaver {
         try await PHPhotoLibrary.shared().performChanges {
             PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: url)
         }
+    }
+}
+
+/// 書き出しに成功した回数に応じて、App Store の評価ダイアログを出す。
+///
+/// 成功した書き出しの2回目・5回目、その後は15回目・25回目…と10回ごとに出す（キャンセル・失敗は数えない）。
+/// 同じバージョンでは1回まで。10回ごとの分は、アップデート後にもう一度評価してもらうため。実際に表示するかどうか・年3回までの制限はシステムが決める。
+/// 自前の「気に入りましたか？」などの前置きは出さない（レビュー誘導の規約対策）。
+@MainActor
+enum ReviewRequester {
+    /// 完了画面が表示されてから出す
+    static let delay: Duration = .seconds(1.5)
+
+    private enum Keys {
+        static let successCount = "review.exportSuccessCount"
+        static let lastPromptedVersion = "review.lastPromptedVersion"
+    }
+
+    /// - Parameter canPrompt: false なら回数だけ数えて評価ダイアログは出さない
+    static func exportDidSucceed(canPrompt: Bool = true) {
+        let defaults = UserDefaults.standard
+        let count = defaults.integer(forKey: Keys.successCount) + 1
+        defaults.set(count, forKey: Keys.successCount)
+
+        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+        guard canPrompt, shouldPrompt(successCount: count, currentVersion: version,
+                           lastPromptedVersion: defaults.string(forKey: Keys.lastPromptedVersion)) else { return }
+
+        Task {
+            try? await Task.sleep(for: delay)
+            guard let scene = UIApplication.shared.connectedScenes
+                .compactMap({ $0 as? UIWindowScene })
+                .first(where: { $0.activationState == .foregroundActive }) else { return }
+            AppStore.requestReview(in: scene)
+            UserDefaults.standard.set(version, forKey: Keys.lastPromptedVersion)
+        }
+    }
+
+    nonisolated static func shouldPrompt(successCount: Int, currentVersion: String, lastPromptedVersion: String?) -> Bool {
+        let isPromptCount = successCount == 2 || successCount == 5 || (successCount > 5 && successCount % 10 == 5)
+        return isPromptCount && lastPromptedVersion != currentVersion
     }
 }

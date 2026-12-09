@@ -470,6 +470,28 @@
         }
       }
     },
+    "オファーコードを使う": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redeem Offer Code"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오퍼 코드 사용"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "兑换优惠代码"
+          }
+        }
+      }
+    },
     "オプション": {
       "localizations": {
         "en": {
