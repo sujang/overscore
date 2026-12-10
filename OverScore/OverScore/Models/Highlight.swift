@@ -56,7 +56,8 @@ struct HighlightTitleCard: Codable, Equatable {
     static func defaultSeason(for date: Date, calendar: Calendar = Calendar(identifier: .gregorian)) -> String {
         let components = calendar.dateComponents([.year, .month], from: date)
         let year = (components.year ?? 2026) - ((components.month ?? 4) < 4 ? 1 : 0)
-        return String(localized: "\(year)年度")
+        // 文字列補間で Int を渡すと地域の書式で「2,026年度」のように桁区切りが入るため、書式は自前で当てる
+        return String(format: String(localized: "%lld年度"), year)
     }
 }
 
