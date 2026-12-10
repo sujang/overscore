@@ -5,7 +5,7 @@
 //   例: swift scripts/make_appstore_screenshots.swift ja
 //
 // 元画像: AppStore/images/{iPhone,iPad}/*.PNG（実機のスクリーンショット）
-//         AppStore/images/ko_sim/*（韓国語版。シミュレータで CG のデモ試合を撮影したもの）
+//         AppStore/images/ko_sim{,_ipad}/*（韓国語版。シミュレータで CG のデモ試合を撮影したもの）
 // 出力:   AppStore/screenshots/<言語>/{iPhone_6.9,iPad_13}/NN.png
 //         AppStore/screenshots/header/header_21x9.png（プロダクトページのヘッダー、言語共通）
 //
@@ -149,6 +149,28 @@ let koreanDevices: [Device] = [
         headlineSize: 104,
         sublineSize: 54,
         captionTop: 230,
+        shots: [
+            Shot(file: "", logoRects: [], captions: KoreanMessage.beforeAfter,
+                 compare: Compare(before: "before.jpg", after: "after.jpg", labels: KoreanMessage.compareLabels)),
+            Shot(file: "goal.png", logoRects: [], captions: KoreanMessage.goal),
+            Shot(file: "highlight.png", logoRects: [], captions: KoreanMessage.highlight),
+            Shot(file: "periods.png", logoRects: [], captions: KoreanMessage.periods),
+            Shot(file: "design.png", logoRects: [], captions: KoreanMessage.design),
+            Shot(file: "detail.png", logoRects: [], captions: KoreanMessage.share),
+        ]
+    ),
+    // iPad は縦向きで撮影（ビフォー/アフターを上下に並べられるよう、キャンバスも縦）
+    Device(
+        name: "iPad_13",
+        sourceDir: "ko_sim_ipad",
+        canvas: CGSize(width: 2064, height: 2752),
+        statusBarHeight: 60,
+        screenWidth: 1640,
+        screenTop: 560,
+        cornerRadius: 56,
+        headlineSize: 116,
+        sublineSize: 60,
+        captionTop: 190,
         shots: [
             Shot(file: "", logoRects: [], captions: KoreanMessage.beforeAfter,
                  compare: Compare(before: "before.jpg", after: "after.jpg", labels: KoreanMessage.compareLabels)),
@@ -403,10 +425,13 @@ func renderCompare(_ compare: Compare, caption: Caption, fonts: (headline: Strin
     let frames = [compare.before, compare.after].map { cgImage(loadImage(dir.appendingPathComponent($0))) }
     let titles = [labels.before, labels.after]
 
-    let width = canvas.width - 120
-    let height = width * CGFloat(frames[0].height) / CGFloat(frames[0].width)
     let pillHeight: CGFloat = 96
     let gap: CGFloat = 150
+    // 横幅いっぱいに広げると縦に収まらない場合（iPad 縦など）は、2枚が収まる高さに合わせて縮める
+    let aspect = CGFloat(frames[0].height) / CGFloat(frames[0].width)
+    let maxHeight = (canvas.height - device.screenTop - 80 - gap) / 2 - pillHeight - 28
+    let width = min(canvas.width - 120, maxHeight / aspect)
+    let height = width * aspect
     let blockHeight = pillHeight + 28 + height
     var top = device.screenTop + (canvas.height - device.screenTop - 80 - (blockHeight * 2 + gap)) / 2
 
