@@ -5,6 +5,7 @@
 //   例: swift scripts/make_appstore_screenshots.swift ja
 //
 // 元画像: AppStore/images/{iPhone,iPad}/*.PNG（実機のスクリーンショット）
+//         AppStore/images/ko_sim/*（韓国語版。シミュレータで CG のデモ試合を撮影したもの）
 // 出力:   AppStore/screenshots/<言語>/{iPhone_6.9,iPad_13}/NN.png
 //         AppStore/screenshots/header/header_21x9.png（プロダクトページのヘッダー、言語共通）
 //
@@ -47,6 +48,17 @@ struct Shot {
     var fills: [Fill] = []
     /// 言語コード → キャッチコピー
     let captions: [String: Caption]
+    /// 指定すると画面の代わりに、書き出し前後の動画フレームを上下に並べる
+    var compare: Compare? = nil
+}
+
+/// ビフォー/アフター（スコアなしの動画フレーム → スコアボード付きで書き出したフレーム）
+struct Compare {
+    /// AppStore/images/<device>/ 内のファイル名
+    let before: String
+    let after: String
+    /// 言語コード → (ビフォーの見出し, アフターの見出し)
+    let labels: [String: (before: String, after: String)]
 }
 
 struct Device {
@@ -99,6 +111,58 @@ enum Message {
         "zh-Hans": Caption(headline: "比赛进程一目了然", subline: "进球与时段尽在时间轴"),
     ]
 }
+
+/// 韓国語版（ASO の6枚構成）。シミュレータ（iPhone 17 Pro, 1206x2622）で撮影した CG デモ試合の画面を使う
+enum KoreanMessage {
+    static let beforeAfter: [String: Caption] = [
+        "ko": Caption(headline: "경기 영상에, 나중에 스코어보드", subline: "TV 중계 같은 영상이 완성됩니다"),
+    ]
+    static let goal: [String: Caption] = [
+        "ko": Caption(headline: "골 장면을 탭하기만 하면", subline: "영상을 보면서 득점 타이밍 기록"),
+    ]
+    static let highlight: [String: Caption] = [
+        "ko": Caption(headline: "하이라이트 자동 만들기", subline: "득점 장면과 마커 전후를 하나의 영상으로"),
+    ]
+    static let periods: [String: Caption] = [
+        "ko": Caption(headline: "전반·후반·연장·PK까지", subline: "여러 영상 결합과 타이머 이어가기도"),
+    ]
+    static let design: [String: Caption] = [
+        "ko": Caption(headline: "디자인은 자유롭게", subline: "테마·팀 컬러·크기·위치 조정"),
+    ]
+    static let share: [String: Caption] = [
+        "ko": Caption(headline: "졸업 영상·팀 공유에", subline: "MP4로 저장하고 팀원과 나누기"),
+    ]
+    static let compareLabels: [String: (before: String, after: String)] = [
+        "ko": ("촬영한 그대로", "OverScore로 내보낸 영상"),
+    ]
+}
+
+let koreanDevices: [Device] = [
+    Device(
+        name: "iPhone_6.9",
+        sourceDir: "ko_sim",
+        canvas: CGSize(width: 1320, height: 2868),
+        statusBarHeight: 186,
+        screenWidth: 1060,
+        screenTop: 640,
+        cornerRadius: 64,
+        headlineSize: 104,
+        sublineSize: 54,
+        captionTop: 230,
+        shots: [
+            Shot(file: "", logoRects: [], captions: KoreanMessage.beforeAfter,
+                 compare: Compare(before: "before.jpg", after: "after.jpg", labels: KoreanMessage.compareLabels)),
+            Shot(file: "goal.png", logoRects: [], captions: KoreanMessage.goal),
+            Shot(file: "highlight.png", logoRects: [], captions: KoreanMessage.highlight),
+            Shot(file: "periods.png", logoRects: [], captions: KoreanMessage.periods),
+            Shot(file: "design.png", logoRects: [], captions: KoreanMessage.design),
+            Shot(file: "detail.png", logoRects: [], captions: KoreanMessage.share),
+        ]
+    ),
+]
+
+/// 言語ごとに元画像と構成を差し替える（指定のない言語は `devices`）
+let devicesByLanguage: [String: [Device]] = ["ko": koreanDevices]
 
 let devices: [Device] = [
     Device(
@@ -238,6 +302,9 @@ func drawText(_ text: String, fontName: String, size: CGFloat, color: CGColor, c
 
 func render(shot: Shot, device: Device, language: String, imagesDir: URL) -> CGImage? {
     guard let caption = shot.captions[language], let fonts = fontNames[language] else { return nil }
+    if let compare = shot.compare {
+        return renderCompare(compare, caption: caption, fonts: fonts, device: device, language: language, imagesDir: imagesDir)
+    }
 
     // 元画像: ロゴ除去 → ステータスバーを切り落とす
     let source = loadImage(imagesDir.appendingPathComponent(device.sourceDir).appendingPathComponent(shot.file))
@@ -298,6 +365,103 @@ func render(shot: Shot, device: Device, language: String, imagesDir: URL) -> CGI
     context.draw(screen, in: screenRect)
     context.restoreGState()
 
+    return context.makeImage()
+}
+
+/// 背景とキャッチコピーを描いたキャンバスを作る
+func makeCanvas(caption: Caption, fonts: (headline: String, subline: String), device: Device) -> CGContext? {
+    let canvas = device.canvas
+    guard let context = CGContext(
+        data: nil, width: Int(canvas.width), height: Int(canvas.height),
+        bitsPerComponent: 8, bytesPerRow: 0, space: sRGB,
+        bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue
+    ) else { return nil }
+    let gradient = CGGradient(colorsSpace: sRGB, colors: [backgroundTop, backgroundBottom] as CFArray, locations: [0, 1])!
+    context.drawLinearGradient(gradient, start: CGPoint(x: 0, y: canvas.height), end: CGPoint(x: 0, y: 0), options: [])
+    let margin = canvas.width * 0.07
+    let headlineHeight = drawText(
+        caption.headline, fontName: fonts.headline, size: device.headlineSize,
+        color: CGColor(gray: 1, alpha: 1), centerX: canvas.width / 2, top: device.captionTop,
+        maxWidth: canvas.width - margin * 2, in: context, canvasHeight: canvas.height
+    )
+    _ = drawText(
+        caption.subline, fontName: fonts.subline, size: device.sublineSize,
+        color: CGColor(gray: 1, alpha: 0.85), centerX: canvas.width / 2,
+        top: device.captionTop + headlineHeight + device.sublineSize * 0.5,
+        maxWidth: canvas.width - margin * 2, in: context, canvasHeight: canvas.height
+    )
+    return context
+}
+
+/// ビフォー/アフター: 2枚の動画フレームを上下に並べ、それぞれに見出しの札を付ける
+func renderCompare(_ compare: Compare, caption: Caption, fonts: (headline: String, subline: String),
+                   device: Device, language: String, imagesDir: URL) -> CGImage? {
+    guard let labels = compare.labels[language],
+          let context = makeCanvas(caption: caption, fonts: fonts, device: device) else { return nil }
+    let canvas = device.canvas
+    let dir = imagesDir.appendingPathComponent(device.sourceDir)
+    let frames = [compare.before, compare.after].map { cgImage(loadImage(dir.appendingPathComponent($0))) }
+    let titles = [labels.before, labels.after]
+
+    let width = canvas.width - 120
+    let height = width * CGFloat(frames[0].height) / CGFloat(frames[0].width)
+    let pillHeight: CGFloat = 96
+    let gap: CGFloat = 150
+    let blockHeight = pillHeight + 28 + height
+    var top = device.screenTop + (canvas.height - device.screenTop - 80 - (blockHeight * 2 + gap)) / 2
+
+    for (index, frame) in frames.enumerated() {
+        // 見出しの札（ビフォーは半透明の白、アフターは白地に緑の文字）
+        let isAfter = index == 1
+        let font = CTFontCreateWithName(fonts.subline as CFString, 50, nil)
+        let textColor = isAfter ? backgroundBottom : CGColor(gray: 1, alpha: 1)
+        let attributes: [NSAttributedString.Key: Any] = [
+            NSAttributedString.Key(kCTFontAttributeName as String): font,
+            NSAttributedString.Key(kCTForegroundColorAttributeName as String): textColor,
+        ]
+        let line = CTLineCreateWithAttributedString(NSAttributedString(string: titles[index], attributes: attributes))
+        let textBounds = CTLineGetBoundsWithOptions(line, .useOpticalBounds)
+        let pillWidth = textBounds.width + 96
+        let pill = CGRect(x: (canvas.width - pillWidth) / 2, y: canvas.height - top - pillHeight, width: pillWidth, height: pillHeight)
+        context.addPath(CGPath(roundedRect: pill, cornerWidth: pillHeight / 2, cornerHeight: pillHeight / 2, transform: nil))
+        context.setFillColor(isAfter ? CGColor(gray: 1, alpha: 1) : CGColor(gray: 1, alpha: 0.18))
+        context.fillPath()
+        let ascent = CTFontGetAscent(font), descent = CTFontGetDescent(font)
+        context.textPosition = CGPoint(x: pill.midX - textBounds.width / 2 - textBounds.minX,
+                                       y: pill.midY - (ascent - descent) / 2)
+        CTLineDraw(line, context)
+
+        // フレーム（角丸 + 影）
+        let rect = CGRect(x: (canvas.width - width) / 2, y: canvas.height - top - pillHeight - 28 - height, width: width, height: height)
+        let path = CGPath(roundedRect: rect, cornerWidth: 40, cornerHeight: 40, transform: nil)
+        context.saveGState()
+        context.setShadow(offset: CGSize(width: 0, height: -16), blur: 60, color: CGColor(gray: 0, alpha: 0.35))
+        context.addPath(path)
+        context.setFillColor(CGColor(gray: 0, alpha: 1))
+        context.fillPath()
+        context.restoreGState()
+        context.saveGState()
+        context.addPath(path)
+        context.clip()
+        context.interpolationQuality = .high
+        context.draw(frame, in: rect)
+        context.restoreGState()
+
+        // 2枚の間の下向き矢印
+        if !isAfter {
+            let tipY = rect.minY - gap + 40
+            let baseY = rect.minY - 40
+            let arrow = CGMutablePath()
+            arrow.move(to: CGPoint(x: canvas.width / 2 - 56, y: baseY))
+            arrow.addLine(to: CGPoint(x: canvas.width / 2 + 56, y: baseY))
+            arrow.addLine(to: CGPoint(x: canvas.width / 2, y: tipY))
+            arrow.closeSubpath()
+            context.addPath(arrow)
+            context.setFillColor(CGColor(gray: 1, alpha: 0.9))
+            context.fillPath()
+        }
+        top += blockHeight + gap
+    }
     return context.makeImage()
 }
 
@@ -599,7 +763,7 @@ let outputDir = root.appendingPathComponent("AppStore/screenshots")
 let languages = CommandLine.arguments.count > 1 ? Array(CommandLine.arguments.dropFirst()) : ["ja"]
 
 for language in languages {
-    for device in devices {
+    for device in devicesByLanguage[language] ?? devices {
         for (index, shot) in device.shots.enumerated() {
             guard let image = render(shot: shot, device: device, language: language, imagesDir: imagesDir) else {
                 print("スキップ: \(language) \(device.name) \(shot.file)（キャプションまたはフォント未設定）")
