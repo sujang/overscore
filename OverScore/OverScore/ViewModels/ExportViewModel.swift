@@ -79,6 +79,10 @@ final class ExportViewModel {
             highlightClips: VideoExportService.highlightClipsProvider(
                 match: match,
                 content: content(addWatermark: addWatermark)
+            ),
+            titleCardDuration: VideoExportService.titleCardDuration(
+                match: match,
+                content: content(addWatermark: addWatermark)
             )
         ) else {
             if !Task.isCancelled { isLoadingOutputPreview = false }
@@ -168,6 +172,10 @@ final class ExportViewModel {
             addWatermark: false,
             fadeTransitions: fadeTransitions,
             highlightClips: VideoExportService.highlightClipsProvider(
+                match: match,
+                content: content(addWatermark: true)
+            ),
+            titleCardDuration: VideoExportService.titleCardDuration(
                 match: match,
                 content: content(addWatermark: true)
             )

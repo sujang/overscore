@@ -1,6 +1,28 @@
 {
   "sourceLanguage": "ja",
   "strings": {
+    "%lld年度": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Season"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 시즌"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld年度"
+          }
+        }
+      }
+    },
     "-": {},
     ":": {},
     "%@ %lld - %lld %@": {
@@ -844,6 +866,28 @@
         }
       }
     },
+    "タイトルカード": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Title Card"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "타이틀 카드"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标题卡"
+          }
+        }
+      }
+    },
     "タイマー表示": {
       "localizations": {
         "en": {
@@ -972,6 +1016,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "拖动排序，滑动删除。视频将从上到下依次合并。"
+          }
+        }
+      }
+    },
+    "ハイライトの最後に%lld秒間、一言・チーム名・年度を表示します。卒団ムービーや振り返り動画に。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shows a message, team name, and season for %lld seconds at the end of the highlight. Great for graduation and season recap videos."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "하이라이트 마지막에 %lld초 동안 한마디·팀 이름·시즌을 표시합니다. 졸업 영상이나 시즌 회고 영상에 활용하세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在集锦结尾显示%lld秒的一句话、队名和年度。适合毕业视频和赛季回顾视频。"
           }
         }
       }
@@ -1192,6 +1258,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "列表"
+          }
+        }
+      }
+    },
+    "一言（例: 祝 卒団）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Message (e.g. Congrats, Graduates!)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "한마디 (예: 축 졸업)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一句话（例：祝贺毕业）"
           }
         }
       }
@@ -1857,6 +1945,28 @@
         }
       }
     },
+    "年度など（例: 2026年度）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Season, etc. (e.g. 2026 Season)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "시즌 등 (예: 2026 시즌)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "年度等（例：2026年度）"
+          }
+        }
+      }
+    },
     "延前": {
       "localizations": {
         "en": {
@@ -1945,6 +2055,28 @@
         }
       }
     },
+    "最後にタイトルカードを入れる": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add a Title Card at the End"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "마지막에 타이틀 카드 넣기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在结尾添加标题卡"
+          }
+        }
+      }
+    },
     "次へ: スコアボード設定": {
       "localizations": {
         "en": {
@@ -1989,6 +2121,28 @@
         }
       }
     },
+    "祝 卒団": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Congrats, Graduates!"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "축 졸업"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "祝贺毕业"
+          }
+        }
+      }
+    },
     "編集対象": {
       "localizations": {
         "en": {
@@ -2007,6 +2161,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "编辑对象"
+          }
+        }
+      }
+    },
+    "表示するチーム名": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Team Name"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "표시할 팀 이름"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "显示的队名"
           }
         }
       }

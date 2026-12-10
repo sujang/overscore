@@ -120,12 +120,14 @@ final class VideoExportService {
     ///   - addWatermark: ウォーターマークを重ねる（スコアボードなしでもレイヤー合成が必要になる）
     ///   - fadeTransitions: 動画（ハイライトなら場面）の切り替わりにブラックフェードを入れる
     ///   - highlightClips: ハイライトの場合、試合全体の長さから区間を求める関数（nil なら試合全体）
+    ///   - titleCardDuration: ハイライトの最後に足すタイトルカードの長さ（0 なら足さない）
     static func makePlan(
         urls: [URL],
         skipOverlay: Bool,
         addWatermark: Bool,
         fadeTransitions: Bool,
-        highlightClips: ((TimeInterval) -> [HighlightClip])? = nil
+        highlightClips: ((TimeInterval) -> [HighlightClip])? = nil,
+        titleCardDuration: TimeInterval = 0
     ) async throws -> ExportPlan {
         var fullResult = try await VideoCompositionBuilder.build(from: urls)
         if !fadeTransitions {
@@ -135,7 +137,11 @@ final class VideoExportService {
         if let highlightClips {
             let clips = highlightClips(fullResult.duration.seconds)
             guard !clips.isEmpty else { throw ExportError.noHighlightClips }
-            var result = try VideoCompositionBuilder.buildHighlight(from: fullResult, clips: clips)
+            var result = try VideoCompositionBuilder.buildHighlight(
+                from: fullResult,
+                clips: clips,
+                tailDuration: titleCardDuration
+            )
             if !fadeTransitions {
                 result.transitionTimes = []
             }
@@ -209,12 +215,14 @@ final class VideoExportService {
     // MARK: - Core Export Pipeline
 
     private func performExport(urls: [URL], match: Match, content: Content, addWatermark: Bool, fadeTransitions: Bool) async throws -> URL {
+        let titleCard = Self.titleCard(match: match, content: content)
         let plan = try await Self.makePlan(
             urls: urls,
             skipOverlay: match.skipOverlay,
             addWatermark: addWatermark,
             fadeTransitions: fadeTransitions,
-            highlightClips: Self.highlightClipsProvider(match: match, content: content)
+            highlightClips: Self.highlightClipsProvider(match: match, content: content),
+            titleCardDuration: Self.titleCardDuration(match: match, content: content)
         )
         let result = plan.result
 
@@ -231,7 +239,7 @@ final class VideoExportService {
             .appendingPathComponent("OverScore_\(UUID().uuidString)")
             .appendingPathExtension("mp4")
 
-        if match.skipOverlay && !addWatermark {
+        if match.skipOverlay && !addWatermark && titleCard == nil {
             guard let session = AVAssetExportSession(
                 asset: result.composition,
                 presetName: plan.presetName
@@ -291,6 +299,15 @@ final class VideoExportService {
                 ))
             }
         }
+        if let titleCard, let clipsEnd = plan.clips?.last?.destEnd {
+            parentLayer.addSublayer(TitleCardLayerBuilder.buildLayer(
+                card: titleCard,
+                videoSize: videoSize,
+                startTime: clipsEnd,
+                totalDuration: result.duration.seconds,
+                accentColor: match.scoreboardStyle.homeTeamColor.map { UIColor($0).cgColor }
+            ))
+        }
         if addWatermark {
             parentLayer.addSublayer(WatermarkLayerBuilder.buildLayer(videoSize: videoSize))
         }
@@ -332,6 +349,16 @@ final class VideoExportService {
         default:
             throw ExportError.exportFailed("Unexpected status: \(session.status.rawValue)")
         }
+    }
+
+    /// ハイライトの最後に入れるタイトルカード（試合全体の書き出しでは入れない）
+    static func titleCard(match: Match, content: Content) -> HighlightTitleCard? {
+        guard case .highlight = content else { return nil }
+        return match.activeHighlightTitleCard
+    }
+
+    static func titleCardDuration(match: Match, content: Content) -> TimeInterval {
+        titleCard(match: match, content: content) == nil ? 0 : HighlightTitleCard.duration
     }
 
     static func highlightClipsProvider(match: Match, content: Content) -> ((TimeInterval) -> [HighlightClip])? {

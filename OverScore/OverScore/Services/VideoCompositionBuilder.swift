@@ -124,7 +124,8 @@ enum VideoCompositionBuilder {
     // MARK: - Highlight Composition
 
     /// 試合全体のコンポジションから区間を切り出してつなぐ
-    static func buildHighlight(from source: Result, clips: [HighlightClip]) throws -> Result {
+    /// - Parameter tailDuration: 最後に足す黒い区間（無音）の長さ。タイトルカードを表示するのに使う
+    static func buildHighlight(from source: Result, clips: [HighlightClip], tailDuration: TimeInterval = 0) throws -> Result {
         let composition = AVMutableComposition()
         guard let videoTrack = composition.addMutableTrack(
             withMediaType: .video,
@@ -159,6 +160,15 @@ enum VideoCompositionBuilder {
                 try audioTrack.insertTimeRange(range, of: sourceAudioTrack, at: cursor)
             }
             cursor = CMTimeAdd(cursor, range.duration)
+        }
+
+        if tailDuration > 0, cursor > .zero {
+            // 最後の場面から黒い区間へもフェードで切り替える
+            transitionTimes.append(cursor)
+            let tail = CMTimeRange(start: cursor, duration: CMTime(seconds: tailDuration, preferredTimescale: timescale))
+            videoTrack.insertEmptyTimeRange(tail)
+            audioTrack?.insertEmptyTimeRange(tail)
+            cursor = CMTimeAdd(cursor, tail.duration)
         }
 
         // 試合全体のコンポジションは全素材が1本のトラックに入り、最初の素材の向きで補正している。それに合わせる

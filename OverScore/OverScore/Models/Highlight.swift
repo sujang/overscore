@@ -17,11 +17,47 @@ struct HighlightSettings: Codable, Equatable {
     var includeScores: Bool?
     /// ハイライトから外した得点・マーカーの ID
     var excludedIDs: Set<UUID> = []
+    /// 最後に入れるタイトルカード。nil は一度も設定していない（既定値は Match.highlightTitleCard で作る）
+    var titleCard: HighlightTitleCard?
 
     static let defaultPreRoll: TimeInterval = 8
     static let defaultPostRoll: TimeInterval = 4
     /// 無料版で付けられるマーカーの数
     static let freeMarkerLimit = 3
+}
+
+/// ハイライトの最後に数秒入れるタイトルカード（卒団ムービーなど向け）。無料で使える。
+struct HighlightTitleCard: Codable, Equatable {
+    var isEnabled: Bool = false
+    /// 大きく表示する一言（例「祝 卒団」）
+    var message: String = String(localized: "祝 卒団")
+    var teamName: String = ""
+    /// 年度などの小さな文字（例「2026年度」）
+    var season: String = ""
+
+    /// 表示する長さ（秒）。ハイライトの最後に、この長さの黒い区間を足して表示する
+    static let duration: TimeInterval = 4
+    /// 表示し始めのフェードイン（秒）
+    static let fadeInDuration: TimeInterval = 0.6
+
+    /// 表示する行（空の行は詰める）。上から 一言・チーム名・年度
+    var lines: (message: String, teamName: String, season: String) {
+        (message.trimmingCharacters(in: .whitespacesAndNewlines),
+         teamName.trimmingCharacters(in: .whitespacesAndNewlines),
+         season.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
+    var hasContent: Bool {
+        let l = lines
+        return !(l.message.isEmpty && l.teamName.isEmpty && l.season.isEmpty)
+    }
+
+    /// 日本の学年度（4月始まり）。1〜3月の試合は前の年の年度にする
+    static func defaultSeason(for date: Date, calendar: Calendar = Calendar(identifier: .gregorian)) -> String {
+        let components = calendar.dateComponents([.year, .month], from: date)
+        let year = (components.year ?? 2026) - ((components.month ?? 4) < 4 ? 1 : 0)
+        return String(localized: "\(year)年度")
+    }
 }
 
 /// ハイライトの元になる場面（得点またはマーカー）
@@ -139,6 +175,27 @@ extension Match {
         set {
             highlightSettingsData = try? JSONEncoder().encode(newValue)
         }
+    }
+
+    /// タイトルカードの設定。未設定ならホームのチーム名と試合日の年度を入れた既定値（オフ）を返す
+    var highlightTitleCard: HighlightTitleCard {
+        get {
+            highlightSettings.titleCard ?? HighlightTitleCard(
+                teamName: homeTeamName,
+                season: HighlightTitleCard.defaultSeason(for: createdAt)
+            )
+        }
+        set {
+            var settings = highlightSettings
+            settings.titleCard = newValue
+            highlightSettings = settings
+        }
+    }
+
+    /// 書き出しに入れるタイトルカード。オフ、または何も書いていなければ nil
+    var activeHighlightTitleCard: HighlightTitleCard? {
+        let card = highlightTitleCard
+        return card.isEnabled && card.hasContent ? card : nil
     }
 
     var includesScoresInHighlight: Bool {
