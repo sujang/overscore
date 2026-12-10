@@ -7,6 +7,7 @@ struct SettingsView: View {
 
     @State private var showPaywall = false
     @State private var showManageSubscriptions = false
+    @State private var showOfferCodeRedemption = false
 
     var body: some View {
         NavigationStack {
@@ -39,6 +40,9 @@ struct SettingsView: View {
                 ProPaywallView()
             }
             .manageSubscriptionsSheet(isPresented: $showManageSubscriptions)
+            .offerCodeRedemption(isPresented: $showOfferCodeRedemption) { _ in
+                Task { await entitlements.refreshPurchasedProducts() }
+            }
         }
     }
 
@@ -71,6 +75,9 @@ struct SettingsView: View {
                     Task { await entitlements.restore() }
                 }
                 .disabled(entitlements.isPurchasing)
+                Button("オファーコードを使う") {
+                    showOfferCodeRedemption = true
+                }
             }
         } header: {
             Text("OverScore Pro")

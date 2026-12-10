@@ -2,19 +2,21 @@
 
 ## App Name (30 chars max)
 
-OverScore - Sport Scoreboard
+OverScore: Scoreboard Video
 
 ## Subtitle (30 chars max)
 
-Overlay scores on match videos
+Scores & highlights for games
 
 ## Promotional Text (170 chars max)
 
-Turn your match videos into professional broadcasts. Add scoreboards to soccer, handball, rugby, hockey and more. Export with ease.
+Now free! Add broadcast-style scoreboards to game videos and auto-build highlight reels from every goal. Go Pro for watermark-free exports (1-week free trial on yearly).
 
 ## Description (4000 chars max)
 
-OverScore lets you overlay scoreboards onto sports match videos and export them as polished MP4 files.
+Add a scoreboard to the match videos you've already shot.
+Just tap each goal while you watch, and you get a video that looks like a TV broadcast.
+Auto-build highlight reels from every goal, too. All core features are free.
 
 Whether it's your child's youth soccer game, a recreational league match, a handball tournament, or a rugby fixture, OverScore transforms ordinary match footage into professional-looking broadcasts — complete with live-updating scoreboards.
 
@@ -32,8 +34,19 @@ KEY FEATURES
 - Merge multiple videos (e.g., first half + second half)
 - Display match info (tournament name, date, etc.)
 - Set team colors
+- Create highlight videos (automatically clips the moments around goals and markers)
+- Black fade transitions between clips
 - Export as MP4
 - Save to photo library or share
+
+OVERSCORE PRO
+The app is free, and all core features are included. Upgrade to OverScore Pro (monthly, yearly, or lifetime) to unlock:
+- Export without the watermark (logo in the bottom-right corner)
+- Adjust how much is clipped around each highlight
+- Unlimited highlight markers (free version: 3 per match)
+- Future Pro features
+The yearly plan includes a 1-week free trial for new subscribers.
+* If you bought the paid version of OverScore, all Pro features are yours at no extra cost.
 
 HOW TO USE
 1. Select your match video (or start without one)
@@ -53,9 +66,15 @@ Soccer, futsal, handball, rugby, hockey, basketball, and more
 LANGUAGES
 Japanese, English, Korean, Simplified Chinese
 
+SUBSCRIPTIONS
+The monthly and yearly plans are auto-renewing subscriptions. Payment is charged to your Apple ID at confirmation of purchase. Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period. You can cancel in your App Store account settings. If you cancel during the free trial, you will not be charged.
+
+Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
+Privacy Policy: https://sujang.github.io/overscore/privacy.html
+
 ## Keywords (100 chars max, comma-separated)
 
-soccer,scoreboard,match video,handball,rugby,youth soccer,video editor,score overlay,timeout,hockey
+soccer,football,overlay,scorebug,editor,timer,basketball,handball,rugby,hockey,futsal,volleyball
 
 ## Category
 

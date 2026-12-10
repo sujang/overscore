@@ -5,6 +5,7 @@ import SwiftData
 struct OverScoreApp: App {
     let container: ModelContainer
     @State private var entitlements = EntitlementStore()
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         do {
@@ -22,6 +23,13 @@ struct OverScoreApp: App {
                 .environment(entitlements)
         }
         .modelContainer(container)
+        .onChange(of: scenePhase) { _, phase in
+            // サブスクリプションの期限切れ・更新は Transaction.updates に流れてこないので、
+            // アプリに戻ってきたときに購入状況を確かめ直す
+            if phase == .active {
+                Task { await entitlements.refreshPurchasedProducts() }
+            }
+        }
     }
 
     private func cleanupOnLaunch() {
