@@ -20,6 +20,7 @@
 		42EF0057612139F5D2F90952 /* ExportViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4DD9074D74BD8768A5CABC76 /* ExportViewModel.swift */; };
 		4B0862EF1B6C73BD07C4DD3F /* ThumbnailGenerator.swift in Sources */ = {isa = PBXBuildFile; fileRef = 51F67EB04D9F1567E5AE2E0F /* ThumbnailGenerator.swift */; };
 		E1A7F0C2B4D64E8A9C3B5D11 /* Highlight.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A7F0C2B4D64E8A9C3B5D12 /* Highlight.swift */; };
+		4CB597A22D8D4980887E801F /* TitleCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2CE65A959754492C81A038DB /* TitleCard.swift */; };
 		E1A7F0C2B4D64E8A9C3B5D13 /* MatchScoreboardOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A7F0C2B4D64E8A9C3B5D14 /* MatchScoreboardOverlay.swift */; };
 		E1A7F0C2B4D64E8A9C3B5D15 /* HighlightEditorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A7F0C2B4D64E8A9C3B5D16 /* HighlightEditorView.swift */; };
 		4C0A11E2B5D84F3A9E6C7D01 /* LongRunningActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C0A11E2B5D84F3A9E6C7D02 /* LongRunningActivity.swift */; };
@@ -27,6 +28,7 @@
 		5C5F6BEDA79E523623789B74 /* OverScoreApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB34B3867BED85E7D26714AF /* OverScoreApp.swift */; };
 		5D7E2A11C3B94F0E8A6D1B21 /* MatchDraft.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5D7E2A11C3B94F0E8A6D1B22 /* MatchDraft.swift */; };
 		5D9A3B436F488F72ED5DBBB5 /* ScoreboardStyleSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EB9CA041ECDB3365543C965 /* ScoreboardStyleSheet.swift */; };
+		EE6F3276A87E4AE7817A7D8B /* TitleCardSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0197020885C8408EAAB24B20 /* TitleCardSheet.swift */; };
 		654D6BFBA21C8BB412CF3E41 /* PenaltyTimer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87E1AF76B9FD7DB3A02FDA6F /* PenaltyTimer.swift */; };
 		6630835D7922DBFF7BD02F03 /* MatchDetailView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E7673D56EE303CF2F9B24BD6 /* MatchDetailView.swift */; };
 		6A2E5D26E81C6C147A62902F /* TimeFormatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28FBC16EF2B085053E7529BD /* TimeFormatting.swift */; };
@@ -71,6 +73,7 @@
 		3ACC3BDA6A5A6BF2EA1336EE /* ScoreboardLayerBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreboardLayerBuilder.swift; sourceTree = "<group>"; };
 		3DCE9F3ABB401784484BA3A9 /* VideoManagementSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VideoManagementSheet.swift; sourceTree = "<group>"; };
 		E1A7F0C2B4D64E8A9C3B5D12 /* Highlight.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Highlight.swift; sourceTree = "<group>"; };
+		2CE65A959754492C81A038DB /* TitleCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TitleCard.swift; sourceTree = "<group>"; };
 		E1A7F0C2B4D64E8A9C3B5D14 /* MatchScoreboardOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchScoreboardOverlay.swift; sourceTree = "<group>"; };
 		E1A7F0C2B4D64E8A9C3B5D16 /* HighlightEditorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HighlightEditorView.swift; sourceTree = "<group>"; };
 		4C0A11E2B5D84F3A9E6C7D02 /* LongRunningActivity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LongRunningActivity.swift; sourceTree = "<group>"; };
@@ -79,6 +82,7 @@
 		51F67EB04D9F1567E5AE2E0F /* ThumbnailGenerator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThumbnailGenerator.swift; sourceTree = "<group>"; };
 		5D7E2A11C3B94F0E8A6D1B22 /* MatchDraft.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchDraft.swift; sourceTree = "<group>"; };
 		5EB9CA041ECDB3365543C965 /* ScoreboardStyleSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScoreboardStyleSheet.swift; sourceTree = "<group>"; };
+		0197020885C8408EAAB24B20 /* TitleCardSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TitleCardSheet.swift; sourceTree = "<group>"; };
 		5ED1D68B1DD975EA8C96DE7C /* ExportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExportView.swift; sourceTree = "<group>"; };
 		62FF5D6F8590C73964E64C5F /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		66E6B9C262D519DDE3CA0DC8 /* Color+Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Color+Theme.swift"; sourceTree = "<group>"; };
@@ -211,6 +215,7 @@
 			children = (
 				850180EF3CBC5D438CCD2031 /* Match.swift */,
 				E1A7F0C2B4D64E8A9C3B5D12 /* Highlight.swift */,
+				2CE65A959754492C81A038DB /* TitleCard.swift */,
 				87E1AF76B9FD7DB3A02FDA6F /* PenaltyTimer.swift */,
 				E2CCDB8AFE476FB9AE2C5AE0 /* ScoreboardStyle.swift */,
 				7E1A54A51540D342B498B472 /* ScoreEvent.swift */,
@@ -285,6 +290,7 @@
 			children = (
 				E7673D56EE303CF2F9B24BD6 /* MatchDetailView.swift */,
 				5EB9CA041ECDB3365543C965 /* ScoreboardStyleSheet.swift */,
+				0197020885C8408EAAB24B20 /* TitleCardSheet.swift */,
 				3DCE9F3ABB401784484BA3A9 /* VideoManagementSheet.swift */,
 			);
 			path = MatchDetail;
@@ -419,6 +425,7 @@
 				C51E9378D51EE69B8A110B02 /* ScoreboardPreviewView.swift in Sources */,
 				FF1E6C8161F1AFAC51E710F8 /* ScoreboardStyle.swift in Sources */,
 				5D9A3B436F488F72ED5DBBB5 /* ScoreboardStyleSheet.swift in Sources */,
+				EE6F3276A87E4AE7817A7D8B /* TitleCardSheet.swift in Sources */,
 				BBC0304F2DB748E894354FC1 /* SettingsView.swift in Sources */,
 				F46518FE81D10BE0ECD6B260 /* ShareSheet.swift in Sources */,
 				7A1C0E5D2F3B4A6C8D9E0F14 /* TeamPresetPickerSheet.swift in Sources */,
@@ -436,6 +443,7 @@
 				E1A7F0C2B4D64E8A9C3B5D15 /* HighlightEditorView.swift in Sources */,
 				E1A7F0C2B4D64E8A9C3B5D13 /* MatchScoreboardOverlay.swift in Sources */,
 				E1A7F0C2B4D64E8A9C3B5D11 /* Highlight.swift in Sources */,
+				4CB597A22D8D4980887E801F /* TitleCard.swift in Sources */,
 				E1A7F0C2B4D64E8A9C3B5D05 /* ProPaywallView.swift in Sources */,
 				E1A7F0C2B4D64E8A9C3B5D03 /* WatermarkLayerBuilder.swift in Sources */,
 				EEA56BFFF4604C858D70F287 /* TitleCardLayerBuilder.swift in Sources */,

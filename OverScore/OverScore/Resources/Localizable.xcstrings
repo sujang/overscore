@@ -1,28 +1,6 @@
 {
   "sourceLanguage": "ja",
   "strings": {
-    "%lld年度": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld Season"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld 시즌"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld年度"
-          }
-        }
-      }
-    },
     "-": {},
     ":": {},
     "%@ %lld - %lld %@": {
@@ -866,28 +844,6 @@
         }
       }
     },
-    "タイトルカード": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Title Card"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "타이틀 카드"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "标题卡"
-          }
-        }
-      }
-    },
     "タイマー表示": {
       "localizations": {
         "en": {
@@ -1016,28 +972,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "拖动排序，滑动删除。视频将从上到下依次合并。"
-          }
-        }
-      }
-    },
-    "ハイライトの最後に%lld秒間、一言・チーム名・年度を表示します。卒団ムービーや振り返り動画に。": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Shows a message, team name, and season for %lld seconds at the end of the highlight. Great for graduation and season recap videos."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "하이라이트 마지막에 %lld초 동안 한마디·팀 이름·시즌을 표시합니다. 졸업 영상이나 시즌 회고 영상에 활용하세요."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在集锦结尾显示%lld秒的一句话、队名和年度。适合毕业视频和赛季回顾视频。"
           }
         }
       }
@@ -1258,28 +1192,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "列表"
-          }
-        }
-      }
-    },
-    "一言（例: 祝 卒団）": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Message (e.g. Congrats, Graduates!)"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "한마디 (예: 축 졸업)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "一句话（例：祝贺毕业）"
           }
         }
       }
@@ -1945,28 +1857,6 @@
         }
       }
     },
-    "年度など（例: 2026年度）": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Season, etc. (e.g. 2026 Season)"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "시즌 등 (예: 2026 시즌)"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "年度等（例：2026年度）"
-          }
-        }
-      }
-    },
     "延前": {
       "localizations": {
         "en": {
@@ -2055,28 +1945,6 @@
         }
       }
     },
-    "最後にタイトルカードを入れる": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Add a Title Card at the End"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "마지막에 타이틀 카드 넣기"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "在结尾添加标题卡"
-          }
-        }
-      }
-    },
     "次へ: スコアボード設定": {
       "localizations": {
         "en": {
@@ -2121,28 +1989,6 @@
         }
       }
     },
-    "祝 卒団": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Congrats, Graduates!"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "축 졸업"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "祝贺毕业"
-          }
-        }
-      }
-    },
     "編集対象": {
       "localizations": {
         "en": {
@@ -2161,28 +2007,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "编辑对象"
-          }
-        }
-      }
-    },
-    "表示するチーム名": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Team Name"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "표시할 팀 이름"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "显示的队名"
           }
         }
       }
@@ -6940,6 +6764,358 @@
           "stringUnit": {
             "state": "translated",
             "value": "了解 Pro"
+          }
+        }
+      }
+    },
+    "1行目（大きな文字）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Line 1 (large)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1행 (큰 글자)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第1行（大字）"
+          }
+        }
+      }
+    },
+    "2行目": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Line 2"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2행"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第2行"
+          }
+        }
+      }
+    },
+    "3行目（小さな文字）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Line 3 (small)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3행 (작은 글자)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "第3行（小字）"
+          }
+        }
+      }
+    },
+    "エンディング": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ending"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "엔딩"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "片尾"
+          }
+        }
+      }
+    },
+    "オープニング": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opening"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오프닝"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "片头"
+          }
+        }
+      }
+    },
+    "オープニング・エンディング": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opening & Ending"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오프닝·엔딩"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "片头·片尾"
+          }
+        }
+      }
+    },
+    "前のみ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opening Only"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앞만"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅片头"
+          }
+        }
+      }
+    },
+    "前後": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Both"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앞뒤"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前后"
+          }
+        }
+      }
+    },
+    "動画の前に入れる": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add Before the Video"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "영상 앞에 넣기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加到视频开头"
+          }
+        }
+      }
+    },
+    "動画の前後に、対戦カードや最終スコアなどを数秒表示します。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Show the matchup, final score, and more for a few seconds before and after the video."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "영상 앞뒤에 대진과 최종 스코어 등을 몇 초간 표시합니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在视频前后显示几秒对阵、最终比分等信息。"
+          }
+        }
+      }
+    },
+    "動画の後に入れる": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Add After the Video"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "영상 뒤에 넣기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "添加到视频结尾"
+          }
+        }
+      }
+    },
+    "後のみ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ending Only"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "뒤만"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅片尾"
+          }
+        }
+      }
+    },
+    "書き出す動画の最初に%lld秒間表示します。最初は対戦カード・試合情報・試合日が入ります。試合全体とハイライトのどちらの書き出しにも入ります。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shown for %lld seconds at the start of the exported video. It starts with the matchup, match info, and match date. Added to both full-match and highlight exports."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내보낸 영상의 시작 부분에 %lld초 동안 표시합니다. 처음에는 대진·경기 정보·경기 날짜가 들어갑니다. 경기 전체와 하이라이트 내보내기 모두에 들어갑니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在导出视频的开头显示%lld秒。默认内容为对阵、比赛信息和比赛日期。全场导出和集锦导出都会添加。"
+          }
+        }
+      }
+    },
+    "書き出す動画の最後に%lld秒間表示します。最初は最終スコア・対戦カード・試合情報が入ります。試合全体とハイライトのどちらの書き出しにも入ります。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shown for %lld seconds at the end of the exported video. It starts with the final score, matchup, and match info. Added to both full-match and highlight exports."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내보낸 영상의 마지막에 %lld초 동안 표시합니다. 처음에는 최종 스코어·대진·경기 정보가 들어갑니다. 경기 전체와 하이라이트 내보내기 모두에 들어갑니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在导出视频的结尾显示%lld秒。默认内容为最终比分、对阵和比赛信息。全场导出和集锦导出都会添加。"
+          }
+        }
+      }
+    },
+    "自動の内容に戻す": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reset to Automatic Text"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "자동 내용으로 되돌리기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "恢复为自动内容"
+          }
+        }
+      }
+    },
+    "オフ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Off"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "끔"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "关"
           }
         }
       }

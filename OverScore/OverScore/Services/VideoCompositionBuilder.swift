@@ -13,8 +13,6 @@ enum VideoCompositionBuilder {
         let frameDuration: CMTime
         /// 素材（試合全体なら動画ファイル、ハイライトなら区間）が切り替わる時刻。書き出し時にブラックフェードを入れる
         var transitionTimes: [CMTime] = []
-        /// この時刻から最後まで映像を出さず黒にする（タイトルカードの区間）。フェードの有無に関係なく効く
-        var blackoutStart: CMTime?
 
         var nominalFrameRate: Float {
             let seconds = frameDuration.seconds
@@ -125,9 +123,17 @@ enum VideoCompositionBuilder {
 
     // MARK: - Highlight Composition
 
-    /// 試合全体のコンポジションから区間を切り出してつなぐ
-    /// - Parameter tailDuration: 最後に足す黒い区間（無音）の長さ。タイトルカードを表示するのに使う
-    static func buildHighlight(from source: Result, clips: [HighlightClip], tailDuration: TimeInterval = 0) throws -> Result {
+    /// 試合全体のコンポジションから区間を切り出してつなぐ。
+    /// 試合全体の書き出しにタイトルカードを入れる場合も、全体を1つの区間としてここでつなぎ直す。
+    /// - Parameters:
+    ///   - leadDuration: 最初に足す区間（無音）の長さ。オープニングのタイトルカードを表示するのに使う
+    ///   - tailDuration: 最後に足す区間（無音）の長さ。エンディングのタイトルカードを表示するのに使う
+    static func buildHighlight(
+        from source: Result,
+        clips: [HighlightClip],
+        leadDuration: TimeInterval = 0,
+        tailDuration: TimeInterval = 0
+    ) throws -> Result {
         let composition = AVMutableComposition()
         guard let videoTrack = composition.addMutableTrack(
             withMediaType: .video,
@@ -147,16 +153,49 @@ enum VideoCompositionBuilder {
         )
 
         let timescale: CMTimeScale = 600
-        var cursor = CMTime.zero
-        var transitionTimes: [CMTime] = []
-        var blackoutStart: CMTime?
-        for clip in clips {
-            let range = CMTimeRange(
-                start: CMTime(seconds: clip.sourceStart, preferredTimescale: timescale),
-                duration: CMTime(seconds: clip.duration, preferredTimescale: timescale)
+        let sourceEnd = source.composition.duration
+
+        /// 元動画の sourceTime のコマを止めて duration の長さで置く（音声なし）。
+        /// 空の区間（insertEmptyTimeRange）は末尾だとアセットの長さに数えられず書き出しで切り捨てられるため、
+        /// タイトルカードの区間は静止画で長さを確保する。カードは不透明なので静止画は見えない
+        func insertStill(sourceTime: CMTime, duration: TimeInterval, at destination: CMTime) throws {
+            let frame = CMTimeMinimum(source.frameDuration, sourceEnd)
+            guard frame > .zero else { return }
+            let start = CMTimeMaximum(.zero, CMTimeMinimum(sourceTime, CMTimeSubtract(sourceEnd, frame)))
+            try videoTrack.insertTimeRange(CMTimeRange(start: start, duration: frame), of: sourceVideoTrack, at: destination)
+            videoTrack.scaleTimeRange(
+                CMTimeRange(start: destination, duration: frame),
+                toDuration: CMTime(seconds: duration, preferredTimescale: timescale)
             )
-            if cursor > .zero {
+        }
+
+        var cursor = CMTime.zero
+        if leadDuration > 0, let first = clips.first {
+            try insertStill(
+                sourceTime: CMTime(seconds: first.sourceStart, preferredTimescale: timescale),
+                duration: leadDuration,
+                at: cursor
+            )
+            cursor = CMTime(seconds: leadDuration, preferredTimescale: timescale)
+        }
+
+        var transitionTimes: [CMTime] = []
+        for (index, clip) in clips.enumerated() {
+            // 秒からの丸めで元動画の終わりを越えないようにする
+            let range = CMTimeRangeGetIntersection(
+                CMTimeRange(
+                    start: CMTime(seconds: clip.sourceStart, preferredTimescale: timescale),
+                    duration: CMTime(seconds: clip.duration, preferredTimescale: timescale)
+                ),
+                otherRange: CMTimeRange(start: .zero, duration: sourceEnd)
+            )
+            guard range.duration > .zero else { continue }
+            if index > 0 {
                 transitionTimes.append(cursor)
+            }
+            // 区間の途中にある素材（動画ファイル）の切り替わりも、同じ時刻に移して引き継ぐ
+            for time in source.transitionTimes where time > range.start && time < range.end {
+                transitionTimes.append(CMTimeAdd(cursor, CMTimeSubtract(time, range.start)))
             }
             try videoTrack.insertTimeRange(range, of: sourceVideoTrack, at: cursor)
             if let sourceAudioTrack, let audioTrack {
@@ -165,28 +204,17 @@ enum VideoCompositionBuilder {
             cursor = CMTimeAdd(cursor, range.duration)
         }
 
-        if tailDuration > 0, cursor > .zero {
-            // 最後の場面から黒い区間へもフェードで切り替える
-            transitionTimes.append(cursor)
-            let tailDurationTime = CMTime(seconds: tailDuration, preferredTimescale: timescale)
-            // 空の区間（insertEmptyTimeRange）は末尾だとアセットの長さに数えられず、書き出しで切り捨てられる。
-            // そのため実際の映像を入れて長さを確保し、映像は blackoutStart 以降を不透明度0にして黒く見せる（音声は入れない）
-            let fillerDuration = CMTimeMinimum(tailDurationTime, source.composition.duration)
-            if fillerDuration > .zero {
-                try videoTrack.insertTimeRange(
-                    CMTimeRange(start: .zero, duration: fillerDuration),
-                    of: sourceVideoTrack,
-                    at: cursor
-                )
-                if fillerDuration < tailDurationTime {
-                    videoTrack.scaleTimeRange(
-                        CMTimeRange(start: cursor, duration: fillerDuration),
-                        toDuration: tailDurationTime
-                    )
-                }
-            }
-            blackoutStart = cursor
-            cursor = CMTimeAdd(cursor, tailDurationTime)
+        if tailDuration > 0, let last = clips.last {
+            // 最後の場面のコマを止めて、その上にエンディングのカードがフェードインする
+            try insertStill(
+                sourceTime: CMTimeSubtract(
+                    CMTime(seconds: last.sourceEnd, preferredTimescale: timescale),
+                    source.frameDuration
+                ),
+                duration: tailDuration,
+                at: cursor
+            )
+            cursor = CMTimeAdd(cursor, CMTime(seconds: tailDuration, preferredTimescale: timescale))
         }
 
         // 試合全体のコンポジションは全素材が1本のトラックに入り、最初の素材の向きで補正している。それに合わせる
@@ -197,8 +225,7 @@ enum VideoCompositionBuilder {
             duration: cursor,
             segmentTransforms: first.map { [(track: videoTrack, transform: $0.transform, naturalSize: $0.naturalSize)] } ?? [],
             frameDuration: source.frameDuration,
-            transitionTimes: transitionTimes,
-            blackoutStart: blackoutStart
+            transitionTimes: transitionTimes.sorted()
         )
     }
 
@@ -277,12 +304,6 @@ enum VideoCompositionBuilder {
         to layerInstruction: AVMutableVideoCompositionLayerInstruction,
         result: Result
     ) {
-        defer {
-            // タイトルカードの区間は最後まで黒（フェードのランプより後に置く）
-            if let blackoutStart = result.blackoutStart {
-                layerInstruction.setOpacity(0, at: blackoutStart)
-            }
-        }
         guard !result.transitionTimes.isEmpty else { return }
         let timescale: CMTimeScale = 600
         let fade = CMTime(seconds: transitionFadeDuration, preferredTimescale: timescale)
@@ -302,8 +323,7 @@ enum VideoCompositionBuilder {
                     timeRange: CMTimeRange(start: CMTimeSubtract(time, fadeOut), duration: fadeOut)
                 )
             }
-            // 黒い区間に入るところはフェードアウトだけ
-            if fadeIn > .zero, time != result.blackoutStart {
+            if fadeIn > .zero {
                 layerInstruction.setOpacityRamp(
                     fromStartOpacity: 0,
                     toEndOpacity: 1,

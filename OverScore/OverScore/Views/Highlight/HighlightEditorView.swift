@@ -15,6 +15,7 @@ struct HighlightEditorView: View {
     @State private var previewClips: [HighlightClip] = []
     @State private var videoAspectRatio: CGFloat = 16.0 / 9.0
     @State private var showPaywall = false
+    @State private var showTitleCardSheet = false
 
     private var sourceDuration: TimeInterval { source?.duration.seconds ?? 0 }
 
@@ -26,10 +27,10 @@ struct HighlightEditorView: View {
         HighlightPlanner.moments(for: match, includeScores: match.includesScoresInHighlight)
     }
 
-    /// 書き出す長さ（タイトルカードを含む）
+    /// 書き出す長さ（オープニング・エンディングを含む）
     private var totalDuration: TimeInterval {
         guard let end = clips.last?.destEnd else { return 0 }
-        return end + (match.activeHighlightTitleCard == nil ? 0 : HighlightTitleCard.duration)
+        return end + match.activeTitleCards.totalDuration
     }
 
     var body: some View {
@@ -51,6 +52,9 @@ struct HighlightEditorView: View {
         .onDisappear { playerVM?.pause() }
         .sheet(isPresented: $showPaywall) {
             ProPaywallView(trigger: .highlightLength)
+        }
+        .sheet(isPresented: $showTitleCardSheet) {
+            TitleCardSheet(match: match, videoAspectRatio: videoAspectRatio)
         }
     }
 
@@ -193,31 +197,28 @@ struct HighlightEditorView: View {
 
     private var titleCardSection: some View {
         Section {
-            Toggle("最後にタイトルカードを入れる", isOn: titleCardBinding(\.isEnabled))
-            if match.highlightTitleCard.isEnabled {
-                HighlightTitleCardPreview(
-                    card: match.highlightTitleCard,
-                    accentColor: match.scoreboardStyle.homeTeamColor,
-                    aspectRatio: videoAspectRatio
-                )
-                .frame(maxWidth: .infinity)
-                .listRowInsets(EdgeInsets(top: 8, leading: 16, bottom: 8, trailing: 16))
-                TextField("一言（例: 祝 卒団）", text: titleCardBinding(\.message))
-                TextField("表示するチーム名", text: titleCardBinding(\.teamName))
-                TextField("年度など（例: 2026年度）", text: titleCardBinding(\.season))
+            Button {
+                showTitleCardSheet = true
+            } label: {
+                LabeledContent {
+                    Text(titleCardStatus)
+                } label: {
+                    Label("オープニング・エンディング", systemImage: "rectangle.on.rectangle")
+                }
             }
-        } header: {
-            Text("タイトルカード")
         } footer: {
-            Text("ハイライトの最後に\(Int(HighlightTitleCard.duration))秒間、一言・チーム名・年度を表示します。卒団ムービーや振り返り動画に。")
+            Text("動画の前後に、対戦カードや最終スコアなどを数秒表示します。")
         }
     }
 
-    private func titleCardBinding<Value>(_ keyPath: WritableKeyPath<HighlightTitleCard, Value>) -> Binding<Value> {
-        Binding(
-            get: { match.highlightTitleCard[keyPath: keyPath] },
-            set: { match.highlightTitleCard[keyPath: keyPath] = $0 }
-        )
+    private var titleCardStatus: LocalizedStringKey {
+        let settings = match.titleCardSettings
+        switch (settings.opening.isEnabled, settings.ending.isEnabled) {
+        case (true, true): return "前後"
+        case (true, false): return "前のみ"
+        case (false, true): return "後のみ"
+        case (false, false): return "オフ"
+        }
     }
 
     // MARK: - Moments
@@ -363,57 +364,5 @@ struct HighlightEditorView: View {
               !Task.isCancelled else { return }
         playerVM = PlayerViewModel.create(composition: result.composition)
         previewClips = newClips
-    }
-}
-
-/// タイトルカードの見た目のプレビュー。書き出し（TitleCardLayerBuilder）と同じ比率で描く
-struct HighlightTitleCardPreview: View {
-    let card: HighlightTitleCard
-    let accentColor: Color?
-    let aspectRatio: CGFloat
-
-    private typealias Layout = TitleCardLayerBuilder.Layout
-
-    var body: some View {
-        GeometryReader { geometry in
-            let size = geometry.size
-            let shortSide = min(size.width, size.height)
-            let maxWidth = size.width * Layout.maxTextWidthRatio
-            let lines = card.lines
-            ZStack {
-                Color.black
-                if !lines.message.isEmpty {
-                    line(lines.message, preferredSize: shortSide * Layout.messageFontRatio, font: Layout.messageFont, maxWidth: maxWidth)
-                        .foregroundStyle(.white)
-                        .position(x: size.width / 2, y: size.height * Layout.messageCenterY)
-                }
-                Capsule()
-                    .fill(accentColor ?? Color(uiColor: Layout.defaultAccent))
-                    .frame(width: shortSide * Layout.accentWidthRatio, height: max(1, shortSide * Layout.accentHeightRatio))
-                    .position(x: size.width / 2, y: size.height * Layout.accentCenterY)
-                if !lines.teamName.isEmpty {
-                    line(lines.teamName, preferredSize: shortSide * Layout.teamFontRatio, font: Layout.teamFont, maxWidth: maxWidth)
-                        .foregroundStyle(.white)
-                        .position(x: size.width / 2, y: size.height * Layout.teamCenterY)
-                }
-                if !lines.season.isEmpty {
-                    line(lines.season, preferredSize: shortSide * Layout.seasonFontRatio, font: Layout.seasonFont, maxWidth: maxWidth)
-                        .foregroundStyle(.white.opacity(Layout.seasonOpacity))
-                        .position(x: size.width / 2, y: size.height * Layout.seasonCenterY)
-                }
-            }
-        }
-        .aspectRatio(aspectRatio, contentMode: .fit)
-        .frame(maxHeight: 200)
-        .clipShape(RoundedRectangle(cornerRadius: 8))
-        .accessibilityElement(children: .combine)
-    }
-
-    private func line(_ text: String, preferredSize: CGFloat, font: (CGFloat) -> UIFont, maxWidth: CGFloat) -> some View {
-        let size = Layout.fittedFontSize(text: text, preferredSize: preferredSize, maxWidth: maxWidth, font: font)
-        return Text(verbatim: text)
-            .font(Font(font(size) as CTFont))
-            .lineLimit(1)
-            .fixedSize()
     }
 }
