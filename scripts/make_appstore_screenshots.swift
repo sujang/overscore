@@ -81,31 +81,31 @@ struct Device {
 /// 同じ訴求を iPhone / iPad で共有する
 enum Message {
     static let overlay: [String: Caption] = [
-        "ja": Caption(headline: "撮った試合を、中継風に。", subline: "動画にスコアボードを重ねるだけ"),
+        "ja": Caption(headline: "撮った試合が、中継風に。", subline: "試合中は撮るだけ。得点はあとからタップ"),
         "en": Caption(headline: "Your game, broadcast style.", subline: "Add a scoreboard to any match video"),
         "ko": Caption(headline: "찍은 경기를 중계처럼.", subline: "영상에 스코어보드를 얹기만 하면 끝"),
         "zh-Hans": Caption(headline: "比赛视频，秒变直播风", subline: "只需在视频上叠加记分牌"),
     ]
     static let export: [String: Caption] = [
-        "ja": Caption(headline: "MP4でそのまま共有", subline: "写真に保存してチームにシェア"),
+        "ja": Caption(headline: "家族やチームにすぐ共有", subline: "MP4で書き出して写真に保存"),
         "en": Caption(headline: "Share as MP4", subline: "Save to Photos and send it to your team"),
         "ko": Caption(headline: "MP4로 바로 공유", subline: "사진에 저장하고 팀과 나누기"),
         "zh-Hans": Caption(headline: "导出 MP4 直接分享", subline: "保存到照片，分享给队友"),
     ]
     static let design: [String: Caption] = [
-        "ja": Caption(headline: "デザインは自由自在", subline: "テーマ・色・位置・サイズを調整"),
+        "ja": Caption(headline: "自分たちのチームの色に", subline: "テーマ・チームカラー・位置・サイズを調整"),
         "en": Caption(headline: "Make it yours", subline: "Adjust theme, colors, position, and size"),
         "ko": Caption(headline: "디자인은 자유롭게", subline: "테마·색상·위치·크기 조정"),
         "zh-Hans": Caption(headline: "设计随心调整", subline: "主题、颜色、位置、大小皆可调"),
     ]
     static let periods: [String: Caption] = [
-        "ja": Caption(headline: "前半も後半も延長も", subline: "ピリオドごとにタイマーを記録"),
+        "ja": Caption(headline: "前半・後半・延長・PKまで", subline: "動画の結合とタイマー引き継ぎも"),
         "en": Caption(headline: "Every half, every period", subline: "Keep the clock for each period"),
         "ko": Caption(headline: "전반도 후반도 연장도", subline: "피리어드마다 타이머 기록"),
         "zh-Hans": Caption(headline: "上下半场与加时", subline: "按时段记录比赛计时"),
     ]
     static let timeline: [String: Caption] = [
-        "ja": Caption(headline: "試合の流れがひと目で", subline: "得点とピリオドをタイムラインに"),
+        "ja": Caption(headline: "ゴールの場面がひと目で", subline: "得点とピリオドをタイムラインに"),
         "en": Caption(headline: "The whole game at a glance", subline: "Goals and periods on one timeline"),
         "ko": Caption(headline: "경기 흐름을 한눈에", subline: "득점과 피리어드를 타임라인으로"),
         "zh-Hans": Caption(headline: "比赛进程一目了然", subline: "进球与时段尽在时间轴"),
