@@ -120,22 +120,52 @@ final class VideoExportService {
     ///   - addWatermark: ウォーターマークを重ねる（スコアボードなしでもレイヤー合成が必要になる）
     ///   - fadeTransitions: 動画（ハイライトなら場面）の切り替わりにブラックフェードを入れる
     ///   - highlightClips: ハイライトの場合、試合全体の長さから区間を求める関数（nil なら試合全体）
+    ///   - titleCards: 前後に入れるタイトルカード（その長さの区間を足す）
     static func makePlan(
         urls: [URL],
         skipOverlay: Bool,
         addWatermark: Bool,
         fadeTransitions: Bool,
-        highlightClips: ((TimeInterval) -> [HighlightClip])? = nil
+        highlightClips: ((TimeInterval) -> [HighlightClip])? = nil,
+        titleCards: ActiveTitleCards = .none
     ) async throws -> ExportPlan {
         var fullResult = try await VideoCompositionBuilder.build(from: urls)
         if !fadeTransitions {
             fullResult.transitionTimes = []
         }
 
+        // ハイライト、またはタイトルカードを入れる試合全体（全体を1つの区間として扱う）は、区間をつなぎ直して作る
+        let sourceClips: [HighlightClip]?
         if let highlightClips {
-            let clips = highlightClips(fullResult.duration.seconds)
-            guard !clips.isEmpty else { throw ExportError.noHighlightClips }
-            var result = try VideoCompositionBuilder.buildHighlight(from: fullResult, clips: clips)
+            sourceClips = highlightClips(fullResult.duration.seconds)
+        } else if !titleCards.isEmpty {
+            sourceClips = [HighlightClip(
+                sourceStart: 0,
+                duration: fullResult.duration.seconds,
+                destStart: 0,
+                momentIDs: []
+            )]
+        } else {
+            sourceClips = nil
+        }
+
+        if let sourceClips {
+            guard !sourceClips.isEmpty else { throw ExportError.noHighlightClips }
+            var result = try VideoCompositionBuilder.buildHighlight(
+                from: fullResult,
+                clips: sourceClips,
+                leadDuration: titleCards.openingDuration,
+                tailDuration: titleCards.endingDuration
+            )
+            // オープニングの分だけ後ろにずらした、書き出す動画の中での区間
+            let clips = sourceClips.map {
+                HighlightClip(
+                    sourceStart: $0.sourceStart,
+                    duration: $0.duration,
+                    destStart: $0.destStart + titleCards.openingDuration,
+                    momentIDs: $0.momentIDs
+                )
+            }
             if !fadeTransitions {
                 result.transitionTimes = []
             }
@@ -209,12 +239,14 @@ final class VideoExportService {
     // MARK: - Core Export Pipeline
 
     private func performExport(urls: [URL], match: Match, content: Content, addWatermark: Bool, fadeTransitions: Bool) async throws -> URL {
+        let titleCards = match.activeTitleCards
         let plan = try await Self.makePlan(
             urls: urls,
             skipOverlay: match.skipOverlay,
             addWatermark: addWatermark,
             fadeTransitions: fadeTransitions,
-            highlightClips: Self.highlightClipsProvider(match: match, content: content)
+            highlightClips: Self.highlightClipsProvider(match: match, content: content),
+            titleCards: titleCards
         )
         let result = plan.result
 
@@ -231,7 +263,7 @@ final class VideoExportService {
             .appendingPathComponent("OverScore_\(UUID().uuidString)")
             .appendingPathExtension("mp4")
 
-        if match.skipOverlay && !addWatermark {
+        if match.skipOverlay && !addWatermark && titleCards.isEmpty {
             guard let session = AVAssetExportSession(
                 asset: result.composition,
                 presetName: plan.presetName
@@ -265,7 +297,7 @@ final class VideoExportService {
             }
         }
 
-        // レイヤー合成あり（スコアボードとウォーターマークのどちらか、または両方）
+        // レイヤー合成あり（スコアボード・タイトルカード・ウォーターマークのいずれか）
         let parentLayer = CALayer()
         parentLayer.frame = CGRect(origin: .zero, size: videoSize)
         parentLayer.isGeometryFlipped = true
@@ -290,6 +322,29 @@ final class VideoExportService {
                     videoDuration: result.duration.seconds
                 ))
             }
+        }
+        // カードは不透明で、その間はスコアボードを隠す（ウォーターマークはカードの上に出す）
+        let totalDuration = result.duration.seconds
+        let accentColor = match.scoreboardStyle.homeTeamColor.map { UIColor($0).cgColor }
+        if let lines = titleCards.opening {
+            parentLayer.addSublayer(TitleCardLayerBuilder.buildLayer(
+                lines: lines,
+                position: .opening,
+                videoSize: videoSize,
+                range: 0...titleCards.openingDuration,
+                totalDuration: totalDuration,
+                accentColor: accentColor
+            ))
+        }
+        if let lines = titleCards.ending {
+            parentLayer.addSublayer(TitleCardLayerBuilder.buildLayer(
+                lines: lines,
+                position: .ending,
+                videoSize: videoSize,
+                range: max(0, totalDuration - titleCards.endingDuration)...totalDuration,
+                totalDuration: totalDuration,
+                accentColor: accentColor
+            ))
         }
         if addWatermark {
             parentLayer.addSublayer(WatermarkLayerBuilder.buildLayer(videoSize: videoSize))

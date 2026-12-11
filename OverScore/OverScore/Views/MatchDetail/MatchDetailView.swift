@@ -5,6 +5,7 @@ struct MatchDetailView: View {
     @Bindable var match: Match
     @State private var showStyleSheet = false
     @State private var showVideoSheet = false
+    @State private var showTitleCardSheet = false
     @State private var thumbnail: UIImage?
     @State private var videoAspectRatio: CGFloat = 16.0 / 9.0
 
@@ -200,6 +201,12 @@ struct MatchDetailView: View {
                 .disabled(match.skipOverlay)
 
                 Button {
+                    showTitleCardSheet = true
+                } label: {
+                    Label("オープニング・エンディング", systemImage: "rectangle.on.rectangle")
+                }
+
+                Button {
                     router.navigate(to: .highlightEditor(match))
                 } label: {
                     Label("ハイライト作成", systemImage: "sparkles")
@@ -252,6 +259,9 @@ struct MatchDetailView: View {
         }
         .sheet(isPresented: $showStyleSheet) {
             ScoreboardStyleSheet(match: match, thumbnail: thumbnail, videoAspectRatio: videoAspectRatio)
+        }
+        .sheet(isPresented: $showTitleCardSheet) {
+            TitleCardSheet(match: match, videoAspectRatio: videoAspectRatio)
         }
         .task(id: match.videoBookmarksData ?? match.videoBookmark) {
             guard let url = match.videoURLs.first else {

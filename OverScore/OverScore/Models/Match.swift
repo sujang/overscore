@@ -22,6 +22,7 @@ final class Match {
     var sportTypeRaw: String?           // SportType (旧データは nil → サッカー扱い)
     var highlightMarkersData: Data?     // [HighlightMarker] を JSON エンコード保存
     var highlightSettingsData: Data?    // HighlightSettings を JSON エンコード保存
+    var titleCardsData: Data?           // TitleCardSettings（オープニング・エンディング）を JSON エンコード保存
 
     var sportType: SportType {
         get { sportTypeRaw.flatMap(SportType.init(rawValue:)) ?? .soccer }

@@ -123,8 +123,17 @@ enum VideoCompositionBuilder {
 
     // MARK: - Highlight Composition
 
-    /// 試合全体のコンポジションから区間を切り出してつなぐ
-    static func buildHighlight(from source: Result, clips: [HighlightClip]) throws -> Result {
+    /// 試合全体のコンポジションから区間を切り出してつなぐ。
+    /// 試合全体の書き出しにタイトルカードを入れる場合も、全体を1つの区間としてここでつなぎ直す。
+    /// - Parameters:
+    ///   - leadDuration: 最初に足す区間（無音）の長さ。オープニングのタイトルカードを表示するのに使う
+    ///   - tailDuration: 最後に足す区間（無音）の長さ。エンディングのタイトルカードを表示するのに使う
+    static func buildHighlight(
+        from source: Result,
+        clips: [HighlightClip],
+        leadDuration: TimeInterval = 0,
+        tailDuration: TimeInterval = 0
+    ) throws -> Result {
         let composition = AVMutableComposition()
         guard let videoTrack = composition.addMutableTrack(
             withMediaType: .video,
@@ -144,21 +153,68 @@ enum VideoCompositionBuilder {
         )
 
         let timescale: CMTimeScale = 600
-        var cursor = CMTime.zero
-        var transitionTimes: [CMTime] = []
-        for clip in clips {
-            let range = CMTimeRange(
-                start: CMTime(seconds: clip.sourceStart, preferredTimescale: timescale),
-                duration: CMTime(seconds: clip.duration, preferredTimescale: timescale)
+        let sourceEnd = source.composition.duration
+
+        /// 元動画の sourceTime のコマを止めて duration の長さで置く（音声なし）。
+        /// 空の区間（insertEmptyTimeRange）は末尾だとアセットの長さに数えられず書き出しで切り捨てられるため、
+        /// タイトルカードの区間は静止画で長さを確保する。カードは不透明なので静止画は見えない
+        func insertStill(sourceTime: CMTime, duration: TimeInterval, at destination: CMTime) throws {
+            let frame = CMTimeMinimum(source.frameDuration, sourceEnd)
+            guard frame > .zero else { return }
+            let start = CMTimeMaximum(.zero, CMTimeMinimum(sourceTime, CMTimeSubtract(sourceEnd, frame)))
+            try videoTrack.insertTimeRange(CMTimeRange(start: start, duration: frame), of: sourceVideoTrack, at: destination)
+            videoTrack.scaleTimeRange(
+                CMTimeRange(start: destination, duration: frame),
+                toDuration: CMTime(seconds: duration, preferredTimescale: timescale)
             )
-            if cursor > .zero {
+        }
+
+        var cursor = CMTime.zero
+        if leadDuration > 0, let first = clips.first {
+            try insertStill(
+                sourceTime: CMTime(seconds: first.sourceStart, preferredTimescale: timescale),
+                duration: leadDuration,
+                at: cursor
+            )
+            cursor = CMTime(seconds: leadDuration, preferredTimescale: timescale)
+        }
+
+        var transitionTimes: [CMTime] = []
+        for (index, clip) in clips.enumerated() {
+            // 秒からの丸めで元動画の終わりを越えないようにする
+            let range = CMTimeRangeGetIntersection(
+                CMTimeRange(
+                    start: CMTime(seconds: clip.sourceStart, preferredTimescale: timescale),
+                    duration: CMTime(seconds: clip.duration, preferredTimescale: timescale)
+                ),
+                otherRange: CMTimeRange(start: .zero, duration: sourceEnd)
+            )
+            guard range.duration > .zero else { continue }
+            if index > 0 {
                 transitionTimes.append(cursor)
+            }
+            // 区間の途中にある素材（動画ファイル）の切り替わりも、同じ時刻に移して引き継ぐ
+            for time in source.transitionTimes where time > range.start && time < range.end {
+                transitionTimes.append(CMTimeAdd(cursor, CMTimeSubtract(time, range.start)))
             }
             try videoTrack.insertTimeRange(range, of: sourceVideoTrack, at: cursor)
             if let sourceAudioTrack, let audioTrack {
                 try audioTrack.insertTimeRange(range, of: sourceAudioTrack, at: cursor)
             }
             cursor = CMTimeAdd(cursor, range.duration)
+        }
+
+        if tailDuration > 0, let last = clips.last {
+            // 最後の場面のコマを止めて、その上にエンディングのカードがフェードインする
+            try insertStill(
+                sourceTime: CMTimeSubtract(
+                    CMTime(seconds: last.sourceEnd, preferredTimescale: timescale),
+                    source.frameDuration
+                ),
+                duration: tailDuration,
+                at: cursor
+            )
+            cursor = CMTimeAdd(cursor, CMTime(seconds: tailDuration, preferredTimescale: timescale))
         }
 
         // 試合全体のコンポジションは全素材が1本のトラックに入り、最初の素材の向きで補正している。それに合わせる
@@ -169,7 +225,7 @@ enum VideoCompositionBuilder {
             duration: cursor,
             segmentTransforms: first.map { [(track: videoTrack, transform: $0.transform, naturalSize: $0.naturalSize)] } ?? [],
             frameDuration: source.frameDuration,
-            transitionTimes: transitionTimes
+            transitionTimes: transitionTimes.sorted()
         )
     }
 

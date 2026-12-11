@@ -79,7 +79,8 @@ final class ExportViewModel {
             highlightClips: VideoExportService.highlightClipsProvider(
                 match: match,
                 content: content(addWatermark: addWatermark)
-            )
+            ),
+            titleCards: match.activeTitleCards
         ) else {
             if !Task.isCancelled { isLoadingOutputPreview = false }
             return
@@ -170,7 +171,8 @@ final class ExportViewModel {
             highlightClips: VideoExportService.highlightClipsProvider(
                 match: match,
                 content: content(addWatermark: true)
-            )
+            ),
+            titleCards: match.activeTitleCards
         ) else { return nil }
         let cleanGenerator = AVAssetImageGenerator(asset: plan.result.composition)
         cleanGenerator.videoComposition = VideoCompositionBuilder.makeVideoCompositionWithoutOverlay(result: plan.result)

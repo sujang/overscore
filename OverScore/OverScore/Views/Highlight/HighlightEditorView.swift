@@ -15,6 +15,7 @@ struct HighlightEditorView: View {
     @State private var previewClips: [HighlightClip] = []
     @State private var videoAspectRatio: CGFloat = 16.0 / 9.0
     @State private var showPaywall = false
+    @State private var showTitleCardSheet = false
 
     private var sourceDuration: TimeInterval { source?.duration.seconds ?? 0 }
 
@@ -26,8 +27,10 @@ struct HighlightEditorView: View {
         HighlightPlanner.moments(for: match, includeScores: match.includesScoresInHighlight)
     }
 
+    /// 書き出す長さ（オープニング・エンディングを含む）
     private var totalDuration: TimeInterval {
-        clips.last?.destEnd ?? 0
+        guard let end = clips.last?.destEnd else { return 0 }
+        return end + match.activeTitleCards.totalDuration
     }
 
     var body: some View {
@@ -50,6 +53,9 @@ struct HighlightEditorView: View {
         .sheet(isPresented: $showPaywall) {
             ProPaywallView(trigger: .highlightLength)
         }
+        .sheet(isPresented: $showTitleCardSheet) {
+            TitleCardSheet(match: match, videoAspectRatio: videoAspectRatio)
+        }
     }
 
     private var content: some View {
@@ -58,6 +64,7 @@ struct HighlightEditorView: View {
             List {
                 clipLengthSection
                 momentsSection
+                titleCardSection
             }
             .listStyle(.insetGrouped)
         }
@@ -184,6 +191,34 @@ struct HighlightEditorView: View {
             get: { match.includesScoresInHighlight },
             set: { match.highlightSettings.includeScores = $0 }
         )
+    }
+
+    // MARK: - Title Card
+
+    private var titleCardSection: some View {
+        Section {
+            Button {
+                showTitleCardSheet = true
+            } label: {
+                LabeledContent {
+                    Text(titleCardStatus)
+                } label: {
+                    Label("オープニング・エンディング", systemImage: "rectangle.on.rectangle")
+                }
+            }
+        } footer: {
+            Text("動画の前後に、対戦カードや最終スコアなどを数秒表示します。")
+        }
+    }
+
+    private var titleCardStatus: LocalizedStringKey {
+        let settings = match.titleCardSettings
+        switch (settings.opening.isEnabled, settings.ending.isEnabled) {
+        case (true, true): return "前後"
+        case (true, false): return "前のみ"
+        case (false, true): return "後のみ"
+        case (false, false): return "オフ"
+        }
     }
 
     // MARK: - Moments
