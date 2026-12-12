@@ -127,7 +127,7 @@ struct VideoManagementSheet: View {
             }
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("キャンセル") {
+                    Button("キャンセル", systemImage: "xmark") {
                         if hasUnsavedChanges {
                             showDiscardConfirm = true
                         } else {
@@ -136,7 +136,7 @@ struct VideoManagementSheet: View {
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
+                    Button("保存", systemImage: "checkmark") {
                         match.videoURLs = videoEntries.map(\.url)
                         dismiss()
                     }

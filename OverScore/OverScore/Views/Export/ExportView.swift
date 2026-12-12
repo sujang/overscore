@@ -49,14 +49,9 @@ struct ExportView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button {
+                Button("一覧", systemImage: "chevron.left") {
                     viewModel?.cleanupExportedFile()
                     router.popToRoot()
-                } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "chevron.left")
-                        Text("一覧")
-                    }
                 }
             }
         }
@@ -76,58 +71,60 @@ struct ExportView: View {
     }
 
     private func confirmationView(vm: ExportViewModel) -> some View {
-        VStack(spacing: 20) {
-            Spacer()
+        scrollableScreen { _ in
+            VStack(spacing: 20) {
+                Spacer()
 
-            Image(systemName: "square.and.arrow.up.circle.fill")
-                .font(.system(size: 56))
-                .foregroundStyle(Color.accentColor)
+                Image(systemName: "square.and.arrow.up.circle.fill")
+                    .font(.system(size: 56))
+                    .foregroundStyle(Color.accentColor)
 
-            Text("この内容でエクスポートします")
-                .font(.headline)
+                Text("この内容でエクスポートします")
+                    .font(.headline)
 
-            VStack(spacing: 10) {
-                summaryRow(label: String(localized: "対戦"), value: "\(match.homeTeamName) \(match.homeScore) - \(match.awayScore) \(match.awayTeamName)")
-                Divider()
-                summaryRow(label: String(localized: "動画"), value: String(localized: "\(match.videoURLs.count)本"))
-                Divider()
-                if isHighlight {
-                    summaryRow(label: String(localized: "内容"), value: String(localized: "ハイライト"))
+                VStack(spacing: 10) {
+                    summaryRow(label: String(localized: "対戦"), value: "\(match.homeTeamName) \(match.homeScore) - \(match.awayScore) \(match.awayTeamName)")
                     Divider()
-                }
-                summaryRow(label: String(localized: "スコアボード"), value: match.skipOverlay ? String(localized: "なし（動画のみ結合）") : String(localized: "あり"))
-                Divider()
-                noLogoToggleRow
-                Divider()
-                if hasTransitions {
-                    Toggle(isOn: $fadeTransitions) {
-                        Text(isHighlight ? String(localized: "場面の切り替わりをフェード") : String(localized: "動画の切り替わりをフェード"))
-                            .foregroundStyle(.secondary)
+                    summaryRow(label: String(localized: "動画"), value: String(localized: "\(match.videoURLs.count)本"))
+                    Divider()
+                    if isHighlight {
+                        summaryRow(label: String(localized: "内容"), value: String(localized: "ハイライト"))
+                        Divider()
                     }
-                    .font(.subheadline)
+                    summaryRow(label: String(localized: "スコアボード"), value: match.skipOverlay ? String(localized: "なし（動画のみ結合）") : String(localized: "あり"))
                     Divider()
+                    noLogoToggleRow
+                    Divider()
+                    if hasTransitions {
+                        Toggle(isOn: $fadeTransitions) {
+                            Text(isHighlight ? String(localized: "場面の切り替わりをフェード") : String(localized: "動画の切り替わりをフェード"))
+                                .foregroundStyle(.secondary)
+                        }
+                        .font(.subheadline)
+                        Divider()
+                    }
+                    outputPreviewRows(vm: vm)
                 }
-                outputPreviewRows(vm: vm)
+                .padding()
+                .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
+                .frame(maxWidth: 400)
+
+                Button {
+                    hasStarted = true
+                    startExport(vm: vm, addWatermark: addWatermark)
+                } label: {
+                    Label("エクスポート開始", systemImage: "square.and.arrow.up")
+                        .font(.headline)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 14)
+                }
+                .buttonStyle(.borderedProminent)
+                .frame(maxWidth: 400)
+
+                Spacer()
             }
             .padding()
-            .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
-            .frame(maxWidth: 400)
-
-            Button {
-                hasStarted = true
-                startExport(vm: vm, addWatermark: addWatermark)
-            } label: {
-                Label("エクスポート開始", systemImage: "square.and.arrow.up")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 14)
-            }
-            .buttonStyle(.borderedProminent)
-            .frame(maxWidth: 400)
-
-            Spacer()
         }
-        .padding()
         // Pro になったら（購入・復元）、またはフェードを切り替えたら見積もり直す
         .task(id: outputOptions) { await vm.loadOutputPreview(options: outputOptions) }
     }
@@ -242,19 +239,20 @@ struct ExportView: View {
 
     @ViewBuilder
     private func exportContent(vm: ExportViewModel) -> some View {
-        VStack(spacing: 16) {
-            if vm.isExporting {
-                exportingView(vm: vm)
-            } else if let url = vm.exportedURL {
-                completedView(vm: vm, url: url)
-            } else if vm.isCancelledByUser {
-                cancelledView()
-            } else if let error = vm.exportError {
-                errorView(error: error)
+        scrollableScreen { viewportHeight in
+            VStack(spacing: 16) {
+                if vm.isExporting {
+                    exportingView(vm: vm)
+                } else if let url = vm.exportedURL {
+                    completedView(vm: vm, url: url, maxVideoHeight: viewportHeight * 0.6)
+                } else if vm.isCancelledByUser {
+                    cancelledView()
+                } else if let error = vm.exportError {
+                    errorView(error: error)
+                }
             }
+            .padding()
         }
-        .padding()
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .sheet(isPresented: Binding(
             get: { vm.showShareSheet },
             set: { vm.showShareSheet = $0 }
@@ -310,12 +308,14 @@ struct ExportView: View {
         }
     }
 
-    private func completedView(vm: ExportViewModel, url: URL) -> some View {
+    private func completedView(vm: ExportViewModel, url: URL, maxVideoHeight: CGFloat) -> some View {
         VStack(spacing: 16) {
             if let player {
+                // 横向きでも共有・保存ボタンが画面内に残るよう、動画の高さは画面の6割までにする
                 VideoPlayer(player: player)
                     .aspectRatio(videoAspectRatio, contentMode: .fit)
                     .clipShape(RoundedRectangle(cornerRadius: 12))
+                    .frame(maxHeight: maxVideoHeight)
             }
 
             Label("エクスポート完了", systemImage: "checkmark.circle.fill")
@@ -417,6 +417,19 @@ struct ExportView: View {
             .buttonStyle(.borderedProminent)
 
             Spacer()
+        }
+    }
+
+    /// 画面に収まるときは従来どおり中央寄せ、収まらないとき（横向き・iPhone Duo の外側画面など）は縦にスクロールできるようにする
+    private func scrollableScreen<Content: View>(
+        @ViewBuilder content: @escaping (_ viewportHeight: CGFloat) -> Content
+    ) -> some View {
+        GeometryReader { geo in
+            ScrollView {
+                content(geo.size.height)
+                    .frame(maxWidth: .infinity, minHeight: geo.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
         }
     }
 

@@ -43,7 +43,7 @@ struct SettingsView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("閉じる") { dismiss() }
+                    Button("閉じる", systemImage: "xmark") { dismiss() }
                 }
             }
             .sheet(isPresented: $showPaywall) {
