@@ -60,43 +60,109 @@ struct HighlightEditorView: View {
         }
     }
 
+    /// スコア記録画面と同じく、横長の画面では左にプレビュー、右に場面一覧と書き出しボタンを並べる。
+    /// iPhone Duo を半開きにしたときは折り目をまたがないように分ける。
     private var content: some View {
-        VStack(spacing: 0) {
-            preview
-            List {
-                clipLengthSection
-                momentsSection
-                titleCardSection
+        GeometryReader { geo in
+            let size = geo.size
+            if let fold = ScoreEditorView.activeFold(in: geo) {
+                if fold.height > fold.width {
+                    // 本のように縦に折った: 折り目の左にプレビュー、右に一覧
+                    HStack(spacing: 0) {
+                        sidePreview
+                            .frame(width: max(fold.minX, 0))
+                        Color.clear
+                            .frame(width: fold.width)
+                        listColumn
+                            .frame(width: max(size.width - fold.maxX, 0))
+                    }
+                } else {
+                    // ノートPCのように横に折った: 折り目の上にプレビュー、下に一覧
+                    VStack(spacing: 0) {
+                        sidePreview
+                            .frame(height: max(fold.minY, 0))
+                        Color.clear
+                            .frame(height: fold.height)
+                        listColumn
+                            .frame(height: max(size.height - fold.maxY, 0))
+                    }
+                }
+            } else if ScoreEditorView.prefersSideBySide(size) {
+                let listWidth = min(max(size.width * 0.42, 320), 440)
+                HStack(spacing: 0) {
+                    sidePreview
+                        .frame(width: max(size.width - listWidth - 1, 0))
+                    Divider()
+                    listColumn
+                        .frame(width: listWidth)
+                }
+            } else {
+                stackedContent
             }
-            .listStyle(.insetGrouped)
+        }
+    }
+
+    /// 縦長の画面: プレビューを上に、その下に場面一覧
+    private var stackedContent: some View {
+        VStack(spacing: 0) {
+            preview(maxVideoHeight: contentHeight > 0 ? min(280, contentHeight * 0.4) : 280)
+            momentList
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
         .safeAreaInset(edge: .bottom) {
-            VStack(spacing: 6) {
-                Text("ハイライトの長さ: \(TimeFormatting.format(seconds: totalDuration))")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-                Button {
-                    playerVM?.pause()
-                    router.navigate(to: .highlightExport(match))
-                } label: {
-                    Label("ハイライトを書き出す", systemImage: "square.and.arrow.up")
-                        .font(.headline)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
-                }
-                .buttonStyle(.borderedProminent)
-                .disabled(clips.isEmpty)
-            }
-            .padding()
-            .background(.bar)
+            exportBar
         }
+    }
+
+    /// 左右・上下に分けるときのプレビュー側（使える高さいっぱいに動画を表示）
+    private var sidePreview: some View {
+        preview(maxVideoHeight: nil)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
+
+    /// 左右・上下に分けるときの一覧側（書き出しボタンは一覧の下に固定）
+    private var listColumn: some View {
+        momentList
+            .safeAreaInset(edge: .bottom) {
+                exportBar
+            }
+    }
+
+    private var momentList: some View {
+        List {
+            clipLengthSection
+            momentsSection
+            titleCardSection
+        }
+        .listStyle(.insetGrouped)
+    }
+
+    /// ハイライトの長さと書き出しボタン
+    private var exportBar: some View {
+        VStack(spacing: 6) {
+            Text("ハイライトの長さ: \(TimeFormatting.format(seconds: totalDuration))")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+            Button {
+                playerVM?.pause()
+                router.navigate(to: .highlightExport(match))
+            } label: {
+                Label("ハイライトを書き出す", systemImage: "square.and.arrow.up")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 14)
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(clips.isEmpty)
+        }
+        .padding()
+        .background(.bar)
     }
 
     // MARK: - Preview
 
     @ViewBuilder
-    private var preview: some View {
+    private func preview(maxVideoHeight: CGFloat?) -> some View {
         if let playerVM, !previewClips.isEmpty {
             VStack(spacing: 8) {
                 ZStack {
@@ -111,7 +177,7 @@ struct HighlightEditorView: View {
                     }
                 }
                 .aspectRatio(videoAspectRatio, contentMode: .fit)
-                .frame(maxHeight: contentHeight > 0 ? min(280, contentHeight * 0.4) : 280)
+                .frame(maxHeight: maxVideoHeight)
 
                 HStack(spacing: 16) {
                     Button {

@@ -152,7 +152,7 @@ struct ScoreEditorView: View {
 
     /// 画面を分ける折り目（iPhone Duo を半開きにしたときのヒンジ部分）の位置。
     /// 折り目が無い・完全に開いている・左右に十分な幅が取れない場合は nil。
-    private static func activeFold(in proxy: GeometryProxy) -> CGRect? {
+    static func activeFold(in proxy: GeometryProxy) -> CGRect? {
         if #available(iOS 27.1, *) {
             guard let division = proxy.reservedRegions(kind: .division).first(where: \.isActive) else {
                 return nil
