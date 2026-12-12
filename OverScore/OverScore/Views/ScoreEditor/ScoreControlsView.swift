@@ -374,7 +374,6 @@ private struct SegmentControlRow: View {
             .buttonStyle(.bordered)
             .tint(segment.periodLabel == preset ? .accentColor : .secondary)
             .controlSize(.small)
-            .fixedSize()
         }
     }
 
@@ -431,28 +430,11 @@ private struct SegmentControlRow: View {
             }
 
             // ピリオドラベル
-            // 幅が足りないとき（横向きのiPhoneやiPhone Duoの左右配置など）は自由入力欄を次の行に回し、
-            // それでも収まらなければ横スクロールにする
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 6) {
-                    periodPresetChips
-                    periodLabelField
-                        .frame(width: 80)
-                }
-                VStack(alignment: .leading, spacing: 6) {
-                    HStack(spacing: 6) {
-                        periodPresetChips
-                    }
-                    periodLabelField
-                        .frame(maxWidth: 200)
-                }
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 6) {
-                        periodPresetChips
-                        periodLabelField
-                            .frame(width: 80)
-                    }
-                }
+            // 幅が足りないとき（横向きのiPhoneやiPhone Duoの左右配置など）は折り返して全部見えるようにする
+            PeriodChipFlowLayout(spacing: 6, lineSpacing: 6) {
+                periodPresetChips
+                periodLabelField
+                    .frame(width: 80)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -1203,5 +1185,51 @@ private extension UIColor {
             blue:  CGFloat(value         & 0xFF) / 255,
             alpha: 1
         )
+    }
+}
+
+/// 子ビューを横に並べ、幅が足りなくなったら次の行に折り返すレイアウト（ピリオドのラベル選択用）
+private struct PeriodChipFlowLayout: Layout {
+    var spacing: CGFloat = 6
+    var lineSpacing: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        arrange(maxWidth: proposal.width ?? .infinity, subviews: subviews).size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let result = arrange(maxWidth: bounds.width, subviews: subviews)
+        for (index, subview) in subviews.enumerated() {
+            let origin = result.origins[index]
+            subview.place(
+                at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y),
+                proposal: ProposedViewSize(result.sizes[index])
+            )
+        }
+    }
+
+    private func arrange(maxWidth: CGFloat, subviews: Subviews) -> (origins: [CGPoint], sizes: [CGSize], size: CGSize) {
+        var origins: [CGPoint] = []
+        var sizes: [CGSize] = []
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowHeight: CGFloat = 0
+        var usedWidth: CGFloat = 0
+
+        for subview in subviews {
+            var size = subview.sizeThatFits(.unspecified)
+            size.width = min(size.width, maxWidth)
+            if x > 0 && x + size.width > maxWidth {
+                x = 0
+                y += rowHeight + lineSpacing
+                rowHeight = 0
+            }
+            origins.append(CGPoint(x: x, y: y))
+            sizes.append(size)
+            usedWidth = max(usedWidth, x + size.width)
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+        return (origins, sizes, CGSize(width: usedWidth, height: y + rowHeight))
     }
 }
