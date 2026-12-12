@@ -364,6 +364,35 @@ private struct SegmentControlRow: View {
         return Color(uiColor: UIColor(hex: hex) ?? .white)
     }
 
+    /// ピリオドの定型ラベル（前半・後半…）のボタン群
+    @ViewBuilder
+    private var periodPresetChips: some View {
+        ForEach(periodPresets, id: \.self) { preset in
+            Button(preset) {
+                onPeriodLabel(segment.periodLabel == preset ? nil : preset)
+            }
+            .buttonStyle(.bordered)
+            .tint(segment.periodLabel == preset ? .accentColor : .secondary)
+            .controlSize(.small)
+            .fixedSize()
+        }
+    }
+
+    /// ピリオドの自由入力欄
+    private var periodLabelField: some View {
+        TextField("ラベル", text: Binding(
+            get: {
+                let current = segment.periodLabel ?? ""
+                return periodPresets.contains(current) ? "" : current
+            },
+            set: { newValue in
+                onPeriodLabel(newValue.isEmpty ? nil : newValue)
+            }
+        ))
+        .textFieldStyle(.roundedBorder)
+        .font(.caption)
+    }
+
     private var totalOffsetSeconds: Int { Int(segment.timerStartOffset ?? 0) }
     private var offsetMinutes: Int { totalOffsetSeconds / 60 }
     private var offsetSeconds: Int { totalOffsetSeconds % 60 }
@@ -402,31 +431,30 @@ private struct SegmentControlRow: View {
             }
 
             // ピリオドラベル
-            ScrollView(.horizontal, showsIndicators: false) {
+            // 幅が足りないとき（横向きのiPhoneやiPhone Duoの左右配置など）は自由入力欄を次の行に回し、
+            // それでも収まらなければ横スクロールにする
+            ViewThatFits(in: .horizontal) {
                 HStack(spacing: 6) {
-                    ForEach(periodPresets, id: \.self) { preset in
-                        Button(preset) {
-                            onPeriodLabel(segment.periodLabel == preset ? nil : preset)
-                        }
-                        .buttonStyle(.bordered)
-                        .tint(segment.periodLabel == preset ? .accentColor : .secondary)
-                        .controlSize(.small)
+                    periodPresetChips
+                    periodLabelField
+                        .frame(width: 80)
+                }
+                VStack(alignment: .leading, spacing: 6) {
+                    HStack(spacing: 6) {
+                        periodPresetChips
                     }
-
-                    TextField("ラベル", text: Binding(
-                        get: {
-                            let current = segment.periodLabel ?? ""
-                            return periodPresets.contains(current) ? "" : current
-                        },
-                        set: { newValue in
-                            onPeriodLabel(newValue.isEmpty ? nil : newValue)
-                        }
-                    ))
-                    .textFieldStyle(.roundedBorder)
-                    .font(.caption)
-                    .frame(width: 80)
+                    periodLabelField
+                        .frame(maxWidth: 200)
+                }
+                ScrollView(.horizontal, showsIndicators: false) {
+                    HStack(spacing: 6) {
+                        periodPresetChips
+                        periodLabelField
+                            .frame(width: 80)
+                    }
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             // タイマー操作行
             HStack(spacing: 8) {
