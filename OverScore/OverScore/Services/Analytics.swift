@@ -18,6 +18,9 @@ enum Analytics {
     /// TelemetryDeck の App ID（ダッシュボードの「Set Up App」に表示される UUID）。
     /// 空にすると何も送らない。
     static let appID = "9B3F1378-468E-4173-80B6-2776A6FC731F"
+    /// TelemetryDeck の Namespace（ダッシュボードに App ID と並んで表示される）。
+    /// 2026年後半以降に作ったアカウントは、これを指定しないとダッシュボードにデータが出ない
+    static let namespace = "com.sujang"
 
     /// 設定画面の「匿名の利用データを送信」をオフにしたら true
     static let optOutKey = "analytics.optOut"
@@ -43,7 +46,7 @@ enum Analytics {
             config.analyticsDisabled = false
             return
         }
-        let config = TelemetryDeck.Config(appID: appID)
+        let config = TelemetryDeck.Config(appID: appID, namespace: namespace)
         config.defaultSignalPrefix = "OverScore."
         config.defaultParameters = {
             ["isPro": UserDefaults.standard.bool(forKey: isProKey) ? "true" : "false"]
