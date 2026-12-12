@@ -220,6 +220,11 @@ final class VideoExportService {
     /// 出力ファイルサイズの見積もり（バイト）。見積もれなければ nil。
     /// スコアボードのレイヤーはサイズにほぼ影響しないため、合成なしの videoComposition で見積もる。
     static func estimatedFileSize(for plan: ExportPlan) async -> Int64? {
+        // パススルー（動画のみ結合）は AVAssetExportSession の見積もりで落ちることがあるため
+        // （figAssetExportSession_getTotalByteRateOfAllAssetTracks で EXC_BAD_ACCESS）、元動画のビットレートから自前で見積もる
+        if plan.isPassthrough {
+            return await passthroughEstimatedFileSize(for: plan.result.composition)
+        }
         guard let session = AVAssetExportSession(
             asset: plan.result.composition,
             presetName: plan.presetName
@@ -234,6 +239,27 @@ final class VideoExportService {
 
         guard let bytes = try? await session.estimatedOutputFileLengthInBytes, bytes > 0 else { return nil }
         return bytes
+    }
+
+    /// パススルー書き出しのサイズ見積もり: 使う区間ごとに「元トラックの平均ビットレート × 長さ」を合計する
+    private static func passthroughEstimatedFileSize(for composition: AVComposition) async -> Int64? {
+        var assets: [URL: AVURLAsset] = [:]
+        var totalBits: Double = 0
+        for track in composition.tracks {
+            for segment in track.segments where !segment.isEmpty {
+                guard let url = segment.sourceURL else { continue }
+                let asset = assets[url] ?? AVURLAsset(url: url)
+                assets[url] = asset
+                guard let sourceTrack = try? await asset.loadTrack(withTrackID: segment.sourceTrackID),
+                      let dataRate = try? await sourceTrack.load(.estimatedDataRate),
+                      dataRate > 0 else { continue }
+                let seconds = segment.timeMapping.target.duration.seconds
+                guard seconds.isFinite, seconds > 0 else { continue }
+                totalBits += Double(dataRate) * seconds
+            }
+        }
+        guard totalBits > 0 else { return nil }
+        return Int64(totalBits / 8)
     }
 
     // MARK: - Core Export Pipeline

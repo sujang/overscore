@@ -364,6 +364,125 @@ private struct SegmentControlRow: View {
         return Color(uiColor: UIColor(hex: hex) ?? .white)
     }
 
+    /// ピリオドの定型ラベル（前半・後半…）のボタン群
+    @ViewBuilder
+    private var periodPresetChips: some View {
+        ForEach(periodPresets, id: \.self) { preset in
+            Button(preset) {
+                onPeriodLabel(segment.periodLabel == preset ? nil : preset)
+            }
+            .buttonStyle(.bordered)
+            .tint(segment.periodLabel == preset ? .accentColor : .secondary)
+            .controlSize(.small)
+        }
+    }
+
+    /// ピリオドの自由入力欄
+    private var periodLabelField: some View {
+        TextField("ラベル", text: Binding(
+            get: {
+                let current = segment.periodLabel ?? ""
+                return periodPresets.contains(current) ? "" : current
+            },
+            set: { newValue in
+                onPeriodLabel(newValue.isEmpty ? nil : newValue)
+            }
+        ))
+        .textFieldStyle(.roundedBorder)
+        .font(.caption)
+    }
+
+    /// 区切り開始ボタン
+    private var segmentStartButton: some View {
+        Button {
+            onSegmentStart()
+        } label: {
+            VStack(spacing: 2) {
+                Label("区切り開始", systemImage: "flag.circle")
+                    .font(.caption2.weight(.semibold))
+                    .lineLimit(1)
+                    .fixedSize()
+                if let segStart = segment.segmentStartTime {
+                    Text(TimeFormatting.format(seconds: segStart))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 6)
+        }
+        .buttonStyle(.bordered)
+        .tint(.purple)
+    }
+
+    /// キックオフボタン
+    private var timerStartButton: some View {
+        Button {
+            onTimerStart()
+        } label: {
+            VStack(spacing: 2) {
+                Label("キックオフ", systemImage: "play.circle")
+                    .font(.caption2.weight(.semibold))
+                    .lineLimit(1)
+                    .fixedSize()
+                if let start = segment.timerStartTime {
+                    Text(TimeFormatting.format(seconds: start))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 6)
+        }
+        .buttonStyle(.bordered)
+        .tint(.green)
+    }
+
+    /// 試合終了ボタン
+    private var timerStopButton: some View {
+        Button {
+            onTimerStop()
+        } label: {
+            VStack(spacing: 2) {
+                Label("試合終了", systemImage: "stop.circle")
+                    .font(.caption2.weight(.semibold))
+                    .lineLimit(1)
+                    .fixedSize()
+                if let stop = segment.timerStopTime {
+                    Text(TimeFormatting.format(seconds: stop))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 6)
+        }
+        .buttonStyle(.bordered)
+        .tint(.orange)
+        .disabled(segment.timerStartTime == nil && segment.segmentStartTime == nil)
+    }
+
+    /// 記録した時刻のクリアボタン（記録があるときだけ表示）
+    @ViewBuilder
+    private var timerClearButton: some View {
+        if segment.segmentStartTime != nil || segment.timerStartTime != nil || segment.timerStopTime != nil {
+            Button {
+                onTimerClear()
+            } label: {
+                Image(systemName: "xmark.circle")
+                    .font(.caption)
+            }
+            .buttonStyle(.bordered)
+            .tint(.secondary)
+        }
+    }
+
     private var totalOffsetSeconds: Int { Int(segment.timerStartOffset ?? 0) }
     private var offsetMinutes: Int { totalOffsetSeconds / 60 }
     private var offsetSeconds: Int { totalOffsetSeconds % 60 }
@@ -402,98 +521,39 @@ private struct SegmentControlRow: View {
             }
 
             // ピリオドラベル
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 6) {
-                    ForEach(periodPresets, id: \.self) { preset in
-                        Button(preset) {
-                            onPeriodLabel(segment.periodLabel == preset ? nil : preset)
-                        }
-                        .buttonStyle(.bordered)
-                        .tint(segment.periodLabel == preset ? .accentColor : .secondary)
-                        .controlSize(.small)
-                    }
-
-                    TextField("ラベル", text: Binding(
-                        get: {
-                            let current = segment.periodLabel ?? ""
-                            return periodPresets.contains(current) ? "" : current
-                        },
-                        set: { newValue in
-                            onPeriodLabel(newValue.isEmpty ? nil : newValue)
-                        }
-                    ))
-                    .textFieldStyle(.roundedBorder)
-                    .font(.caption)
+            // 幅が足りないとき（横向きのiPhoneやiPhone Duoの左右配置など）は折り返して全部見えるようにする
+            PeriodChipFlowLayout(spacing: 6, lineSpacing: 6) {
+                periodPresetChips
+                periodLabelField
                     .frame(width: 80)
-                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             // タイマー操作行
-            HStack(spacing: 8) {
-                Button {
-                    onSegmentStart()
-                } label: {
-                    VStack(spacing: 2) {
-                        Label("区切り開始", systemImage: "flag.circle")
-                            .font(.caption2.weight(.semibold))
-                        if let segStart = segment.segmentStartTime {
-                            Text(TimeFormatting.format(seconds: segStart))
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
+            // 幅が足りないとき（横向きのiPhoneやiPhone Duoの左右配置など）は2行、さらに狭ければ縦に並べ、
+            // ボタンの文字が1文字ずつ折り返されて読めなくなるのを防ぐ
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    segmentStartButton
+                    timerStartButton
+                    timerStopButton
+                    timerClearButton
                 }
-                .buttonStyle(.bordered)
-                .tint(.purple)
-
-                Button {
-                    onTimerStart()
-                } label: {
-                    VStack(spacing: 2) {
-                        Label("キックオフ", systemImage: "play.circle")
-                            .font(.caption2.weight(.semibold))
-                        if let start = segment.timerStartTime {
-                            Text(TimeFormatting.format(seconds: start))
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                        }
+                VStack(spacing: 6) {
+                    HStack(spacing: 8) {
+                        segmentStartButton
+                        timerStartButton
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
+                    HStack(spacing: 8) {
+                        timerStopButton
+                        timerClearButton
+                    }
                 }
-                .buttonStyle(.bordered)
-                .tint(.green)
-
-                Button {
-                    onTimerStop()
-                } label: {
-                    VStack(spacing: 2) {
-                        Label("試合終了", systemImage: "stop.circle")
-                            .font(.caption2.weight(.semibold))
-                        if let stop = segment.timerStopTime {
-                            Text(TimeFormatting.format(seconds: stop))
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
-                }
-                .buttonStyle(.bordered)
-                .tint(.orange)
-                .disabled(segment.timerStartTime == nil && segment.segmentStartTime == nil)
-
-                if segment.segmentStartTime != nil || segment.timerStartTime != nil || segment.timerStopTime != nil {
-                    Button {
-                        onTimerClear()
-                    } label: {
-                        Image(systemName: "xmark.circle")
-                            .font(.caption)
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(.secondary)
+                VStack(spacing: 6) {
+                    segmentStartButton
+                    timerStartButton
+                    timerStopButton
+                    timerClearButton
                 }
             }
 
@@ -1147,10 +1207,10 @@ private struct PenaltyDurationSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("キャンセル") { dismiss() }
+                    Button("キャンセル", systemImage: "xmark") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("追加") {
+                    Button("追加", systemImage: "checkmark") {
                         let total = TimeInterval(minutes * 60 + seconds)
                         if total > 0 { onAdd(team, total) }
                         dismiss()
@@ -1175,5 +1235,51 @@ private extension UIColor {
             blue:  CGFloat(value         & 0xFF) / 255,
             alpha: 1
         )
+    }
+}
+
+/// 子ビューを横に並べ、幅が足りなくなったら次の行に折り返すレイアウト（ピリオドのラベル選択用）
+private struct PeriodChipFlowLayout: Layout {
+    var spacing: CGFloat = 6
+    var lineSpacing: CGFloat = 6
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        arrange(maxWidth: proposal.width ?? .infinity, subviews: subviews).size
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let result = arrange(maxWidth: bounds.width, subviews: subviews)
+        for (index, subview) in subviews.enumerated() {
+            let origin = result.origins[index]
+            subview.place(
+                at: CGPoint(x: bounds.minX + origin.x, y: bounds.minY + origin.y),
+                proposal: ProposedViewSize(result.sizes[index])
+            )
+        }
+    }
+
+    private func arrange(maxWidth: CGFloat, subviews: Subviews) -> (origins: [CGPoint], sizes: [CGSize], size: CGSize) {
+        var origins: [CGPoint] = []
+        var sizes: [CGSize] = []
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowHeight: CGFloat = 0
+        var usedWidth: CGFloat = 0
+
+        for subview in subviews {
+            var size = subview.sizeThatFits(.unspecified)
+            size.width = min(size.width, maxWidth)
+            if x > 0 && x + size.width > maxWidth {
+                x = 0
+                y += rowHeight + lineSpacing
+                rowHeight = 0
+            }
+            origins.append(CGPoint(x: x, y: y))
+            sizes.append(size)
+            usedWidth = max(usedWidth, x + size.width)
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+        }
+        return (origins, sizes, CGSize(width: usedWidth, height: y + rowHeight))
     }
 }

@@ -202,7 +202,7 @@ struct ScoreboardStyleSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("キャンセル") {
+                    Button("キャンセル", systemImage: "xmark") {
                         if hasUnsavedChanges {
                             showDiscardConfirm = true
                         } else {
@@ -211,7 +211,7 @@ struct ScoreboardStyleSheet: View {
                     }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("保存") {
+                    Button("保存", systemImage: "checkmark") {
                         match.scoreboardStyle = style
                         let trimmedHome = homeTeamNameEdit.trimmingCharacters(in: .whitespacesAndNewlines)
                         let trimmedAway = awayTeamNameEdit.trimmingCharacters(in: .whitespacesAndNewlines)

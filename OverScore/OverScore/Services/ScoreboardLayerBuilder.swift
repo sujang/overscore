@@ -4,6 +4,11 @@ import UIKit
 
 struct ScoreboardLayerBuilder {
 
+    /// 書き出し用テキストレイヤーの描画倍率。
+    /// 端末の画面（UIScreen.main）に依存させず、どの端末・どの画面で書き出しても同じ仕上がりにする。
+    /// 従来の主な書き出し環境（3倍画面のiPhone）と同じ値。
+    static let textContentsScale: CGFloat = 3
+
     struct Config {
         let homeTeamName: String
         let awayTeamName: String
@@ -790,7 +795,7 @@ struct ScoreboardLayerBuilder {
         }
         layer.foregroundColor = color
         layer.alignmentMode = alignment
-        layer.contentsScale = UIScreen.main.scale
+        layer.contentsScale = Self.textContentsScale
         layer.truncationMode = .end
         return layer
     }
@@ -990,7 +995,7 @@ struct ScoreboardLayerBuilder {
             layer.font = UIFont.systemFont(ofSize: fontSize, weight: fontWeight)
             layer.foregroundColor = textColor
             layer.alignmentMode = .center
-            layer.contentsScale = UIScreen.main.scale
+            layer.contentsScale = Self.textContentsScale
             layer.truncationMode = .end
             layer.string = state.string
             layer.frame = frame

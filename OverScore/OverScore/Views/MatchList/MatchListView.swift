@@ -36,12 +36,9 @@ struct MatchListView: View {
         .navigationTitle("OverScore")
         .toolbar {
             ToolbarItem(placement: .navigationBarLeading) {
-                Button {
+                Button("設定", systemImage: "gearshape") {
                     showSettings = true
-                } label: {
-                    Image(systemName: "gearshape")
                 }
-                .accessibilityLabel("設定")
             }
             if !entitlements.isPro {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -57,12 +54,9 @@ struct MatchListView: View {
                 }
             }
             ToolbarItem(placement: .primaryAction) {
-                Button {
+                Button("新しい試合", systemImage: "plus") {
                     router.navigate(to: .sportSelect)
-                } label: {
-                    Image(systemName: "plus")
                 }
-                .accessibilityLabel("新しい試合")
             }
         }
         .sheet(isPresented: $showSettings) {
