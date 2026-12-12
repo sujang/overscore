@@ -16,8 +16,8 @@ import TelemetryDeck
 @MainActor
 enum Analytics {
     /// TelemetryDeck の App ID（ダッシュボードの「Set Up App」に表示される UUID）。
-    /// 空のままなら何も送らない。
-    static let appID = ""
+    /// 空にすると何も送らない。
+    static let appID = "9B3F1378-468E-4173-80B6-2776A6FC731F"
 
     /// 設定画面の「匿名の利用データを送信」をオフにしたら true
     static let optOutKey = "analytics.optOut"
