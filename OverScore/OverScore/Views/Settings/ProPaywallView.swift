@@ -25,6 +25,16 @@ enum PaywallTrigger {
         }
     }
 
+    /// 利用状況の集計で使う名前（翻訳しない）
+    var analyticsName: String {
+        switch self {
+        case .general: return "general"
+        case .watermark: return "watermark"
+        case .highlightLength: return "highlightLength"
+        case .markerLimit: return "markerLimit"
+        }
+    }
+
     fileprivate var highlightedFeature: ProFeature {
         switch self {
         case .general, .watermark: return .noWatermark
@@ -97,6 +107,9 @@ struct ProPaywallView: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("閉じる") { dismiss() }
                 }
+            }
+            .onAppear {
+                Analytics.paywallShown(trigger: trigger.analyticsName)
             }
             .task {
                 await entitlements.loadProducts()
@@ -511,6 +524,9 @@ struct ProComparisonSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("閉じる") { dismiss() }
                 }
+            }
+            .onAppear {
+                Analytics.paywallShown(trigger: "comparison")
             }
             .task {
                 await entitlements.loadProducts()

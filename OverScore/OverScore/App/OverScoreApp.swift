@@ -15,6 +15,7 @@ struct OverScoreApp: App {
         }
 
         cleanupOnLaunch()
+        Analytics.start()
     }
 
     var body: some Scene {

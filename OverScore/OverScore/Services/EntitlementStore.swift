@@ -148,6 +148,7 @@ final class EntitlementStore {
                     return false
                 }
                 await transaction.finish()
+                Analytics.purchaseCompleted(transaction)
                 await refreshPurchasedProducts()
                 return true
             case .pending:
@@ -201,6 +202,7 @@ final class EntitlementStore {
             }
         }
         purchasedProductIDs = ids
+        Analytics.updateProStatus(isPro)
     }
 
     /// 有料配信時代にアプリを購入したかどうかを判定する
@@ -221,6 +223,7 @@ final class EntitlementStore {
         ) {
             isLegacyPurchaser = true
             UserDefaults.standard.set(true, forKey: Keys.legacyPurchaser)
+            Analytics.updateProStatus(isPro)
         }
     }
 

@@ -125,6 +125,12 @@ final class ExportViewModel {
                     addWatermark: addWatermark,
                     fadeTransitions: fadeTransitions
                 )
+                let duration = (try? await AVURLAsset(url: url).load(.duration))?.seconds ?? 0
+                Analytics.exportCompleted(
+                    isHighlight: isHighlight,
+                    watermark: addWatermark,
+                    durationSeconds: duration
+                )
                 if addWatermark {
                     await prepareWatermarkComparison(exportedURL: url, fadeTransitions: fadeTransitions)
                 }
@@ -132,6 +138,9 @@ final class ExportViewModel {
                 ReviewRequester.exportDidSucceed(canPrompt: !shouldAutoPresentComparison)
             } catch {
                 // Error is captured in exportService.error
+                if !isCancelledByUser {
+                    Analytics.exportFailed(isHighlight: isHighlight)
+                }
             }
         }
     }
@@ -237,6 +246,7 @@ final class ExportViewModel {
             do {
                 try await PhotoLibrarySaver.save(videoAt: url)
                 savedToPhotos = true
+                Analytics.exportSavedToPhotos(isHighlight: isHighlight)
             } catch PhotoLibrarySaver.SaveError.notAuthorized {
                 saveError = String(localized: "写真ライブラリへのアクセスが許可されていません。設定アプリから許可してください。")
             } catch {
