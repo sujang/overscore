@@ -51,6 +51,8 @@
 		D2EEF2340F92152168CD221F /* VideoExportService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8CB0FF062AEEE73F1212C3F /* VideoExportService.swift */; };
 		D96A54A356D5BC540E06685F /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 0042A293B93906786EEB2763 /* Localizable.xcstrings */; };
 		E1A7F0C2B4D64E8A9C3B5D01 /* EntitlementStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A7F0C2B4D64E8A9C3B5D02 /* EntitlementStore.swift */; };
+		A7D3E1C9B2F44A6E8C1D0002 /* Analytics.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7D3E1C9B2F44A6E8C1D0001 /* Analytics.swift */; };
+		A7D3E1C9B2F44A6E8C1D0005 /* TelemetryDeck in Frameworks */ = {isa = PBXBuildFile; productRef = A7D3E1C9B2F44A6E8C1D0004 /* TelemetryDeck */; };
 		E1A7F0C2B4D64E8A9C3B5D03 /* WatermarkLayerBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A7F0C2B4D64E8A9C3B5D04 /* WatermarkLayerBuilder.swift */; };
 		EEA56BFFF4604C858D70F287 /* TitleCardLayerBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 333D8CAF9A364644A0A6B78F /* TitleCardLayerBuilder.swift */; };
 		E1A7F0C2B4D64E8A9C3B5D05 /* ProPaywallView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1A7F0C2B4D64E8A9C3B5D06 /* ProPaywallView.swift */; };
@@ -110,6 +112,7 @@
 		C8F4B35FE9E5DE185224800B /* TimerSegment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TimerSegment.swift; sourceTree = "<group>"; };
 		D671933DB6B254866E6841B7 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		D84E8ACF3D408DB569611372 /* PlayerViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerViewModel.swift; sourceTree = "<group>"; };
+		A7D3E1C9B2F44A6E8C1D0001 /* Analytics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Analytics.swift; sourceTree = "<group>"; };
 		E1A7F0C2B4D64E8A9C3B5D02 /* EntitlementStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EntitlementStore.swift; sourceTree = "<group>"; };
 		E1A7F0C2B4D64E8A9C3B5D04 /* WatermarkLayerBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatermarkLayerBuilder.swift; sourceTree = "<group>"; };
 		333D8CAF9A364644A0A6B78F /* TitleCardLayerBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TitleCardLayerBuilder.swift; sourceTree = "<group>"; };
@@ -119,6 +122,17 @@
 		E49DF3CBF5A7E44A565E769A /* ZoomableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZoomableView.swift; sourceTree = "<group>"; };
 		E7673D56EE303CF2F9B24BD6 /* MatchDetailView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MatchDetailView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		A7D3E1C9B2F44A6E8C1D0006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				A7D3E1C9B2F44A6E8C1D0005 /* TelemetryDeck in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
 		03740837CE974D72858F796C /* Settings */ = {
@@ -175,6 +189,7 @@
 				E1A7F0C2B4D64E8A9C3B5D04 /* WatermarkLayerBuilder.swift */,
 				333D8CAF9A364644A0A6B78F /* TitleCardLayerBuilder.swift */,
 				E1A7F0C2B4D64E8A9C3B5D02 /* EntitlementStore.swift */,
+				A7D3E1C9B2F44A6E8C1D0001 /* Analytics.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -334,6 +349,7 @@
 			buildConfigurationList = F2C0EDAB394B50EEBF747A49 /* Build configuration list for PBXNativeTarget "OverScore" */;
 			buildPhases = (
 				DF8987C7A4AABD8F17C739B4 /* Sources */,
+				A7D3E1C9B2F44A6E8C1D0006 /* Frameworks */,
 				3B505A746212D1F0DBCB187A /* Resources */,
 			);
 			buildRules = (
@@ -342,6 +358,7 @@
 			);
 			name = OverScore;
 			packageProductDependencies = (
+				A7D3E1C9B2F44A6E8C1D0004 /* TelemetryDeck */,
 			);
 			productName = OverScore;
 			productReference = A10AA62D21EB08A49A17F4CD /* OverScore.app */;
@@ -375,6 +392,9 @@
 			);
 			mainGroup = 1D1BCD63CF1CADCFF019C4DB;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				A7D3E1C9B2F44A6E8C1D0003 /* XCRemoteSwiftPackageReference "SwiftSDK" */,
+			);
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
@@ -448,6 +468,7 @@
 				E1A7F0C2B4D64E8A9C3B5D03 /* WatermarkLayerBuilder.swift in Sources */,
 				EEA56BFFF4604C858D70F287 /* TitleCardLayerBuilder.swift in Sources */,
 				E1A7F0C2B4D64E8A9C3B5D01 /* EntitlementStore.swift in Sources */,
+				A7D3E1C9B2F44A6E8C1D0002 /* Analytics.swift in Sources */,
 				0061EA760AE5A8CFD6CAA190 /* VideoManagementSheet.swift in Sources */,
 				AD5F403C7B41BD8049ED4B22 /* VideoPlayerView.swift in Sources */,
 				AD5F403C7B41BD8049ED4B23 /* ZoomableView.swift in Sources */,
@@ -464,7 +485,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 108;
+				CURRENT_PROJECT_VERSION = 109;
 				DEVELOPMENT_TEAM = 48745L927F;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = OverScore/AppInfo.plist;
@@ -479,7 +500,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.0.2;
+				MARKETING_VERSION = 2.0.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.sujang.ScoreFrame;
 				SDKROOT = iphoneos;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -552,7 +573,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_IDENTITY = "iPhone Developer";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 108;
+				CURRENT_PROJECT_VERSION = 109;
 				DEVELOPMENT_TEAM = 48745L927F;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = OverScore/AppInfo.plist;
@@ -567,7 +588,7 @@
 					"$(inherited)",
 					"@executable_path/Frameworks",
 				);
-				MARKETING_VERSION = 2.0.2;
+				MARKETING_VERSION = 2.0.3;
 				PRODUCT_BUNDLE_IDENTIFIER = com.sujang.ScoreFrame;
 				SDKROOT = iphoneos;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
@@ -662,6 +683,25 @@
 			defaultConfigurationName = Debug;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		A7D3E1C9B2F44A6E8C1D0003 /* XCRemoteSwiftPackageReference "SwiftSDK" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/TelemetryDeck/SwiftSDK";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.14.3;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		A7D3E1C9B2F44A6E8C1D0004 /* TelemetryDeck */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A7D3E1C9B2F44A6E8C1D0003 /* XCRemoteSwiftPackageReference "SwiftSDK" */;
+			productName = TelemetryDeck;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 25875BD08C6CD6BE912C47F9 /* Project object */;
 }

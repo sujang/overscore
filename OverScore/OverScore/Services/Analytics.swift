@@ -1,0 +1,114 @@
+import Foundation
+import StoreKit
+import TelemetryDeck
+
+/// 利用状況の匿名集計（TelemetryDeck）。
+///
+/// TelemetryDeck の無料プランは月あたりのシグナル数に上限がある（2026-07 以降に作ったアカウントは月5万）。
+/// 上限を超えてもその月の受信が止まるだけで課金はされないが、なるべく月内に収まるよう、送るのは要所だけにする。
+/// - 自動: セッション開始（起動・5分以上のバックグラウンドからの復帰）、初回起動（新規インストール）
+/// - 手動: 試合作成、書き出し完了・失敗、写真への保存、購入画面の表示、購入完了
+///
+/// 再生・シーク・得点入力のように1回の利用で何度も起きる操作は送らないこと。
+///
+/// 送る内容に試合名・チーム名・動画などの個人の情報は含めない。
+/// ユーザーIDは SDK がインストールごとに作る乱数をハッシュ化したものだけで、端末やユーザーの特定には使えない。
+@MainActor
+enum Analytics {
+    /// TelemetryDeck の App ID（ダッシュボードの「Set Up App」に表示される UUID）。
+    /// 空にすると何も送らない。
+    static let appID = "9B3F1378-468E-4173-80B6-2776A6FC731F"
+
+    /// 設定画面の「匿名の利用データを送信」をオフにしたら true
+    static let optOutKey = "analytics.optOut"
+    /// 全シグナルに付ける Pro かどうか。defaultParameters は別スレッドから呼ばれるので UserDefaults 経由で渡す
+    nonisolated private static let isProKey = "analytics.isPro"
+
+    /// 初期化済みの設定。SDK と同じインスタンスなので、analyticsDisabled を変えればすぐ反映される
+    private static var config: TelemetryDeck.Config?
+
+    private static var isRunning: Bool {
+        guard let config else { return false }
+        return !config.analyticsDisabled
+    }
+
+    static var isOptedOut: Bool {
+        UserDefaults.standard.bool(forKey: optOutKey)
+    }
+
+    /// アプリ起動時（App.init）に呼ぶ
+    static func start() {
+        guard !appID.isEmpty, !isOptedOut else { return }
+        if let config {
+            config.analyticsDisabled = false
+            return
+        }
+        let config = TelemetryDeck.Config(appID: appID)
+        config.defaultSignalPrefix = "OverScore."
+        config.defaultParameters = {
+            ["isPro": UserDefaults.standard.bool(forKey: isProKey) ? "true" : "false"]
+        }
+        TelemetryDeck.initialize(config: config)
+        self.config = config
+    }
+
+    /// 設定画面のオン・オフ
+    static func setOptedOut(_ optedOut: Bool) {
+        UserDefaults.standard.set(optedOut, forKey: optOutKey)
+        if optedOut {
+            // 自動のセッション開始シグナルも止まる
+            config?.analyticsDisabled = true
+        } else {
+            start()
+        }
+    }
+
+    static func updateProStatus(_ isPro: Bool) {
+        UserDefaults.standard.set(isPro, forKey: isProKey)
+    }
+
+    // MARK: - Signals
+
+    private static func signal(_ name: String, _ parameters: [String: String] = [:]) {
+        guard isRunning else { return }
+        TelemetryDeck.signal(name, parameters: parameters)
+    }
+
+    static func matchCreated(sport: String, videoCount: Int, videoOnly: Bool) {
+        signal("Match.created", [
+            "sport": sport,
+            "videoCount": String(videoCount),
+            "videoOnly": videoOnly ? "true" : "false",
+        ])
+    }
+
+    static func exportCompleted(isHighlight: Bool, watermark: Bool, durationSeconds: Double) {
+        signal("Export.completed", [
+            "content": isHighlight ? "highlight" : "fullMatch",
+            "watermark": watermark ? "true" : "false",
+            // 細かい値はばらつくだけなので分単位に丸める
+            "durationMinutes": String(Int((durationSeconds / 60).rounded())),
+        ])
+    }
+
+    static func exportFailed(isHighlight: Bool) {
+        signal("Export.failed", ["content": isHighlight ? "highlight" : "fullMatch"])
+    }
+
+    static func exportSavedToPhotos(isHighlight: Bool) {
+        signal("Export.savedToPhotos", ["content": isHighlight ? "highlight" : "fullMatch"])
+    }
+
+    /// - Parameter trigger: どこから開いたか（watermark / highlightLength / markerLimit / general / comparison）
+    static func paywallShown(trigger: String) {
+        signal("Paywall.shown", ["trigger": trigger])
+    }
+
+    /// 購入（無料トライアル開始を含む）が完了したとき。
+    /// SDK の定型シグナル（TelemetryDeck.Purchase.completed / freeTrialStarted）で送り、
+    /// ダッシュボードの売上・トライアル転換の集計に載せる
+    static func purchaseCompleted(_ transaction: StoreKit.Transaction) {
+        guard isRunning else { return }
+        TelemetryDeck.purchaseCompleted(transaction: transaction)
+    }
+}

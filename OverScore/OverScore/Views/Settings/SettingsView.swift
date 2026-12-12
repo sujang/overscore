@@ -8,6 +8,7 @@ struct SettingsView: View {
     @State private var showPaywall = false
     @State private var showManageSubscriptions = false
     @State private var showOfferCodeRedemption = false
+    @State private var shareUsageData = !Analytics.isOptedOut
 
     var body: some View {
         NavigationStack {
@@ -23,6 +24,15 @@ struct SettingsView: View {
                     }
                     Link("利用規約", destination: EntitlementStore.termsURL)
                     Link("プライバシーポリシー", destination: EntitlementStore.privacyURL)
+                }
+
+                Section {
+                    Toggle("匿名の利用データを送信", isOn: $shareUsageData)
+                        .onChange(of: shareUsageData) { _, newValue in
+                            Analytics.setOptedOut(!newValue)
+                        }
+                } footer: {
+                    Text("アプリの改善のため、使われた機能の回数などを匿名で集計します。試合名・チーム名・動画が送られることはありません。")
                 }
 
                 #if DEBUG

@@ -7119,6 +7119,50 @@
           }
         }
       }
+    },
+    "匿名の利用データを送信": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share Anonymous Usage Data"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "익명 사용 데이터 보내기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送匿名使用数据"
+          }
+        }
+      }
+    },
+    "アプリの改善のため、使われた機能の回数などを匿名で集計します。試合名・チーム名・動画が送られることはありません。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "To improve the app, we anonymously count things like how often features are used. Match names, team names, and videos are never sent."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱 개선을 위해 기능 사용 횟수 등을 익명으로 집계합니다. 경기 이름, 팀 이름, 동영상은 전송되지 않습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为改进应用，我们会匿名统计功能的使用次数等信息。比赛名称、球队名称和视频绝不会被发送。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

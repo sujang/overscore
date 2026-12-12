@@ -520,6 +520,11 @@ struct MatchSetupView: View {
         match.scoreboardStyle = style
         modelContext.insert(match)
         TeamPresetStore.record(name: match.homeTeamName, colorHex: style.homeTeamColorHex)
+        Analytics.matchCreated(
+            sport: sportType.rawValue,
+            videoCount: videoEntries.count,
+            videoOnly: videoOnlyMerge
+        )
 
         if videoOnlyMerge {
             match.skipOverlay = true
