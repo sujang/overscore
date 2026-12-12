@@ -392,6 +392,91 @@ private struct SegmentControlRow: View {
         .font(.caption)
     }
 
+    /// 区切り開始ボタン
+    private var segmentStartButton: some View {
+        Button {
+            onSegmentStart()
+        } label: {
+            VStack(spacing: 2) {
+                Label("区切り開始", systemImage: "flag.circle")
+                    .font(.caption2.weight(.semibold))
+                    .lineLimit(1)
+                if let segStart = segment.segmentStartTime {
+                    Text(TimeFormatting.format(seconds: segStart))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 6)
+        }
+        .buttonStyle(.bordered)
+        .tint(.purple)
+    }
+
+    /// キックオフボタン
+    private var timerStartButton: some View {
+        Button {
+            onTimerStart()
+        } label: {
+            VStack(spacing: 2) {
+                Label("キックオフ", systemImage: "play.circle")
+                    .font(.caption2.weight(.semibold))
+                    .lineLimit(1)
+                if let start = segment.timerStartTime {
+                    Text(TimeFormatting.format(seconds: start))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 6)
+        }
+        .buttonStyle(.bordered)
+        .tint(.green)
+    }
+
+    /// 試合終了ボタン
+    private var timerStopButton: some View {
+        Button {
+            onTimerStop()
+        } label: {
+            VStack(spacing: 2) {
+                Label("試合終了", systemImage: "stop.circle")
+                    .font(.caption2.weight(.semibold))
+                    .lineLimit(1)
+                if let stop = segment.timerStopTime {
+                    Text(TimeFormatting.format(seconds: stop))
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .lineLimit(1)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 6)
+        }
+        .buttonStyle(.bordered)
+        .tint(.orange)
+        .disabled(segment.timerStartTime == nil && segment.segmentStartTime == nil)
+    }
+
+    /// 記録した時刻のクリアボタン（記録があるときだけ表示）
+    @ViewBuilder
+    private var timerClearButton: some View {
+        if segment.segmentStartTime != nil || segment.timerStartTime != nil || segment.timerStopTime != nil {
+            Button {
+                onTimerClear()
+            } label: {
+                Image(systemName: "xmark.circle")
+                    .font(.caption)
+            }
+            .buttonStyle(.bordered)
+            .tint(.secondary)
+        }
+    }
+
     private var totalOffsetSeconds: Int { Int(segment.timerStartOffset ?? 0) }
     private var offsetMinutes: Int { totalOffsetSeconds / 60 }
     private var offsetSeconds: Int { totalOffsetSeconds % 60 }
@@ -439,71 +524,30 @@ private struct SegmentControlRow: View {
             .frame(maxWidth: .infinity, alignment: .leading)
 
             // タイマー操作行
-            HStack(spacing: 8) {
-                Button {
-                    onSegmentStart()
-                } label: {
-                    VStack(spacing: 2) {
-                        Label("区切り開始", systemImage: "flag.circle")
-                            .font(.caption2.weight(.semibold))
-                        if let segStart = segment.segmentStartTime {
-                            Text(TimeFormatting.format(seconds: segStart))
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
+            // 幅が足りないとき（横向きのiPhoneやiPhone Duoの左右配置など）は2行、さらに狭ければ縦に並べ、
+            // ボタンの文字が1文字ずつ折り返されて読めなくなるのを防ぐ
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) {
+                    segmentStartButton
+                    timerStartButton
+                    timerStopButton
+                    timerClearButton
                 }
-                .buttonStyle(.bordered)
-                .tint(.purple)
-
-                Button {
-                    onTimerStart()
-                } label: {
-                    VStack(spacing: 2) {
-                        Label("キックオフ", systemImage: "play.circle")
-                            .font(.caption2.weight(.semibold))
-                        if let start = segment.timerStartTime {
-                            Text(TimeFormatting.format(seconds: start))
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                        }
+                VStack(spacing: 6) {
+                    HStack(spacing: 8) {
+                        segmentStartButton
+                        timerStartButton
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
+                    HStack(spacing: 8) {
+                        timerStopButton
+                        timerClearButton
+                    }
                 }
-                .buttonStyle(.bordered)
-                .tint(.green)
-
-                Button {
-                    onTimerStop()
-                } label: {
-                    VStack(spacing: 2) {
-                        Label("試合終了", systemImage: "stop.circle")
-                            .font(.caption2.weight(.semibold))
-                        if let stop = segment.timerStopTime {
-                            Text(TimeFormatting.format(seconds: stop))
-                                .font(.caption2)
-                                .foregroundStyle(.secondary)
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
-                }
-                .buttonStyle(.bordered)
-                .tint(.orange)
-                .disabled(segment.timerStartTime == nil && segment.segmentStartTime == nil)
-
-                if segment.segmentStartTime != nil || segment.timerStartTime != nil || segment.timerStopTime != nil {
-                    Button {
-                        onTimerClear()
-                    } label: {
-                        Image(systemName: "xmark.circle")
-                            .font(.caption)
-                    }
-                    .buttonStyle(.bordered)
-                    .tint(.secondary)
+                VStack(spacing: 6) {
+                    segmentStartButton
+                    timerStartButton
+                    timerStopButton
+                    timerClearButton
                 }
             }
 
