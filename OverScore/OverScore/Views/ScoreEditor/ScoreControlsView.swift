@@ -401,11 +401,13 @@ private struct SegmentControlRow: View {
                 Label("区切り開始", systemImage: "flag.circle")
                     .font(.caption2.weight(.semibold))
                     .lineLimit(1)
+                    .fixedSize()
                 if let segStart = segment.segmentStartTime {
                     Text(TimeFormatting.format(seconds: segStart))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
+                        .fixedSize()
                 }
             }
             .frame(maxWidth: .infinity)
@@ -424,11 +426,13 @@ private struct SegmentControlRow: View {
                 Label("キックオフ", systemImage: "play.circle")
                     .font(.caption2.weight(.semibold))
                     .lineLimit(1)
+                    .fixedSize()
                 if let start = segment.timerStartTime {
                     Text(TimeFormatting.format(seconds: start))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
+                        .fixedSize()
                 }
             }
             .frame(maxWidth: .infinity)
@@ -447,11 +451,13 @@ private struct SegmentControlRow: View {
                 Label("試合終了", systemImage: "stop.circle")
                     .font(.caption2.weight(.semibold))
                     .lineLimit(1)
+                    .fixedSize()
                 if let stop = segment.timerStopTime {
                     Text(TimeFormatting.format(seconds: stop))
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
+                        .fixedSize()
                 }
             }
             .frame(maxWidth: .infinity)
