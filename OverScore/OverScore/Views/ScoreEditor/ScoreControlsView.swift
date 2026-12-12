@@ -1147,10 +1147,10 @@ private struct PenaltyDurationSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("キャンセル") { dismiss() }
+                    Button("キャンセル", systemImage: "xmark") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("追加") {
+                    Button("追加", systemImage: "checkmark") {
                         let total = TimeInterval(minutes * 60 + seconds)
                         if total > 0 { onAdd(team, total) }
                         dismiss()

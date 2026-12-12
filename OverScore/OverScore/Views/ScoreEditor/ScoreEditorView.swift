@@ -3,7 +3,6 @@ import SwiftData
 
 struct ScoreEditorView: View {
     @Environment(\.modelContext) private var modelContext
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(Router.self) private var router
     @Environment(EntitlementStore.self) private var entitlements
     @Bindable var match: Match
@@ -39,11 +38,7 @@ struct ScoreEditorView: View {
     var body: some View {
         Group {
             if let playerVM {
-                if horizontalSizeClass == .regular {
-                    iPadLayout(playerVM: playerVM)
-                } else {
-                    iPhoneLayout(playerVM: playerVM)
-                }
+                adaptiveLayout(playerVM: playerVM)
             } else {
                 switch loadState {
                 case .loading:
@@ -61,7 +56,7 @@ struct ScoreEditorView: View {
         .toolbarBackground(.visible, for: .navigationBar)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("完了") {
+                Button("完了", systemImage: "checkmark") {
                     playerVM?.pause()
                     pauseLiveTimer()
                     router.popToRoot()
@@ -98,9 +93,85 @@ struct ScoreEditorView: View {
         }
     }
 
-    // MARK: - iPhone Layout (縦積み・画面全体利用)
+    // MARK: - レイアウト（画面の大きさ・向き・折り目に合わせて切り替え）
 
-    private func iPhoneLayout(playerVM: PlayerViewModel) -> some View {
+    /// 端末の種類や向き・サイズクラスではなく、実際に使える領域の大きさで配置を決める。
+    /// iPhone Duo のように開閉・回転・半開きで表示領域が変わる端末でも、
+    /// 動画とスコア操作が両方見える・押せる状態を保つ。
+    private func adaptiveLayout(playerVM: PlayerViewModel) -> some View {
+        GeometryReader { geo in
+            let size = geo.size
+            if let fold = Self.activeFold(in: geo) {
+                if fold.height > fold.width {
+                    // 本のように縦に折った: 折り目の左に動画、右にスコア操作
+                    HStack(spacing: 0) {
+                        playerColumn(playerVM: playerVM)
+                            .frame(width: max(fold.minX, 0))
+                        Color.clear
+                            .frame(width: fold.width)
+                        controlsColumn()
+                            .frame(width: max(size.width - fold.maxX, 0))
+                    }
+                } else {
+                    // ノートPCのように横に折った: 折り目の上に動画、下にスコア操作
+                    VStack(spacing: 0) {
+                        playerColumn(playerVM: playerVM)
+                            .frame(height: max(fold.minY, 0))
+                        Color.clear
+                            .frame(height: fold.height)
+                        controlsColumn()
+                            .frame(height: max(size.height - fold.maxY, 0))
+                    }
+                }
+            } else if Self.prefersSideBySide(size) {
+                let controlsWidth = Self.sideControlsWidth(for: size.width)
+                HStack(spacing: 0) {
+                    playerColumn(playerVM: playerVM)
+                        .frame(width: max(size.width - controlsWidth - 1, 0))
+                    Divider()
+                    controlsColumn()
+                        .frame(width: controlsWidth)
+                }
+            } else {
+                stackedLayout(playerVM: playerVM)
+            }
+        }
+    }
+
+    /// 横長の画面、または十分に幅のある画面では、動画とスコア操作を左右に並べる。
+    /// 縦積みのまま横長画面に置くと動画だけで高さを使い切り、スコア操作が押せなくなるため。
+    static func prefersSideBySide(_ size: CGSize) -> Bool {
+        if size.width >= 700 { return true }
+        return size.width > size.height && size.width >= 560
+    }
+
+    /// 左右配置時のスコア操作列の幅
+    static func sideControlsWidth(for width: CGFloat) -> CGFloat {
+        min(max(width * 0.38, 300), 400)
+    }
+
+    /// 画面を分ける折り目（iPhone Duo を半開きにしたときのヒンジ部分）の位置。
+    /// 折り目が無い・完全に開いている・左右に十分な幅が取れない場合は nil。
+    private static func activeFold(in proxy: GeometryProxy) -> CGRect? {
+        if #available(iOS 27.1, *) {
+            guard let division = proxy.reservedRegions(kind: .division).first(where: \.isActive) else {
+                return nil
+            }
+            let frame = division.frame
+            let size = proxy.size
+            let minPane: CGFloat = 200
+            if frame.height > frame.width {
+                guard frame.minX >= minPane, size.width - frame.maxX >= minPane else { return nil }
+            } else {
+                guard frame.minY >= minPane, size.height - frame.maxY >= minPane else { return nil }
+            }
+            return frame
+        }
+        return nil
+    }
+
+    /// 縦長の画面: 動画を上に置き、その下にスコア操作を縦積み（画面全体利用）
+    private func stackedLayout(playerVM: PlayerViewModel) -> some View {
         VStack(spacing: 0) {
             videoWithOverlay(playerVM: playerVM)
                 .aspectRatio(videoAspectRatio, contentMode: .fit)
@@ -124,46 +195,33 @@ struct ScoreEditorView: View {
         .ignoresSafeArea(.container, edges: .bottom)
     }
 
-    // MARK: - iPad Layout (横並び)
+    /// 左右・上下に分けるときの動画側: 動画 + 再生コントロール + ゴールのタイムライン
+    private func playerColumn(playerVM: PlayerViewModel) -> some View {
+        VStack(spacing: 0) {
+            videoWithOverlay(playerVM: playerVM)
+                .aspectRatio(videoAspectRatio, contentMode: .fit)
+                .clipped()
 
-    private func iPadLayout(playerVM: PlayerViewModel) -> some View {
-        GeometryReader { geo in
-            let rightWidth: CGFloat = 320
-            let leftWidth = geo.size.width - rightWidth
+            PlaybackControlsView(playerVM: playerVM, onAddMarker: addHighlightMarker)
+                .padding(.vertical, 8)
+                .padding(.horizontal)
 
-            HStack(spacing: 0) {
-                // 左: 動画 + 再生コントロール
-                VStack(spacing: 0) {
-                    videoWithOverlay(playerVM: playerVM)
-                        .aspectRatio(videoAspectRatio, contentMode: .fit)
-                        .frame(maxWidth: leftWidth)
-                        .clipped()
+            goalTimeline(duration: playerVM.duration)
+                .padding(.horizontal)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+    }
 
-                    PlaybackControlsView(playerVM: playerVM, onAddMarker: addHighlightMarker)
-                        .padding(.vertical, 8)
-                        .padding(.horizontal)
-
-                    goalTimeline(duration: playerVM.duration)
-                        .padding(.horizontal)
-
-                    Spacer(minLength: 0)
-                }
-                .frame(width: leftWidth)
+    /// 左右・上下に分けるときの操作側: スコアコントロール + イベントリスト
+    private func controlsColumn() -> some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                scoreControls(currentTime: currentTime)
+                    .padding(.vertical, 12)
 
                 Divider()
 
-                // 右: スコアコントロール + イベントリスト
-                ScrollView {
-                    VStack(spacing: 0) {
-                        scoreControls(currentTime: currentTime)
-                            .padding(.vertical, 12)
-
-                        Divider()
-
-                        eventList()
-                    }
-                }
-                .frame(width: rightWidth)
+                eventList()
             }
         }
     }

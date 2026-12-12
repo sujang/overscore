@@ -49,14 +49,9 @@ struct ExportView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .cancellationAction) {
-                Button {
+                Button("一覧", systemImage: "chevron.left") {
                     viewModel?.cleanupExportedFile()
                     router.popToRoot()
-                } label: {
-                    HStack(spacing: 4) {
-                        Image(systemName: "chevron.left")
-                        Text("一覧")
-                    }
                 }
             }
         }

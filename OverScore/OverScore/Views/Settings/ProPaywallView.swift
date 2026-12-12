@@ -105,7 +105,7 @@ struct ProPaywallView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("閉じる") { dismiss() }
+                    Button("閉じる", systemImage: "xmark") { dismiss() }
                 }
             }
             .onAppear {
@@ -522,7 +522,7 @@ struct ProComparisonSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("閉じる") { dismiss() }
+                    Button("閉じる", systemImage: "xmark") { dismiss() }
                 }
             }
             .onAppear {

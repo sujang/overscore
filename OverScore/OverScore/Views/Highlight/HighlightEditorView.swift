@@ -7,6 +7,8 @@ struct HighlightEditorView: View {
     @Environment(EntitlementStore.self) private var entitlements
     @Bindable var match: Match
 
+    /// 画面の高さ。横向きや iPhone Duo の小さい外側画面でプレビューが場面一覧を押し出さないよう、プレビューの高さの上限に使う
+    @State private var contentHeight: CGFloat = 0
     /// 試合全体のコンポジション（区間の切り出し元）
     @State private var source: VideoCompositionBuilder.Result?
     @State private var loadError: String?
@@ -68,6 +70,7 @@ struct HighlightEditorView: View {
             }
             .listStyle(.insetGrouped)
         }
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
         .safeAreaInset(edge: .bottom) {
             VStack(spacing: 6) {
                 Text("ハイライトの長さ: \(TimeFormatting.format(seconds: totalDuration))")
@@ -108,7 +111,7 @@ struct HighlightEditorView: View {
                     }
                 }
                 .aspectRatio(videoAspectRatio, contentMode: .fit)
-                .frame(maxHeight: 280)
+                .frame(maxHeight: contentHeight > 0 ? min(280, contentHeight * 0.4) : 280)
 
                 HStack(spacing: 16) {
                     Button {
