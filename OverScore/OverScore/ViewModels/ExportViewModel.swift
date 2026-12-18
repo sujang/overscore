@@ -101,6 +101,10 @@ final class ExportViewModel {
     var isExporting: Bool { exportService.isExporting }
     var exportedURL: URL? { exportService.exportedURL }
     var exportError: Error? { exportService.error }
+    /// 書き出しを始めてから stallThreshold 秒たっても進捗が 0% のまま
+    private(set) var isSlowToStart = false
+    private var stallWatchTask: Task<Void, Never>?
+    static let stallThreshold: Duration = .seconds(60)
 
     /// エラーがユーザーによるキャンセルかどうか（失敗表示と区別するため）
     var isCancelledByUser: Bool {
@@ -117,7 +121,9 @@ final class ExportViewModel {
         exportedWithWatermark = addWatermark
         watermarkComparison = nil
         shouldAutoPresentComparison = false
+        startStallWatch()
         Task {
+            defer { stopStallWatch() }
             do {
                 let url = try await exportService.export(
                     match: match,
@@ -139,7 +145,9 @@ final class ExportViewModel {
             } catch {
                 // Error is captured in exportService.error
                 if !isCancelledByUser {
-                    Analytics.exportFailed(isHighlight: isHighlight)
+                    var details = exportService.diagnostics
+                    details["error"] = errorSummary(error)
+                    Analytics.exportFailed(isHighlight: isHighlight, details: details)
                 }
             }
         }
@@ -228,6 +236,41 @@ final class ExportViewModel {
             UIImage(cgImage: cleanPatch).draw(in: patchRect.offsetBy(dx: -cropRect.minX, dy: -cropRect.minY))
         }
         return WatermarkComparison(withLogo: UIImage(cgImage: logoCrop), withoutLogo: withoutLogo)
+    }
+
+    // MARK: - 進捗が 0% のまま進まないとき
+
+    /// 一定時間 0% のままなら案内を出し、条件を Analytics に1度だけ送る
+    private func startStallWatch() {
+        stopStallWatch()
+        stallWatchTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.stallThreshold)
+            guard !Task.isCancelled, let self, self.isExporting, self.progress == 0 else { return }
+            self.isSlowToStart = true
+            Analytics.exportStalled(isHighlight: self.isHighlight, details: self.exportService.diagnostics)
+        }
+    }
+
+    private func stopStallWatch() {
+        stallWatchTask?.cancel()
+        stallWatchTask = nil
+        isSlowToStart = false
+    }
+
+    /// 失敗の理由を集計しやすい短い形にする（書き出しの失敗は VideoExportService が残したドメインとコード）
+    private func errorSummary(_ error: Error) -> String {
+        if let recorded = exportService.diagnostics["error"] { return recorded }
+        guard let exportError = error as? VideoExportService.ExportError else {
+            let nsError = error as NSError
+            return "\(nsError.domain):\(nsError.code)"
+        }
+        switch exportError {
+        case .noVideoTrack: return "noVideoTrack"
+        case .exportSessionCreationFailed: return "sessionCreationFailed"
+        case .exportFailed: return "exportFailed"
+        case .cancelled: return "cancelled"
+        case .noHighlightClips: return "noHighlightClips"
+        }
     }
 
     func cancelExport() {

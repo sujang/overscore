@@ -94,8 +94,18 @@ enum Analytics {
         ])
     }
 
-    static func exportFailed(isHighlight: Bool) {
-        signal("Export.failed", ["content": isHighlight ? "highlight" : "fullMatch"])
+    /// - Parameter details: 書き出しの条件（VideoExportService.diagnostics）と、失敗の理由（error）
+    static func exportFailed(isHighlight: Bool, details: [String: String] = [:]) {
+        var parameters = details
+        parameters["content"] = isHighlight ? "highlight" : "fullMatch"
+        signal("Export.failed", parameters)
+    }
+
+    /// 書き出しを始めてもしばらく進捗が 0% のままのとき（端末や動画の条件を調べるため、1回の書き出しにつき1度だけ送る）
+    static func exportStalled(isHighlight: Bool, details: [String: String]) {
+        var parameters = details
+        parameters["content"] = isHighlight ? "highlight" : "fullMatch"
+        signal("Export.stalled", parameters)
     }
 
     static func exportSavedToPhotos(isHighlight: Bool) {
