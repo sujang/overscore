@@ -295,6 +295,14 @@ struct ExportView: View {
             .progressViewStyle(.linear)
             .frame(maxWidth: 300)
 
+            if vm.isSlowToStart && vm.progress == 0 {
+                Text("準備に時間がかかっています。アプリを開いたまましばらくお待ちください。進まない場合はキャンセルして、もう一度お試しください。")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 300)
+            }
+
             Text("\(match.homeTeamName) \(match.homeScore) - \(match.awayScore) \(match.awayTeamName)")
                 .font(.subheadline)
                 .foregroundStyle(.secondary)

@@ -7163,6 +7163,28 @@
           }
         }
       }
+    },
+    "準備に時間がかかっています。アプリを開いたまましばらくお待ちください。進まない場合はキャンセルして、もう一度お試しください。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing is taking a while. Please keep the app open and wait a little longer. If it doesn't move, cancel and try again."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "준비에 시간이 걸리고 있습니다. 앱을 연 채로 잠시 기다려 주세요. 진행되지 않으면 취소한 뒤 다시 시도해 주세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "准备需要一些时间。请保持应用打开并稍候。如果仍无进展，请取消后重试。"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
