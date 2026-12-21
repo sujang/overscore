@@ -7185,6 +7185,160 @@
           }
         }
       }
+    },
+    "書き出しが終わるまでアプリを開いたままにしてください。ほかのアプリに切り替えたり画面をロックしたりすると、中断されることがあります。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keep the app open until the export finishes. Switching to another app or locking the screen may interrupt it."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내보내기가 끝날 때까지 앱을 연 채로 두세요. 다른 앱으로 전환하거나 화면을 잠그면 중단될 수 있습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出完成前请保持应用打开。切换到其他应用或锁定屏幕可能会中断导出。"
+          }
+        }
+      }
+    },
+    "書き出せなかったため、設定を変えてやり直しています（%lld/%lld回目）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export failed, so retrying with different settings (attempt %lld of %lld)"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내보내지 못해 설정을 바꿔 다시 시도하고 있습니다(%lld/%lld번째)"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出失败，正在更改设置后重试（第 %lld/%lld 次）"
+          }
+        }
+      }
+    },
+    "アプリを開いたままお待ちください。ほかのアプリに切り替えたり画面をロックしたりすると中断されることがあります。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Please keep the app open. Switching to another app or locking the screen may interrupt the export."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "앱을 연 채로 기다려 주세요. 다른 앱으로 전환하거나 화면을 잠그면 중단될 수 있습니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请保持应用打开并等待。切换到其他应用或锁定屏幕可能会中断导出。"
+          }
+        }
+      }
+    },
+    "元の画質では書き出せなかったため、画質を下げて書き出しました（%lldp）": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The video couldn't be exported at its original quality, so it was exported at a lower quality (%lldp)."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "원래 화질로는 내보낼 수 없어 화질을 낮춰 내보냈습니다(%lldp)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法以原始画质导出，已降低画质导出（%lldp）。"
+          }
+        }
+      }
+    },
+    "書き出しが中断されました": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export was interrupted"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내보내기가 중단되었습니다"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出已中断"
+          }
+        }
+      }
+    },
+    "書き出し中にアプリを離れたか画面がロックされたため、中断されました。アプリを開いたまま、もう一度書き出してください。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The export was interrupted because you left the app or the screen locked. Keep the app open and export again."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "내보내는 중에 앱을 벗어났거나 화면이 잠겨 중단되었습니다. 앱을 연 채로 다시 내보내 주세요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导出过程中离开了应用或屏幕已锁定，导出已中断。请保持应用打开并重新导出。"
+          }
+        }
+      }
+    },
+    "動画を書き出しています": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporting video"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "동영상을 내보내는 중"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正在导出视频"
+          }
+        }
+      }
     }
   },
   "version": "1.0"
