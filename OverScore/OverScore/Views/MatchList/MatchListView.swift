@@ -143,12 +143,18 @@ struct MatchListView: View {
 
     private var emptyStateView: some View {
         VStack(spacing: 0) {
-            ContentUnavailableView {
-                Label("試合がありません", systemImage: "sportscourt")
-            } description: {
-                Text("下のボタンから試合を作成しましょう")
+            // 実験 onboardingV1: B は仕上がりの見本と3ステップを出す（ボタンは A・B 共通）
+            if Experiment.onboardingV1.isB {
+                FirstRunGuideView()
+                    .frame(maxHeight: .infinity)
+            } else {
+                ContentUnavailableView {
+                    Label("試合がありません", systemImage: "sportscourt")
+                } description: {
+                    Text("下のボタンから試合を作成しましょう")
+                }
+                .frame(maxHeight: .infinity)
             }
-            .frame(maxHeight: .infinity)
 
             Button {
                 router.navigate(to: .sportSelect)
@@ -205,3 +211,91 @@ struct MatchListView: View {
         matchToDelete = nil
     }
 }
+
+/// 試合が0件のときの使い方の案内（実験 onboardingV1 の B）。
+/// 何ができるか（中継風のスコアボード）と、最初に試合の動画が要ることを伝える
+private struct FirstRunGuideView: View {
+    private static let sampleStyle: ScoreboardStyle = {
+        var style = ScoreboardStyle()
+        SportType.soccer.applyPreset(to: &style)
+        return style
+    }()
+
+    /// 見本の背景（芝のピッチ）。動画のサムネイルの代わりに描く
+    private static let samplePitch: UIImage = {
+        let size = CGSize(width: 640, height: 360)
+        return UIGraphicsImageRenderer(size: size).image { context in
+            let cg = context.cgContext
+            let stripeWidth = size.width / 8
+            for i in 0..<8 {
+                UIColor(red: 0.16, green: i.isMultiple(of: 2) ? 0.52 : 0.47, blue: 0.22, alpha: 1).setFill()
+                cg.fill(CGRect(x: CGFloat(i) * stripeWidth, y: 0, width: stripeWidth, height: size.height))
+            }
+            UIColor.white.withAlphaComponent(0.8).setStroke()
+            cg.setLineWidth(3)
+            cg.stroke(CGRect(x: 24, y: 24, width: size.width - 48, height: size.height - 48))
+            cg.move(to: CGPoint(x: size.width / 2, y: 24))
+            cg.addLine(to: CGPoint(x: size.width / 2, y: size.height - 24))
+            cg.strokePath()
+            cg.strokeEllipse(in: CGRect(x: size.width / 2 - 50, y: size.height / 2 - 50, width: 100, height: 100))
+        }
+    }()
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 20) {
+                Text("撮った試合が、中継風の動画に")
+                    .font(.title2.bold())
+                    .multilineTextAlignment(.center)
+
+                ScoreboardPreviewView(
+                    homeTeamName: "FC BLUE",
+                    awayTeamName: "FC RED",
+                    homeScore: 2,
+                    awayScore: 1,
+                    style: Self.sampleStyle,
+                    thumbnail: Self.samplePitch
+                )
+                .aspectRatio(16.0 / 9.0, contentMode: .fit)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+                .frame(maxWidth: 420)
+                .accessibilityLabel(Text("仕上がりの見本"))
+
+                VStack(alignment: .leading, spacing: 14) {
+                    stepRow(1, systemImage: "photo.on.rectangle", text: String(localized: "カメラロールの試合動画を選ぶ"))
+                    stepRow(2, systemImage: "hand.tap", text: String(localized: "ゴールの場面で得点をタップ"))
+                    stepRow(3, systemImage: "square.and.arrow.up", text: String(localized: "スコアボード入りで書き出し"))
+                }
+                .padding()
+                .frame(maxWidth: 420, alignment: .leading)
+                .background(RoundedRectangle(cornerRadius: 12).fill(Color(.secondarySystemBackground)))
+
+                Text("撮影した試合の動画（カメラロール）を使います")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+            }
+            .padding()
+            .frame(maxWidth: .infinity)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+    }
+
+    private func stepRow(_ number: Int, systemImage: String, text: String) -> some View {
+        HStack(spacing: 12) {
+            Text(verbatim: "\(number)")
+                .font(.headline.monospacedDigit())
+                .foregroundStyle(.white)
+                .frame(width: 28, height: 28)
+                .background(Circle().fill(Color.accentColor))
+            Image(systemName: systemImage)
+                .font(.title3)
+                .foregroundStyle(Color.accentColor)
+                .frame(width: 28)
+            Text(text)
+                .font(.subheadline)
+            Spacer(minLength: 0)
+        }
+    }
+}
+

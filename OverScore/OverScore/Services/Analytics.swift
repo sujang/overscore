@@ -7,7 +7,9 @@ import TelemetryDeck
 /// TelemetryDeck の無料プランは月あたりのシグナル数に上限がある（2026-07 以降に作ったアカウントは月5万）。
 /// 上限を超えてもその月の受信が止まるだけで課金はされないが、なるべく月内に収まるよう、送るのは要所だけにする。
 /// - 自動: セッション開始（起動・5分以上のバックグラウンドからの復帰）、初回起動（新規インストール）
-/// - 手動: 試合作成、書き出し完了・失敗、写真への保存、購入画面の表示、購入完了
+/// - 手動: 新規試合の入力（スポーツ選択・最初の動画の取り込み）、試合作成、書き出し完了・失敗、写真への保存・共有のタップ、
+///   購入画面の表示・プラン選択・購入ボタンのタップ・購入せずに閉じた、比較シートで無料のまま続けた、購入完了
+/// - 全シグナルに Pro かどうかと、アプリ内 A/B 実験の割り当て（Experiment）を付ける
 ///
 /// 再生・シーク・得点入力のように1回の利用で何度も起きる操作は送らないこと。
 ///
@@ -91,6 +93,16 @@ enum Analytics {
         TelemetryDeck.signal(name, parameters: parameters)
     }
 
+    /// 新規試合のスポーツを選んで「次へ」を押したとき
+    static func setupSportSelected(sport: String) {
+        signal("Setup.sportSelected", ["sport": sport])
+    }
+
+    /// 新規試合の入力中に、最初の動画を取り込めたとき（下書きの再開は除く）
+    static func setupVideoImported(videoCount: Int) {
+        signal("Setup.videoImported", ["videoCount": String(videoCount)])
+    }
+
     static func matchCreated(sport: String, videoCount: Int, videoOnly: Bool) {
         signal("Match.created", [
             "sport": sport,
@@ -131,11 +143,84 @@ enum Analytics {
         signal("Paywall.shown", ["trigger": trigger])
     }
 
+    /// 購入画面でプランを選び直したとき
+    static func paywallPlanSelected(productID: String) {
+        signal("Paywall.planSelected", ["plan": planName(productID)])
+    }
+
+    /// 購入ボタンを押したとき（App Store の確認画面で止めた人も含む）
+    static func paywallPurchaseTapped(productID: String, trigger: String) {
+        signal("Paywall.purchaseTapped", ["plan": planName(productID), "trigger": trigger])
+    }
+
+    /// 購入せずに購入画面・比較シートを閉じたとき
+    static func paywallDismissed(trigger: String) {
+        signal("Paywall.dismissed", ["trigger": trigger])
+    }
+
+    /// 比較シートで「今はこのまま保存／共有」を選んだとき
+    static func comparisonContinuedFree(action: String) {
+        signal("Comparison.continuedFree", ["action": action])
+    }
+
+    /// 書き出し完了画面で「共有」を押したとき
+    static func exportShareTapped(isHighlight: Bool) {
+        signal("Export.shareTapped", ["content": isHighlight ? "highlight" : "fullMatch"])
+    }
+
+    private static func planName(_ productID: String) -> String {
+        switch productID {
+        case EntitlementStore.ProductID.yearly: return "yearly"
+        case EntitlementStore.ProductID.monthly: return "monthly"
+        case EntitlementStore.ProductID.lifetime: return "lifetime"
+        default: return productID
+        }
+    }
+
     /// 購入（無料トライアル開始を含む）が完了したとき。
     /// SDK の定型シグナル（TelemetryDeck.Purchase.completed / freeTrialStarted）で送り、
     /// ダッシュボードの売上・トライアル転換の集計に載せる
     static func purchaseCompleted(_ transaction: StoreKit.Transaction) {
         guard isRunning else { return }
         TelemetryDeck.purchaseCompleted(transaction: transaction)
+    }
+}
+
+// MARK: - アプリ内の A/B 実験
+
+/// アプリ内の A/B 実験。インストールごとに A・B を乱数で決めて保存し、全シグナルに載せる。
+/// 計画と判定基準はリポジトリの experiments/conversion/ を参照。
+/// 計測をオフにしたユーザーにも割り当てる（表示の切り替えは計測と関係なく行う）。
+enum Experiment: String, CaseIterable {
+    /// 書き出し後の比較シートを、完了直後ではなく最初の共有・保存のタップ時に出す（B）
+    case paywallV3 = "expPaywallV3"
+    /// 試合が0件の一覧に、仕上がりの見本と3ステップを出す（B）
+    case onboardingV1 = "expOnboardingV1"
+
+    enum Variant: String {
+        case a = "A"
+        case b = "B"
+    }
+
+    private var storageKey: String { "experiment.\(rawValue)" }
+
+    /// 保存済みの割り当て。defaultParameters（別スレッド）からも読むので UserDefaults だけを使う
+    var storedVariant: Variant? {
+        UserDefaults.standard.string(forKey: storageKey).flatMap(Variant.init(rawValue:))
+    }
+
+    /// 割り当て（まだなければ決める）
+    var variant: Variant {
+        if let storedVariant { return storedVariant }
+        let assigned: Variant = Bool.random() ? .a : .b
+        UserDefaults.standard.set(assigned.rawValue, forKey: storageKey)
+        return assigned
+    }
+
+    var isB: Bool { variant == .b }
+
+    /// 起動時に全実験の割り当てを確定する
+    static func assignAll() {
+        for experiment in allCases { _ = experiment.variant }
     }
 }

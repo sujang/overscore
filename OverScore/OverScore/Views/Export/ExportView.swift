@@ -14,6 +14,12 @@ struct ExportView: View {
     @State private var showPaywall = false
     /// 書き出し後の Pro 案内（ロゴあり・なしの比較）
     @State private var showComparison = false
+    /// 比較シートの「今はこのまま◯◯」をどちらにするか
+    @State private var comparisonContinueAction: ProComparisonSheet.ContinueAction = .save
+    /// 比較シートで「今はこのまま◯◯」を選んだとき、シートを閉じた後に続ける操作
+    @State private var actionAfterComparison: ProComparisonSheet.ContinueAction?
+    /// 実験 paywallV3 の B: 比較シートを自動で出す回で、まだ出していない（最初の共有・保存のタップで出す）
+    @State private var comparisonPendingUntilShareOrSave = false
     /// 動画の切り替わりにブラックフェードを入れる（次回以降も同じ設定を使う）
     @AppStorage("exportFadeTransitions") private var fadeTransitions = true
 
@@ -28,6 +34,7 @@ struct ExportView: View {
     }
 
     private func startExport(vm: ExportViewModel, addWatermark: Bool) {
+        comparisonPendingUntilShareOrSave = false
         vm.startExport(addWatermark: addWatermark, fadeTransitions: hasTransitions && fadeTransitions)
     }
 
@@ -156,6 +163,19 @@ struct ExportView: View {
         .disabled(entitlements.isPro)
     }
 
+    /// 比較シートを出す。どの入口から出しても、B の「共有・保存のタップ時に出す」分はこれで済んだことにする
+    private func presentComparison(continueAction: ProComparisonSheet.ContinueAction) {
+        comparisonPendingUntilShareOrSave = false
+        comparisonContinueAction = continueAction
+        actionAfterComparison = nil
+        showComparison = true
+    }
+
+    /// 実験 paywallV3 の B で、共有・保存の前に比較シートを挟むか
+    private func shouldPresentComparisonBeforeShareOrSave(vm: ExportViewModel) -> Bool {
+        comparisonPendingUntilShareOrSave && !entitlements.isPro && vm.watermarkComparison != nil
+    }
+
     /// Pro を購入した後、ロゴなしで書き出し直す
     private func reexportWithoutWatermark(vm: ExportViewModel) {
         player?.pause()
@@ -176,7 +196,7 @@ struct ExportView: View {
                 player?.pause()
                 // 比較画像ができていれば、ロゴあり・なしを並べた案内を出す
                 if vm.watermarkComparison != nil {
-                    showComparison = true
+                    presentComparison(continueAction: .save)
                 } else {
                     showPaywall = true
                 }
@@ -261,21 +281,36 @@ struct ExportView: View {
                 ShareSheet(items: [url])
             }
         }
-        .sheet(isPresented: $showComparison) {
+        .sheet(isPresented: $showComparison, onDismiss: {
+            // 「今はこのまま保存／共有」を選んだら、シートを閉じてから元の操作を続ける
+            guard let action = actionAfterComparison else { return }
+            actionAfterComparison = nil
+            switch action {
+            case .save:
+                if !vm.savedToPhotos { vm.saveToPhotos() }
+            case .share:
+                vm.showShareSheet = true
+            }
+        }) {
             if let comparison = vm.watermarkComparison {
                 ProComparisonSheet(
                     comparison: comparison,
-                    onSaveAsIs: { if !vm.savedToPhotos { vm.saveToPhotos() } },
+                    continueAction: comparisonContinueAction,
+                    onContinueFree: { actionAfterComparison = $0 },
                     onBecamePro: { reexportWithoutWatermark(vm: vm) }
                 )
             }
         }
-        // 無料版の書き出しの1回目・3回目は、完了後に比較つきの Pro 案内を自動で出す
+        // 無料版の書き出しの1回目・3回目は、比較つきの Pro 案内を自動で出す。
+        // 実験 paywallV3 の A は完了直後、B は最初に「共有」か「写真に保存」を押したとき
         .onChange(of: vm.shouldAutoPresentComparison) { _, shouldPresent in
             guard shouldPresent else { return }
             vm.shouldAutoPresentComparison = false
-            if !entitlements.isPro && vm.exportedURL != nil {
-                showComparison = true
+            guard !entitlements.isPro && vm.exportedURL != nil else { return }
+            if Experiment.paywallV3.isB {
+                comparisonPendingUntilShareOrSave = true
+            } else {
+                presentComparison(continueAction: .save)
             }
         }
     }
@@ -332,7 +367,12 @@ struct ExportView: View {
 
             HStack(spacing: 16) {
                 Button {
-                    vm.showShareSheet = true
+                    Analytics.exportShareTapped(isHighlight: isHighlight)
+                    if shouldPresentComparisonBeforeShareOrSave(vm: vm) {
+                        presentComparison(continueAction: .share)
+                    } else {
+                        vm.showShareSheet = true
+                    }
                 } label: {
                     Label("共有", systemImage: "square.and.arrow.up")
                         .frame(maxWidth: .infinity)
@@ -340,7 +380,11 @@ struct ExportView: View {
                 .buttonStyle(.borderedProminent)
 
                 Button {
-                    vm.saveToPhotos()
+                    if shouldPresentComparisonBeforeShareOrSave(vm: vm) {
+                        presentComparison(continueAction: .save)
+                    } else {
+                        vm.saveToPhotos()
+                    }
                 } label: {
                     Label(
                         vm.savedToPhotos ? String(localized: "保存済み") : String(localized: "写真に保存"),
