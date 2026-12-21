@@ -101,6 +101,12 @@ final class ExportViewModel {
     var isExporting: Bool { exportService.isExporting }
     var exportedURL: URL? { exportService.exportedURL }
     var exportError: Error? { exportService.error }
+    /// 失敗して条件を落としてやり直している場合、何回目のやり直しか（0 なら最初の書き出し）
+    var retryAttempt: Int { exportService.retryAttempt }
+    /// やり直しを含めた書き出しの最大回数
+    var maxAttempts: Int { exportService.maxAttempts }
+    /// 条件を落として書き出せた場合、その出力の短辺（元の条件で書き出せた場合は nil）
+    var fallbackShortSide: Int? { exportService.completedFallback?.shortSide }
     /// 書き出しを始めてから stallThreshold 秒たっても進捗が 0% のまま
     private(set) var isSlowToStart = false
     private var stallWatchTask: Task<Void, Never>?
@@ -135,7 +141,9 @@ final class ExportViewModel {
                 Analytics.exportCompleted(
                     isHighlight: isHighlight,
                     watermark: addWatermark,
-                    durationSeconds: duration
+                    durationSeconds: duration,
+                    fallback: exportService.completedFallback?.label,
+                    firstError: exportService.diagnostics["firstError"]
                 )
                 if addWatermark {
                     await prepareWatermarkComparison(exportedURL: url, fadeTransitions: fadeTransitions)
@@ -270,6 +278,7 @@ final class ExportViewModel {
         case .exportFailed: return "exportFailed"
         case .cancelled: return "cancelled"
         case .noHighlightClips: return "noHighlightClips"
+        case .interrupted: return "interrupted"
         }
     }
 

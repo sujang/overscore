@@ -99,13 +99,25 @@ enum Analytics {
         ])
     }
 
-    static func exportCompleted(isHighlight: Bool, watermark: Bool, durationSeconds: Double) {
-        signal("Export.completed", [
+    /// - Parameters:
+    ///   - fallback: 元の条件で失敗し、条件を落として書き出せた場合のその条件（compatible / reduced / minimal）
+    ///   - firstError: その場合の、元の条件での失敗の理由
+    static func exportCompleted(
+        isHighlight: Bool,
+        watermark: Bool,
+        durationSeconds: Double,
+        fallback: String? = nil,
+        firstError: String? = nil
+    ) {
+        var parameters = [
             "content": isHighlight ? "highlight" : "fullMatch",
             "watermark": watermark ? "true" : "false",
             // 細かい値はばらつくだけなので分単位に丸める
             "durationMinutes": String(Int((durationSeconds / 60).rounded())),
-        ])
+        ]
+        if let fallback { parameters["fallback"] = fallback }
+        if let firstError { parameters["firstError"] = firstError }
+        signal("Export.completed", parameters)
     }
 
     /// - Parameter details: 書き出しの条件（VideoExportService.diagnostics）と、失敗の理由（error）
