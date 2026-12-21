@@ -28,6 +28,18 @@
             "state": "translated",
             "value": "%1$@ %2$lld - %3$lld %4$@"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$lld - %3$lld %4$@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$lld - %3$lld %4$@"
+          }
         }
       }
     },
@@ -49,6 +61,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ %2$lld分"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$lld puntos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$lld Punkte"
           }
         }
       }
@@ -72,6 +96,18 @@
             "state": "translated",
             "value": "%@ 开球"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saque inicial %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anstoß %@"
+          }
         }
       }
     },
@@ -93,6 +129,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@ 结束"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fin %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ende %@"
           }
         }
       }
@@ -124,6 +172,18 @@
             "state": "translated",
             "value": "%1$lld - %2$lld"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld - %2$lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld - %2$lld"
+          }
         }
       }
     },
@@ -146,6 +206,18 @@
             "state": "translated",
             "value": "%lld分"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld puntos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Punkte"
+          }
         }
       }
     },
@@ -167,6 +239,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld 进球"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld goles"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Tore"
           }
         }
       }
@@ -201,6 +285,18 @@
             "state": "translated",
             "value": "PK %lld - %lld"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Penales %lld - %lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elfm. %lld - %lld"
+          }
         }
       }
     },
@@ -222,6 +318,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "点球大战 (%lld - %lld)"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tanda de penales (%lld - %lld)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elfmeterschießen (%lld - %lld)"
           }
         }
       }
@@ -247,6 +355,18 @@
             "state": "translated",
             "value": "客队: %@"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visitante: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gast: %@"
+          }
         }
       }
     },
@@ -268,6 +388,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "客队"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equipo visitante"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gastteam"
           }
         }
       }
@@ -291,6 +423,18 @@
             "state": "translated",
             "value": "操作"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acciones"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktionen"
+          }
         }
       }
     },
@@ -312,6 +456,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "事件"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eventos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ereignisse"
           }
         }
       }
@@ -335,6 +491,18 @@
             "state": "translated",
             "value": "暂无事件记录"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay eventos registrados"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Ereignisse erfasst"
+          }
         }
       }
     },
@@ -356,6 +524,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "导出"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportieren"
           }
         }
       }
@@ -379,6 +559,18 @@
             "state": "translated",
             "value": "导出已取消"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se canceló la exportación"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export wurde abgebrochen"
+          }
         }
       }
     },
@@ -400,6 +592,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "创建导出会话失败"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo crear la sesión de exportación"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportsitzung konnte nicht erstellt werden"
           }
         }
       }
@@ -423,6 +627,18 @@
             "state": "translated",
             "value": "导出失败：%@"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error al exportar: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export fehlgeschlagen: %@"
+          }
         }
       }
     },
@@ -444,6 +660,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "导出失败"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error al exportar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export fehlgeschlagen"
           }
         }
       }
@@ -467,6 +695,18 @@
             "state": "translated",
             "value": "导出中..."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportando..."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird exportiert ..."
+          }
         }
       }
     },
@@ -488,6 +728,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "导出完成"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportación completada"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export abgeschlossen"
           }
         }
       }
@@ -511,6 +763,18 @@
             "state": "translated",
             "value": "导出设置"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes de exportación"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporteinstellungen"
+          }
         }
       }
     },
@@ -532,6 +796,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "兑换优惠代码"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Canjear código de oferta"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angebotscode einlösen"
           }
         }
       }
@@ -555,6 +831,18 @@
             "state": "translated",
             "value": "选项"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opciones"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optionen"
+          }
         }
       }
     },
@@ -576,6 +864,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "开球"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saque inicial"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anstoß"
           }
         }
       }
@@ -599,6 +899,18 @@
             "state": "translated",
             "value": "取消"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cancelar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abbrechen"
+          }
         }
       }
     },
@@ -620,6 +932,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "进球+"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gol+"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tor+"
           }
         }
       }
@@ -643,6 +967,18 @@
             "state": "translated",
             "value": "使用进球按钮记录得分"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registra los goles con el botón de gol"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erfassen Sie Tore mit der Tor-Taste"
+          }
         }
       }
     },
@@ -664,6 +1000,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "确定要删除此比赛数据吗？此操作无法撤销。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Seguro que quieres eliminar este partido? No se puede deshacer."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Möchten Sie dieses Spiel wirklich löschen? Dies kann nicht rückgängig gemacht werden."
           }
         }
       }
@@ -687,6 +1035,18 @@
             "state": "translated",
             "value": "创建合成轨道失败"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo crear la pista de composición"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kompositionsspur konnte nicht erstellt werden"
+          }
         }
       }
     },
@@ -708,6 +1068,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "记分牌"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marcador"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anzeigetafel"
           }
         }
       }
@@ -731,6 +1103,18 @@
             "state": "translated",
             "value": "不添加记分板，直接合并原始视频"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une los videos originales sin marcador"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Originalvideos ohne Anzeigetafel zusammenfügen"
+          }
         }
       }
     },
@@ -752,6 +1136,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "显示在记分牌下方"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se muestra debajo del marcador"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird unter der Anzeigetafel angezeigt"
           }
         }
       }
@@ -775,6 +1171,18 @@
             "state": "translated",
             "value": "记分牌设置"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes del marcador"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anzeigetafel-Einstellungen"
+          }
         }
       }
     },
@@ -796,6 +1204,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "编辑比分"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar marcador"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spielstand bearbeiten"
           }
         }
       }
@@ -819,6 +1239,18 @@
             "state": "translated",
             "value": "显示比分"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar marcador"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spielstand anzeigen"
+          }
         }
       }
     },
@@ -840,6 +1272,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "比分记录"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registro del marcador"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spielstand erfassen"
           }
         }
       }
@@ -863,6 +1307,18 @@
             "state": "translated",
             "value": "片段 %lld"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Segmento %lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abschnitt %lld"
+          }
         }
       }
     },
@@ -884,6 +1340,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "添加时段"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir segmento"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abschnitt hinzufügen"
           }
         }
       }
@@ -907,6 +1375,18 @@
             "state": "translated",
             "value": "显示计时器"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar cronómetro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spieluhr anzeigen"
+          }
         }
       }
     },
@@ -928,6 +1408,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "队伍颜色"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colores de los equipos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teamfarben"
           }
         }
       }
@@ -951,6 +1443,18 @@
             "state": "translated",
             "value": "队名"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombres de los equipos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teamnamen"
+          }
         }
       }
     },
@@ -972,6 +1476,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "主题"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tema"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Design"
           }
         }
       }
@@ -995,6 +1511,18 @@
             "state": "translated",
             "value": "恢复默认"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurücksetzen"
+          }
         }
       }
     },
@@ -1016,6 +1544,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "拖动排序，滑动删除。视频将从上到下依次合并。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arrastra para reordenar y desliza para eliminar. Los videos se unen de arriba abajo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Sortieren ziehen, zum Löschen wischen. Videos werden von oben nach unten zusammengefügt."
           }
         }
       }
@@ -1039,6 +1579,18 @@
             "state": "translated",
             "value": "捏合缩放，拖动调整位置"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pellizca para cambiar el tamaño y arrastra para moverlo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Skalieren zusammenziehen, zum Verschieben ziehen"
+          }
         }
       }
     },
@@ -1060,6 +1612,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "从文件添加"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir desde Archivos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus Dateien hinzufügen"
           }
         }
       }
@@ -1083,6 +1647,18 @@
             "state": "translated",
             "value": "预计文件大小"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tamaño estimado del archivo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geschätzte Dateigröße"
+          }
         }
       }
     },
@@ -1104,6 +1680,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "帧率"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fotogramas por segundo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bildrate"
           }
         }
       }
@@ -1127,6 +1715,18 @@
             "state": "translated",
             "value": "预览"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vista previa"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorschau"
+          }
         }
       }
     },
@@ -1148,6 +1748,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "主队: %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heim: %@"
           }
         }
       }
@@ -1171,6 +1783,18 @@
             "state": "translated",
             "value": "主队"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equipo local"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heimteam"
+          }
         }
       }
     },
@@ -1192,6 +1816,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "暂无进球"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay goles"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Tore"
           }
         }
       }
@@ -1215,6 +1851,18 @@
             "state": "translated",
             "value": "重置"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zurücksetzen"
+          }
         }
       }
     },
@@ -1236,6 +1884,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "列表"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lista"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liste"
           }
         }
       }
@@ -1259,6 +1919,18 @@
             "state": "translated",
             "value": "中"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mediano"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mittel"
+          }
         }
       }
     },
@@ -1280,6 +1952,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "上方居中"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arriba centro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oben Mitte"
           }
         }
       }
@@ -1303,6 +1987,18 @@
             "state": "translated",
             "value": "例：第100届全国高中足球锦标赛 决赛"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ej.: Final del Torneo Regional Sub-12"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "z. B. Kreispokal-Finale U12"
+          }
         }
       }
     },
@@ -1324,6 +2020,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "保存"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sichern"
           }
         }
       }
@@ -1347,6 +2055,18 @@
             "state": "translated",
             "value": "已保存"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesichert"
+          }
         }
       }
     },
@@ -1368,6 +2088,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "分享"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teilen"
           }
         }
       }
@@ -1391,6 +2123,18 @@
             "state": "translated",
             "value": "重试"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reintentar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut versuchen"
+          }
         }
       }
     },
@@ -1412,6 +2156,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "保存到相册"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar en Fotos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In Fotos sichern"
           }
         }
       }
@@ -1435,6 +2191,18 @@
             "state": "translated",
             "value": "从照片图库添加"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir desde la fototeca"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus Fotomediathek hinzufügen"
+          }
         }
       }
     },
@@ -1456,6 +2224,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "未授权访问照片库"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha permitido el acceso a la fototeca"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zugriff auf die Fotomediathek ist nicht erlaubt"
           }
         }
       }
@@ -1479,6 +2259,18 @@
             "state": "translated",
             "value": "未授权访问照片库。请在设置中允许访问。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se ha permitido el acceso a la fototeca. Permítelo en Ajustes."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zugriff auf die Fotomediathek ist nicht erlaubt. Bitte erlauben Sie den Zugriff in den Einstellungen."
+          }
         }
       }
     },
@@ -1500,6 +2292,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "删除"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Löschen"
           }
         }
       }
@@ -1523,6 +2327,18 @@
             "state": "translated",
             "value": "上半场"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1T"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. HZ"
+          }
         }
       }
     },
@@ -1544,6 +2360,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "未指定视频URL"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se especificó la URL del video"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Video-URL angegeben"
           }
         }
       }
@@ -1567,6 +2395,18 @@
             "state": "translated",
             "value": "未找到视频"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró el video"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video nicht gefunden"
+          }
         }
       }
     },
@@ -1588,6 +2428,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "未找到视频轨道"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró la pista de video"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videospur nicht gefunden"
           }
         }
       }
@@ -1611,6 +2463,18 @@
             "state": "translated",
             "value": "未找到视频轨道：%@"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontró la pista de video: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videospur nicht gefunden: %@"
+          }
         }
       }
     },
@@ -1633,6 +2497,18 @@
             "state": "translated",
             "value": "视频导入失败: %@"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error al importar el video: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video konnte nicht importiert werden: %@"
+          }
         }
       }
     },
@@ -1654,6 +2530,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "仅合并视频"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo unir videos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur Videos zusammenfügen"
           }
         }
       }
@@ -1678,6 +2566,18 @@
             "state": "translated",
             "value": "添加视频"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir video"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video hinzufügen"
+          }
         }
       }
     },
@@ -1699,6 +2599,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "时段开始"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicio de segmento"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abschnittsbeginn"
           }
         }
       }
@@ -1722,6 +2634,18 @@
             "state": "translated",
             "value": "撤销"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deshacer"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rückgängig"
+          }
         }
       }
     },
@@ -1743,6 +2667,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "右上"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arriba derecha"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oben rechts"
           }
         }
       }
@@ -1766,6 +2702,18 @@
             "state": "translated",
             "value": "点击右上角的+按钮创建比赛"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toca el botón + para crear un partido"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tippen Sie auf +, um ein Spiel zu erstellen"
+          }
         }
       }
     },
@@ -1787,6 +2735,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "大"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grande"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Groß"
           }
         }
       }
@@ -1810,6 +2770,18 @@
             "state": "translated",
             "value": "赛事名称、日程等"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torneo, fecha, etc."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turnier, Datum usw."
+          }
         }
       }
     },
@@ -1831,6 +2803,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "赛事名称、日程等显示在记分牌上的信息"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Información para mostrar en el marcador, como el nombre del torneo o la fecha"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Infos für die Anzeigetafel, z. B. Turniername oder Datum"
           }
         }
       }
@@ -1854,6 +2838,18 @@
             "state": "translated",
             "value": "完成"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fertig"
+          }
         }
       }
     },
@@ -1875,6 +2871,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "小"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pequeño"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klein"
           }
         }
       }
@@ -1898,6 +2906,18 @@
             "state": "translated",
             "value": "左上"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arriba izquierda"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oben links"
+          }
         }
       }
     },
@@ -1919,6 +2939,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "加时上半场"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PR1"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1. VL"
           }
         }
       }
@@ -1942,6 +2974,18 @@
             "state": "translated",
             "value": "加时下半场"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PR2"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. VL"
+          }
         }
       }
     },
@@ -1963,6 +3007,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "下半场"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2T"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2. HZ"
           }
         }
       }
@@ -1986,6 +3042,18 @@
             "state": "translated",
             "value": "新建比赛"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo partido"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neues Spiel"
+          }
         }
       }
     },
@@ -2007,6 +3075,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "下一步：记分牌设置"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguiente: ajustes del marcador"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter: Anzeigetafel-Einstellungen"
           }
         }
       }
@@ -2030,6 +3110,18 @@
             "state": "translated",
             "value": "准备中..."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparando..."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird vorbereitet ..."
+          }
         }
       }
     },
@@ -2051,6 +3143,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "编辑对象"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bearbeiten"
           }
         }
       }
@@ -2074,6 +3178,18 @@
             "state": "translated",
             "value": "暂无比赛"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay partidos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Spiele"
+          }
         }
       }
     },
@@ -2095,6 +3211,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "尚未为此比赛设置视频"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Este partido no tiene ningún video"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für dieses Spiel ist kein Video festgelegt"
           }
         }
       }
@@ -2118,6 +3246,18 @@
             "state": "translated",
             "value": "创建比赛"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear partido"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spiel erstellen"
+          }
         }
       }
     },
@@ -2139,6 +3279,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "删除比赛"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar partido"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spiel löschen"
           }
         }
       }
@@ -2162,6 +3314,18 @@
             "state": "translated",
             "value": "比赛视频"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videos del partido"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spielvideos"
+          }
         }
       }
     },
@@ -2183,6 +3347,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "比赛信息"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Información del partido"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spielinfo"
           }
         }
       }
@@ -2206,6 +3382,18 @@
             "state": "translated",
             "value": "比赛结束"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final del partido"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spielende"
+          }
         }
       }
     },
@@ -2227,6 +3415,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "比赛详情"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Detalles del partido"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spieldetails"
           }
         }
       }
@@ -2250,6 +3450,18 @@
             "state": "translated",
             "value": "加载中..."
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando..."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird geladen ..."
+          }
         }
       }
     },
@@ -2271,6 +3483,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "开始时间"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hora de inicio"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Startzeit"
           }
         }
       }
@@ -2294,6 +3518,18 @@
             "state": "translated",
             "value": "文件读取失败: %@"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Error al cargar el archivo: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datei konnte nicht geladen werden: %@"
+          }
         }
       }
     },
@@ -2315,6 +3551,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "标签"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Etiqueta"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beschriftung"
           }
         }
       }
@@ -2338,6 +3586,18 @@
             "state": "translated",
             "value": "视频管理"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestionar videos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videos verwalten"
+          }
         }
       }
     },
@@ -2359,6 +3619,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "视频列表"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videos"
           }
         }
       }
@@ -2382,6 +3654,18 @@
             "state": "translated",
             "value": "罚时计时器"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cronómetro de sanción"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strafzeit-Uhr"
+          }
         }
       }
     },
@@ -2403,6 +3687,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "罚时时长"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración de la sanción"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Strafzeit"
           }
         }
       }
@@ -2426,6 +3722,18 @@
             "state": "translated",
             "value": "添加"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hinzufügen"
+          }
         }
       }
     },
@@ -2447,6 +3755,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "+显示"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar +"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+ Anzeige"
           }
         }
       }
@@ -2470,6 +3790,18 @@
             "state": "translated",
             "value": "计时器颜色"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Color del cronómetro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Farbe der Spieluhr"
+          }
         }
       }
     },
@@ -2491,6 +3823,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "计时器位置"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posición del cronómetro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Position der Spieluhr"
           }
         }
       }
@@ -2514,6 +3858,18 @@
             "state": "translated",
             "value": "左"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izquierda"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Links"
+          }
         }
       }
     },
@@ -2535,6 +3891,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "右"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Derecha"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechts"
           }
         }
       }
@@ -2558,6 +3926,18 @@
             "state": "translated",
             "value": "暂停"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pausa"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pause"
+          }
         }
       }
     },
@@ -2579,6 +3959,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "恢复"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reanudar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortsetzen"
           }
         }
       }
@@ -2602,6 +3994,18 @@
             "state": "translated",
             "value": "开始"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Starten"
+          }
         }
       }
     },
@@ -2623,6 +4027,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "分"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "min"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Min."
           }
         }
       }
@@ -2646,6 +4062,18 @@
             "state": "translated",
             "value": "秒"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "s"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sek."
+          }
         }
       }
     },
@@ -2667,6 +4095,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "删除此事件？"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar este evento?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Ereignis löschen?"
           }
         }
       }
@@ -2690,6 +4130,18 @@
             "state": "translated",
             "value": "编辑时间"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Editar hora"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeit bearbeiten"
+          }
         }
       }
     },
@@ -2711,6 +4163,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld分"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld min"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Min."
           }
         }
       }
@@ -2734,6 +4198,18 @@
             "state": "translated",
             "value": "计时器详细设置"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opciones del cronómetro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spieluhr-Optionen"
+          }
         }
       }
     },
@@ -2755,6 +4231,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "暂停"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tiempo muerto"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auszeit"
           }
         }
       }
@@ -2778,6 +4266,18 @@
             "state": "translated",
             "value": "结束暂停"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fin del tiempo muerto"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auszeit beenden"
+          }
         }
       }
     },
@@ -2799,6 +4299,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "继承计时"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reanudar reloj"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uhr neu starten"
           }
         }
       }
@@ -2822,6 +4334,18 @@
             "state": "translated",
             "value": "2分钟"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 min"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 Min."
+          }
         }
       }
     },
@@ -2843,6 +4367,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "5分钟"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 min"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 Min."
           }
         }
       }
@@ -2866,6 +4402,18 @@
             "state": "translated",
             "value": "后退5秒"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retroceder 5 segundos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 Sekunden zurück"
+          }
         }
       }
     },
@@ -2887,6 +4435,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "前进5秒"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avanzar 5 segundos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "5 Sekunden vor"
           }
         }
       }
@@ -2922,6 +4482,42 @@
             "state": "translated",
             "value": "%lld个"
           }
+        },
+        "es": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld video"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld videos"
+                }
+              }
+            }
+          }
+        },
+        "de": {
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Video"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Videos"
+                }
+              }
+            }
+          }
         }
       }
     },
@@ -2943,6 +4539,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "使用%@按钮记录得分"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Registra los puntos con el botón %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erfassen Sie Punkte mit der Taste %@"
           }
         }
       }
@@ -2966,6 +4574,18 @@
             "state": "translated",
             "value": "由于已开启“仅合并视频”，无法使用比分编辑和记分牌设置。关闭上方设置后即可编辑。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La edición del marcador y sus ajustes no están disponibles porque «Solo unir videos» está activado. Desactívalo arriba para editar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spielstand-Bearbeitung und Anzeigetafel-Einstellungen sind nicht verfügbar, weil „Nur Videos zusammenfügen“ aktiviert ist. Schalten Sie es oben aus, um zu bearbeiten."
+          }
         }
       }
     },
@@ -2987,6 +4607,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "有"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incluido"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enthalten"
           }
         }
       }
@@ -3010,6 +4642,18 @@
             "state": "translated",
             "value": "快速开始"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inicio rápido"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schnellstart"
+          }
         }
       }
     },
@@ -3031,6 +4675,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "要删除此罚时计时器吗？"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar este cronómetro de sanción?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Strafzeit-Uhr löschen?"
           }
         }
       }
@@ -3054,6 +4710,18 @@
             "state": "translated",
             "value": "将按以下内容导出"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar con estos ajustes"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit diesen Einstellungen exportieren"
+          }
         }
       }
     },
@@ -3075,6 +4743,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "无（仅合并视频）"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguno (solo unir videos)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine (nur Videos zusammenfügen)"
           }
         }
       }
@@ -3098,6 +4778,18 @@
             "state": "translated",
             "value": "客队"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Visitante"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gast"
+          }
         }
       }
     },
@@ -3119,6 +4811,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "客队名称"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre del equipo visitante"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name des Gastteams"
           }
         }
       }
@@ -3142,6 +4846,18 @@
             "state": "translated",
             "value": "应用信息"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Acerca de"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Über die App"
+          }
         }
       }
     },
@@ -3163,6 +4879,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "已取消导出"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportación cancelada"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export abgebrochen"
           }
         }
       }
@@ -3186,6 +4914,18 @@
             "state": "translated",
             "value": "正在准备导出…"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparando la exportación..."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export wird vorbereitet ..."
+          }
         }
       }
     },
@@ -3207,6 +4947,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "开始导出"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iniciar exportación"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export starten"
           }
         }
       }
@@ -3230,6 +4982,18 @@
             "state": "translated",
             "value": "开球时间、标签等设置将丢失。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se perderán ajustes como la hora de inicio y las etiquetas."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen wie Anstoßzeit und Beschriftungen gehen verloren."
+          }
         }
       }
     },
@@ -3251,6 +5015,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "跳转到 %@ 的进球"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ir al gol en %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Tor bei %@ springen"
           }
         }
       }
@@ -3274,6 +5050,18 @@
             "state": "translated",
             "value": "足球"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fútbol"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fußball"
+          }
         }
       }
     },
@@ -3295,6 +5083,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "不添加记分牌，仅合并视频"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une los videos sin marcador"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videos ohne Anzeigetafel zusammenfügen"
           }
         }
       }
@@ -3318,6 +5118,18 @@
             "state": "translated",
             "value": "选择运动"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige un deporte"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sportart wählen"
+          }
         }
       }
     },
@@ -3339,6 +5151,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "按节单独设置"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambiar por sección"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro Abschnitt ändern"
           }
         }
       }
@@ -3362,6 +5186,18 @@
             "state": "translated",
             "value": "各节的颜色可在比分记录页面的各片段设置中更改。未设置的节将使用此处的基本颜色。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los colores de cada sección se cambian en los ajustes de cada segmento, en la pantalla de registro del marcador. Las secciones sin color usan los colores base de aquí."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Farben pro Abschnitt ändern Sie in den Einstellungen jedes Abschnitts im Spielstand-Bildschirm. Abschnitte ohne eigene Farbe verwenden die Grundfarben von hier."
+          }
         }
       }
     },
@@ -3383,6 +5219,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "要删除片段 %lld 吗？"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar el segmento %lld?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abschnitt %lld löschen?"
           }
         }
       }
@@ -3406,6 +5254,18 @@
             "state": "translated",
             "value": "显示局数"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar sets ganados"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satzstand anzeigen"
+          }
         }
       }
     },
@@ -3427,6 +5287,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "赢得一局"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set ganado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satz gewonnen"
           }
         }
       }
@@ -3450,6 +5322,18 @@
             "state": "translated",
             "value": "要重置计时器吗？"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Restablecer el cronómetro?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spieluhr zurücksetzen?"
+          }
         }
       }
     },
@@ -3471,6 +5355,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "计时器与片段设置"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cronómetro y segmentos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spieluhr & Abschnitte"
           }
         }
       }
@@ -3494,6 +5390,18 @@
             "state": "translated",
             "value": "计时器与片段设置 (%lld)"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cronómetro y segmentos (%lld)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spieluhr & Abschnitte (%lld)"
+          }
         }
       }
     },
@@ -3515,6 +5423,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "篮球"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Básquetbol"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Basketball"
           }
         }
       }
@@ -3538,6 +5458,18 @@
             "state": "translated",
             "value": "排球"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vóleibol"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volleyball"
+          }
         }
       }
     },
@@ -3559,6 +5491,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "版本"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Versión"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
           }
         }
       }
@@ -3582,6 +5526,18 @@
             "state": "translated",
             "value": "主队"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Local"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heim"
+          }
         }
       }
     },
@@ -3603,6 +5559,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "主队名称"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nombre del equipo local"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Name des Heimteams"
           }
         }
       }
@@ -3626,6 +5594,18 @@
             "state": "translated",
             "value": "橄榄球等"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rugby y otros"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rugby u. a."
+          }
         }
       }
     },
@@ -3647,6 +5627,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "点击下方按钮创建比赛"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crea un partido con el botón de abajo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erstellen Sie unten ein Spiel"
           }
         }
       }
@@ -3670,6 +5662,18 @@
             "state": "translated",
             "value": "未保存的更改将丢失。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se perderán los cambios no guardados."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht gesicherte Änderungen gehen verloren."
+          }
         }
       }
     },
@@ -3691,6 +5695,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "播放"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reproducir"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abspielen"
           }
         }
       }
@@ -3714,6 +5730,18 @@
             "state": "translated",
             "value": "重新开始"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar de nuevo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu beginnen"
+          }
         }
       }
     },
@@ -3735,6 +5763,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "视频"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Videos"
           }
         }
       }
@@ -3758,6 +5798,18 @@
             "state": "translated",
             "value": "正在准备视频…"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparando el video..."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video wird vorbereitet ..."
+          }
         }
       }
     },
@@ -3779,6 +5831,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在从照片图库导入"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Importando desde tu fototeca"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import aus Ihrer Fotomediathek"
           }
         }
       }
@@ -3802,6 +5866,18 @@
             "state": "translated",
             "value": "有未完成的比赛"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tienes un partido sin terminar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie haben ein unvollständiges Spiel"
+          }
         }
       }
     },
@@ -3823,6 +5899,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "继续"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continuar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fortfahren"
           }
         }
       }
@@ -3846,6 +5934,18 @@
             "state": "translated",
             "value": "放弃"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwerfen"
+          }
         }
       }
     },
@@ -3867,6 +5967,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "放弃未完成的比赛"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar partido sin terminar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unvollständiges Spiel verwerfen"
           }
         }
       }
@@ -3890,6 +6002,18 @@
             "state": "translated",
             "value": "将删除已输入的内容和已导入的视频。此操作无法撤销。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se eliminarán los datos introducidos y los videos cargados. No se puede deshacer."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die eingegebenen Daten und geladenen Videos werden gelöscht. Dies kann nicht rückgängig gemacht werden."
+          }
         }
       }
     },
@@ -3911,6 +6035,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "未输入"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin introducir"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nicht eingegeben"
           }
         }
       }
@@ -3934,6 +6070,18 @@
             "state": "translated",
             "value": "%lld 个视频"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld videos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Videos"
+          }
         }
       }
     },
@@ -3955,6 +6103,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在加载视频…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando video..."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video wird geladen ..."
           }
         }
       }
@@ -3978,6 +6138,18 @@
             "state": "translated",
             "value": "正在加载视频… %lld%%"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cargando video... %lld%%"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video wird geladen ... %lld%%"
+          }
         }
       }
     },
@@ -3999,6 +6171,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法加载视频"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo cargar el video"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video konnte nicht geladen werden"
           }
         }
       }
@@ -4022,6 +6206,18 @@
             "state": "translated",
             "value": "视频文件可能丢失或已损坏。请从视频管理中重新添加。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Es posible que el archivo de video no exista o esté dañado. Vuelve a añadirlo desde Gestionar videos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Videodatei fehlt möglicherweise oder ist beschädigt. Bitte fügen Sie sie unter „Videos verwalten“ erneut hinzu."
+          }
         }
       }
     },
@@ -4043,6 +6239,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "放弃更改"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Descartar cambios"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderungen verwerfen"
           }
         }
       }
@@ -4066,6 +6274,18 @@
             "state": "translated",
             "value": "要放弃更改吗？"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Descartar los cambios?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderungen verwerfen?"
+          }
         }
       }
     },
@@ -4087,6 +6307,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "对阵"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Partido"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spiel"
           }
         }
       }
@@ -4110,6 +6342,18 @@
             "state": "translated",
             "value": "得分+"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Punto+"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Punkt+"
+          }
         }
       }
     },
@@ -4131,6 +6375,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "新建比赛"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuevo partido"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neues Spiel"
           }
         }
       }
@@ -4154,6 +6410,18 @@
             "state": "translated",
             "value": "下一步"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguiente"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter"
+          }
         }
       }
     },
@@ -4175,6 +6443,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "下一步：确认页面"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Siguiente: confirmación"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter: Bestätigung"
           }
         }
       }
@@ -4198,6 +6478,18 @@
             "state": "translated",
             "value": "第1局"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set 1"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satz 1"
+          }
         }
       }
     },
@@ -4219,6 +6511,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "第2局"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set 2"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satz 2"
           }
         }
       }
@@ -4242,6 +6546,18 @@
             "state": "translated",
             "value": "第3局"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set 3"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satz 3"
+          }
         }
       }
     },
@@ -4263,6 +6579,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "第4局"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set 4"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satz 4"
           }
         }
       }
@@ -4286,6 +6614,18 @@
             "state": "translated",
             "value": "第5局"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set 5"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Satz 5"
+          }
         }
       }
     },
@@ -4307,6 +6647,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "约 %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aprox. %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ca. %@"
           }
         }
       }
@@ -4330,6 +6682,18 @@
             "state": "translated",
             "value": "已计时间（%@）将归零。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El tiempo transcurrido (%@) volverá a 0."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die verstrichene Zeit (%@) wird auf 0 zurückgesetzt."
+          }
         }
       }
     },
@@ -4351,6 +6715,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "继续编辑"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seguir editando"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weiter bearbeiten"
           }
         }
       }
@@ -4374,6 +6750,18 @@
             "state": "translated",
             "value": "分辨率"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resolución"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auflösung"
+          }
         }
       }
     },
@@ -4395,6 +6783,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在计算…"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Calculando..."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird berechnet ..."
           }
         }
       }
@@ -4418,6 +6818,18 @@
             "state": "translated",
             "value": "记录位置"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posición de registro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erfassungsposition"
+          }
         }
       }
     },
@@ -4439,6 +6851,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "记录位置 %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posición de registro %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erfassungsposition %@"
           }
         }
       }
@@ -4462,6 +6886,18 @@
             "state": "translated",
             "value": "设置"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajustes"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen"
+          }
         }
       }
     },
@@ -4483,6 +6919,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "关闭"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cerrar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schließen"
           }
         }
       }
@@ -4506,6 +6954,18 @@
             "state": "translated",
             "value": "只需选择即可自动设置记分牌"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elige uno y el marcador se configura automáticamente"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einfach auswählen – die Anzeigetafel wird automatisch eingerichtet"
+          }
         }
       }
     },
@@ -4527,6 +6987,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "所选运动"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deporte seleccionado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgewählte Sportart"
           }
         }
       }
@@ -4550,6 +7022,18 @@
             "state": "translated",
             "value": "显示记分牌"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mostrar marcador"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anzeigetafel anzeigen"
+          }
         }
       }
     },
@@ -4571,6 +7055,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "关闭后将不显示队名、比分、计时器等，仅显示\"比赛信息\"。适用于对手未知或与多支球队进行训练赛等情况。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si se desactiva, no se muestran los nombres de los equipos, el marcador ni el cronómetro; solo la «Información del partido». Útil cuando no se conoce al rival o en amistosos contra varios equipos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn deaktiviert, werden Teamnamen, Spielstand und Spieluhr ausgeblendet – nur die „Spielinfo“ wird angezeigt. Praktisch, wenn der Gegner unbekannt ist oder bei Testspielen gegen mehrere Teams."
           }
         }
       }
@@ -4594,6 +7090,18 @@
             "state": "translated",
             "value": "重置缩放"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restablecer zoom"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zoom zurücksetzen"
+          }
         }
       }
     },
@@ -4615,6 +7123,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "播放速度"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Velocidad de reproducción"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wiedergabegeschwindigkeit"
           }
         }
       }
@@ -4638,6 +7158,18 @@
             "state": "translated",
             "value": "从历史球队中选择主队"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Elegir equipo local de equipos anteriores"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Heimteam aus früheren Teams wählen"
+          }
         }
       }
     },
@@ -4659,6 +7191,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "历史球队"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Equipos anteriores"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frühere Teams"
           }
         }
       }
@@ -4682,6 +7226,18 @@
             "state": "translated",
             "value": "没有已保存的球队"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay equipos guardados"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine gesicherten Teams"
+          }
         }
       }
     },
@@ -4703,6 +7259,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "滑动即可删除"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desliza para eliminar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Löschen wischen"
           }
         }
       }
@@ -4726,6 +7294,18 @@
             "state": "translated",
             "value": "%@/年"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/año"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/Jahr"
+          }
         }
       }
     },
@@ -4747,6 +7327,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@/月"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/mes"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/Monat"
           }
         }
       }
@@ -4770,6 +7362,18 @@
             "state": "translated",
             "value": "%@免费试用"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba gratis de %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ kostenlos testen"
+          }
         }
       }
     },
@@ -4791,6 +7395,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld个月"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld mes(es)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Monat(e)"
           }
         }
       }
@@ -4814,6 +7430,18 @@
             "state": "translated",
             "value": "%lld年"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld año(s)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Jahr(e)"
+          }
         }
       }
     },
@@ -4836,6 +7464,18 @@
             "state": "translated",
             "value": "%lld天"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld días"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Tage"
+          }
         }
       }
     },
@@ -4857,6 +7497,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld周"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld semanas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Wochen"
           }
         }
       }
@@ -4886,6 +7538,18 @@
             "state": "translated",
             "value": "使用 Pro 去除水印"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quita la marca de agua con Pro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wasserzeichen mit Pro entfernen"
+          }
         }
       }
     },
@@ -4907,6 +7571,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "使用 Pro 可无水印导出"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con Pro puedes exportar sin marca de agua"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Pro ohne Wasserzeichen exportieren"
           }
         }
       }
@@ -4930,6 +7606,18 @@
             "state": "translated",
             "value": "升级到 Pro"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejorar a Pro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf Pro upgraden"
+          }
         }
       }
     },
@@ -4951,6 +7639,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "您正在使用 Pro"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tienes Pro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sie haben Pro"
           }
         }
       }
@@ -4974,6 +7674,18 @@
             "state": "translated",
             "value": "推荐"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mejor precio"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bester Preis"
+          }
         }
       }
     },
@@ -4995,6 +7707,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "感谢您的购买"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gracias por tu compra"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vielen Dank für Ihren Kauf"
           }
         }
       }
@@ -5018,6 +7742,18 @@
             "state": "translated",
             "value": "无（Pro）"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ninguna (Pro)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keins (Pro)"
+          }
         }
       }
     },
@@ -5039,6 +7775,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "水印"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca de agua"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wasserzeichen"
           }
         }
       }
@@ -5062,6 +7810,18 @@
             "state": "translated",
             "value": "无水印导出"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar sin marca de agua"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Wasserzeichen exportieren"
+          }
         }
       }
     },
@@ -5083,6 +7843,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "重新无水印导出"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a exportar sin marca de agua"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut ohne Wasserzeichen exportieren"
           }
         }
       }
@@ -5106,6 +7878,18 @@
             "state": "translated",
             "value": "除非在当前周期结束前至少 24 小时取消，否则订阅将自动续订。您可以在 App Store 账户设置中取消。在免费试用期间取消不会产生费用。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las suscripciones se renuevan automáticamente salvo que se cancelen al menos 24 horas antes del final del periodo actual. Puedes cancelarlas en los ajustes de tu cuenta de App Store. Si cancelas durante la prueba gratuita, no se te cobrará nada."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abonnements verlängern sich automatisch, sofern sie nicht mindestens 24 Stunden vor Ablauf des aktuellen Zeitraums gekündigt werden. Sie können in den Einstellungen Ihres App Store-Accounts kündigen. Wenn Sie während der Gratisphase kündigen, fallen keine Kosten an."
+          }
         }
       }
     },
@@ -5127,6 +7911,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "管理订阅"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gestionar suscripción"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abonnement verwalten"
           }
         }
       }
@@ -5150,6 +7946,18 @@
             "state": "translated",
             "value": "调试"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Depuración"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Debug"
+          }
         }
       }
     },
@@ -5171,6 +7979,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "隐私政策"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Política de privacidad"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutzerklärung"
           }
         }
       }
@@ -5194,6 +8014,18 @@
             "state": "translated",
             "value": "一次购买，永久使用"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paga una vez y úsalo para siempre"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einmal zahlen, für immer nutzen"
+          }
         }
       }
     },
@@ -5215,6 +8047,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "未来新增的 Pro 功能"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Futuras funciones Pro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Künftige Pro-Funktionen"
           }
         }
       }
@@ -5238,6 +8082,18 @@
             "state": "translated",
             "value": "重新加载"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver a cargar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neu laden"
+          }
         }
       }
     },
@@ -5259,6 +8115,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "使用条款"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Condiciones de uso"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nutzungsbedingungen"
           }
         }
       }
@@ -5282,6 +8150,18 @@
             "state": "translated",
             "value": "右下角将不再显示“OverScore”标记"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se quita la marca «OverScore» de la esquina inferior derecha"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das „OverScore“-Zeichen unten rechts entfällt"
+          }
         }
       }
     },
@@ -5303,6 +8183,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法获取商品信息。请检查网络连接。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron cargar los productos. Comprueba tu conexión."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Produkte konnten nicht geladen werden. Bitte prüfen Sie Ihre Verbindung."
           }
         }
       }
@@ -5326,6 +8218,18 @@
             "state": "translated",
             "value": "年度方案"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anual"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jährlich"
+          }
         }
       }
     },
@@ -5347,6 +8251,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "未找到可恢复的购买项目"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se encontraron compras para restaurar"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine wiederherstellbaren Käufe gefunden"
           }
         }
       }
@@ -5370,6 +8286,18 @@
             "state": "translated",
             "value": "导出即可直接分享的视频"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exporta videos listos para compartir"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportierte Videos, bereit zum Teilen"
+          }
         }
       }
     },
@@ -5391,6 +8319,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "月度方案"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mensual"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Monatlich"
           }
         }
       }
@@ -5414,6 +8354,18 @@
             "state": "translated",
             "value": "视为付费版购买者"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tratar como comprador de la versión de pago"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Käufer der Bezahlversion behandeln"
+          }
         }
       }
     },
@@ -5435,6 +8387,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "已购买付费版的用户可免费使用 OverScore Pro 的全部功能（无水印导出及未来新增的 Pro 功能）。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Como compraste la versión de pago, puedes usar gratis todas las funciones de OverScore Pro (exportar sin marca de agua y futuras funciones Pro)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Als Käufer der Bezahlversion können Sie alle Funktionen von OverScore Pro (Export ohne Wasserzeichen und künftige Pro-Funktionen) kostenlos nutzen."
           }
         }
       }
@@ -5458,6 +8422,18 @@
             "state": "translated",
             "value": "付费版购买者可免费使用全部 Pro 功能。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si compraste la versión de pago, puedes usar gratis todas las funciones Pro."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Käufer der Bezahlversion können alle Pro-Funktionen kostenlos nutzen."
+          }
         }
       }
     },
@@ -5479,6 +8455,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "永久买断"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pago único"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einmalkauf"
           }
         }
       }
@@ -5502,6 +8490,18 @@
             "state": "translated",
             "value": "购买正在等待批准。批准后将启用 Pro。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu compra está pendiente de aprobación. Pro se activará cuando se apruebe."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ihr Kauf wartet auf Genehmigung. Pro wird aktiviert, sobald er genehmigt ist."
+          }
         }
       }
     },
@@ -5523,6 +8523,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "购买验证失败"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo verificar la compra"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kauf konnte nicht überprüft werden"
           }
         }
       }
@@ -5546,6 +8558,18 @@
             "state": "translated",
             "value": "恢复购买"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restaurar compras"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Käufe wiederherstellen"
+          }
         }
       }
     },
@@ -5567,6 +8591,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "购买者特典"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprador de la versión de pago"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Käufer der Bezahlversion"
           }
         }
       }
@@ -5590,6 +8626,18 @@
             "state": "translated",
             "value": "%1$@ 得分（%2$lld-%3$lld）"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ anota (%2$lld-%3$lld)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ trifft (%2$lld-%3$lld)"
+          }
         }
       }
     },
@@ -5611,6 +8659,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "%lld秒"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld s"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld Sek."
           }
         }
       }
@@ -5634,6 +8694,18 @@
             "state": "translated",
             "value": "使用 Pro 更改长度"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambia la duración con Pro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Länge mit Pro ändern"
+          }
         }
       }
     },
@@ -5655,6 +8727,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "关闭的场景不会包含在集锦中。向左轻扫标记即可删除。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Los momentos desactivados no se incluyen. Desliza una marca a la izquierda para eliminarlo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ausgeschaltete Momente werden nicht übernommen. Wischen Sie eine Markierung nach links, um sie zu löschen."
           }
         }
       }
@@ -5678,6 +8762,18 @@
             "state": "translated",
             "value": "在比分编辑页面点按 ⭐️ 按钮，即可为想要放入集锦的场景添加标记。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Usa el botón ⭐️ del editor de marcador para marcar los momentos que quieras en el resumen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markieren Sie mit der ⭐️-Taste im Spielstand-Editor Momente für Ihre Highlights."
+          }
         }
       }
     },
@@ -5699,6 +8795,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "集锦"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resumen"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highlights"
           }
         }
       }
@@ -5722,6 +8830,18 @@
             "state": "translated",
             "value": "没有可用于集锦的场景"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No hay momentos para el resumen"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Momente für Highlights"
+          }
         }
       }
     },
@@ -5743,6 +8863,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "导出集锦"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar resumen"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highlights exportieren"
           }
         }
       }
@@ -5766,6 +8898,18 @@
             "state": "translated",
             "value": "添加集锦标记"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir marca de resumen"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highlight-Markierung setzen"
+          }
         }
       }
     },
@@ -5787,6 +8931,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "集锦时长：%@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración del resumen: %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highlight-Länge: %@"
           }
         }
       }
@@ -5810,6 +8966,18 @@
             "state": "translated",
             "value": "导出集锦"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportar resumen"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highlights exportieren"
+          }
         }
       }
     },
@@ -5831,6 +8999,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "制作集锦"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Crear resumen"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Highlights erstellen"
           }
         }
       }
@@ -5854,6 +9034,18 @@
             "state": "translated",
             "value": "标记"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markierung"
+          }
         }
       }
     },
@@ -5875,6 +9067,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "已添加标记（%lld）"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Marca añadida (%lld)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Markierung gesetzt (%lld)"
           }
         }
       }
@@ -5898,6 +9102,18 @@
             "state": "translated",
             "value": "内容"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Contenido"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inhalt"
+          }
         }
       }
     },
@@ -5919,6 +9135,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "剪辑"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clips"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clips"
           }
         }
       }
@@ -5942,6 +9170,18 @@
             "state": "translated",
             "value": "剪辑长度"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración del clip"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliplänge"
+          }
         }
       }
     },
@@ -5963,6 +9203,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "前%1$lld秒・后%2$lld秒"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld s antes, %2$lld s después"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$lld Sek. davor, %2$lld Sek. danach"
           }
         }
       }
@@ -5986,6 +9238,18 @@
             "state": "translated",
             "value": "尚未添加视频"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se han añadido videos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Videos hinzugefügt"
+          }
         }
       }
     },
@@ -6007,6 +9271,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "场景"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Momentos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Momente"
           }
         }
       }
@@ -6030,6 +9306,18 @@
             "state": "translated",
             "value": "场景之前"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antes del momento"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vor dem Moment"
+          }
         }
       }
     },
@@ -6051,6 +9339,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "场景之后"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Después del momento"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach dem Moment"
           }
         }
       }
@@ -6074,6 +9374,18 @@
             "state": "translated",
             "value": "还没有得分或标记"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aún no hay goles ni marcas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Noch keine Tore oder Markierungen"
+          }
         }
       }
     },
@@ -6095,6 +9407,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "截取得分和标记前后的片段并拼接。相近的场景会合并为一段。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se recortan y unen los clips alrededor de los goles y las marcas. Los momentos cercanos se juntan en uno."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Clips rund um Tore und Markierungen werden aneinandergefügt. Nahe beieinanderliegende Momente werden zusammengefasst."
           }
         }
       }
@@ -6118,6 +9442,18 @@
             "state": "translated",
             "value": "包含得分场景"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Incluir goles"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Torszenen einbeziehen"
+          }
         }
       }
     },
@@ -6139,6 +9475,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "时长"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Duración"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Länge"
           }
         }
       }
@@ -6165,6 +9513,18 @@
             "state": "translated",
             "value": "更自由地制作集锦"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más libertad para tus resúmenes"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr Freiheit für Highlights"
+          }
         }
       }
     },
@@ -6186,6 +9546,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "可调整剪辑长度，并可添加任意数量的标记（免费版每场最多 3 个）"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajusta la duración de los clips y añade marcas sin límite (versión gratuita: hasta 3 por partido)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliplänge anpassen und unbegrenzt Markierungen setzen (Gratisversion: bis zu 3 pro Spiel)"
           }
         }
       }
@@ -6209,6 +9581,18 @@
             "state": "translated",
             "value": "未来新增的 Pro 功能也无需额外付费"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las funciones Pro que se añadan en el futuro están incluidas sin coste adicional"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Künftige Pro-Funktionen sind ohne Aufpreis enthalten"
+          }
         }
       }
     },
@@ -6230,6 +9614,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "跳转到 %@ 的标记"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ir a la marca en %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zur Markierung bei %@ springen"
           }
         }
       }
@@ -6253,6 +9649,18 @@
             "state": "translated",
             "value": "视频切换时淡入淡出"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fundido entre videos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überblenden zwischen Videos"
+          }
         }
       }
     },
@@ -6274,6 +9682,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "场景切换时淡入淡出"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fundido entre momentos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Überblenden zwischen Szenen"
           }
         }
       }
@@ -6297,6 +9717,18 @@
             "state": "translated",
             "value": "跳转到 %@ 的视频切换处"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ir al cambio de video en %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zum Videowechsel bei %@ springen"
+          }
         }
       }
     },
@@ -6318,6 +9750,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "无水印分享给球队和家人"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compártelo con tu equipo y tu familia, sin marca de agua"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Wasserzeichen mit Team und Familie teilen"
           }
         }
       }
@@ -6341,6 +9785,18 @@
             "state": "translated",
             "value": "可自由调整集锦片段的长度"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ajusta libremente la duración de los clips del resumen"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cliplänge der Highlights frei anpassen"
+          }
         }
       }
     },
@@ -6362,6 +9818,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "免费版每场比赛最多 %lld 个标记。Pro 版可添加任意数量"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La versión gratuita permite hasta %lld marcas por partido. Con Pro, todos los que quieras."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In der Gratisversion sind bis zu %lld Markierungen pro Spiel möglich. Mit Pro beliebig viele."
           }
         }
       }
@@ -6385,6 +9853,18 @@
             "state": "translated",
             "value": "省 %@"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ahorra %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ sparen"
+          }
         }
       }
     },
@@ -6406,6 +9886,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "每月 %@"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/mes"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@/Monat"
           }
         }
       }
@@ -6429,6 +9921,18 @@
             "state": "translated",
             "value": "免费试用 %@"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prueba gratis %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ gratis testen"
+          }
         }
       }
     },
@@ -6450,6 +9954,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "以 %@ 购买"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Comprar por %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für %@ kaufen"
           }
         }
       }
@@ -6473,6 +9989,18 @@
             "state": "translated",
             "value": "开始使用 Pro"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Empezar Pro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro starten"
+          }
         }
       }
     },
@@ -6494,6 +10022,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "无额外费用，不会自动续订"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin cargos adicionales ni renovación automática"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Zusatzkosten und keine automatische Verlängerung"
           }
         }
       }
@@ -6523,6 +10063,18 @@
             "state": "translated",
             "value": "%1$@后 %2$@。期间内可随时取消"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis durante %1$@, luego %2$@. Cancela cuando quieras durante la prueba."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ gratis, danach %2$@. Während der Testphase jederzeit kündbar."
+          }
         }
       }
     },
@@ -6544,6 +10096,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "%@。可随时取消"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. Cancela cuando quieras."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@. Jederzeit kündbar."
           }
         }
       }
@@ -6567,6 +10131,18 @@
             "state": "translated",
             "value": "右下角带有“OverScore”标志"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aparece el logo «OverScore» en la esquina inferior derecha"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unten rechts erscheint das „OverScore“-Logo"
+          }
         }
       }
     },
@@ -6589,6 +10165,18 @@
             "state": "translated",
             "value": "升级 Pro 后，可立即重新导出无标志的视频。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con Pro puedes volver a exportar este video sin logo al instante."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Pro können Sie dieses Video sofort ohne Logo neu exportieren."
+          }
         }
       }
     },
@@ -6607,6 +10195,18 @@
           }
         },
         "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pro"
+          }
+        },
+        "de": {
           "stringUnit": {
             "state": "translated",
             "value": "Pro"
@@ -6633,6 +10233,18 @@
             "state": "translated",
             "value": "不添加标志"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quitar logo"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Logo entfernen"
+          }
         }
       }
     },
@@ -6651,6 +10263,18 @@
           }
         },
         "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PRO"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PRO"
+          }
+        },
+        "de": {
           "stringUnit": {
             "state": "translated",
             "value": "PRO"
@@ -6677,6 +10301,18 @@
             "state": "translated",
             "value": "要去掉标志吗？"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Lo terminas sin logo?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Logo fertigstellen?"
+          }
         }
       }
     },
@@ -6698,6 +10334,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "有标志（免费版）"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con logo (gratis)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Logo (Gratis)"
           }
         }
       }
@@ -6721,6 +10369,18 @@
             "state": "translated",
             "value": "无标志（Pro）"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin logo (Pro)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Logo (Pro)"
+          }
         }
       }
     },
@@ -6742,6 +10402,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "升级 Pro 后，将立即重新导出无标志的视频。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Con Pro, este video se vuelve a exportar sin logo al instante."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Pro wird dieses Video sofort ohne Logo neu exportiert."
           }
         }
       }
@@ -6765,6 +10437,18 @@
             "state": "translated",
             "value": "暂时按原样保存"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guardar así por ahora"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorerst so sichern"
+          }
         }
       }
     },
@@ -6786,6 +10470,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "查看其他方案"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ver otros planes"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Andere Tarife ansehen"
           }
         }
       }
@@ -6809,6 +10505,18 @@
             "state": "translated",
             "value": "了解 Pro"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Más sobre Pro"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mehr über Pro"
+          }
         }
       }
     },
@@ -6830,6 +10538,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "第1行（大字）"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Línea 1 (grande)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeile 1 (groß)"
           }
         }
       }
@@ -6853,6 +10573,18 @@
             "state": "translated",
             "value": "第2行"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Línea 2"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeile 2"
+          }
         }
       }
     },
@@ -6874,6 +10606,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "第3行（小字）"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Línea 3 (pequeña)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeile 3 (klein)"
           }
         }
       }
@@ -6897,6 +10641,18 @@
             "state": "translated",
             "value": "片尾"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Final"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Abspann"
+          }
         }
       }
     },
@@ -6918,6 +10674,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "片头"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apertura"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorspann"
           }
         }
       }
@@ -6941,6 +10709,18 @@
             "state": "translated",
             "value": "片头·片尾"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apertura y final"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorspann & Abspann"
+          }
         }
       }
     },
@@ -6962,6 +10742,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "仅片头"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo apertura"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur Vorspann"
           }
         }
       }
@@ -6985,6 +10777,18 @@
             "state": "translated",
             "value": "前后"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ambas"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beides"
+          }
         }
       }
     },
@@ -7006,6 +10810,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "添加到视频开头"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir antes del video"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vor dem Video einfügen"
           }
         }
       }
@@ -7029,6 +10845,18 @@
             "state": "translated",
             "value": "在视频前后显示几秒对阵、最终比分等信息。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Muestra unos segundos el enfrentamiento, el resultado final y más, antes y después del video."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zeigt vor und nach dem Video einige Sekunden lang die Paarung, das Endergebnis und mehr."
+          }
         }
       }
     },
@@ -7050,6 +10878,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "添加到视频结尾"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Añadir después del video"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nach dem Video einfügen"
           }
         }
       }
@@ -7073,6 +10913,18 @@
             "state": "translated",
             "value": "仅片尾"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Solo final"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur Abspann"
+          }
         }
       }
     },
@@ -7094,6 +10946,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "在导出视频的开头显示%lld秒。默认内容为对阵、比赛信息和比赛日期。全场导出和集锦导出都会添加。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se muestra %lld segundos al inicio del video exportado. Por defecto incluye el enfrentamiento, la información y la fecha del partido. Se añade tanto al partido completo como al resumen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird %lld Sekunden am Anfang des exportierten Videos angezeigt. Standardmäßig mit Paarung, Spielinfo und Spieldatum. Wird sowohl beim ganzen Spiel als auch bei Highlights eingefügt."
           }
         }
       }
@@ -7117,6 +10981,18 @@
             "state": "translated",
             "value": "在导出视频的结尾显示%lld秒。默认内容为最终比分、对阵和比赛信息。全场导出和集锦导出都会添加。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se muestra %lld segundos al final del video exportado. Por defecto incluye el resultado final, el enfrentamiento y la información del partido. Se añade tanto al partido completo como al resumen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wird %lld Sekunden am Ende des exportierten Videos angezeigt. Standardmäßig mit Endergebnis, Paarung und Spielinfo. Wird sowohl beim ganzen Spiel als auch bei Highlights eingefügt."
+          }
         }
       }
     },
@@ -7138,6 +11014,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "恢复为自动内容"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Volver al texto automático"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatischen Text wiederherstellen"
           }
         }
       }
@@ -7161,6 +11049,18 @@
             "state": "translated",
             "value": "关"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desactivado"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aus"
+          }
         }
       }
     },
@@ -7182,6 +11082,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "发送匿名使用数据"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Compartir datos de uso anónimos"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anonyme Nutzungsdaten senden"
           }
         }
       }
@@ -7205,6 +11117,18 @@
             "state": "translated",
             "value": "为改进应用，我们会匿名统计功能的使用次数等信息。比赛名称、球队名称和视频绝不会被发送。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Para mejorar la app, contamos de forma anónima cosas como cuántas veces se usa cada función. Nunca se envían nombres de partidos, nombres de equipos ni videos."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zur Verbesserung der App zählen wir anonym z. B., wie oft Funktionen genutzt werden. Spielnamen, Teamnamen und Videos werden nie gesendet."
+          }
         }
       }
     },
@@ -7226,6 +11150,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "准备需要一些时间。请保持应用打开并稍候。如果仍无进展，请取消后重试。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La preparación está tardando. Mantén la app abierta y espera un poco más. Si no avanza, cancela e inténtalo de nuevo."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Vorbereitung dauert länger. Lassen Sie die App geöffnet und warten Sie noch etwas. Wenn es nicht weitergeht, brechen Sie ab und versuchen Sie es erneut."
           }
         }
       }
@@ -7249,6 +11185,18 @@
             "state": "translated",
             "value": "导出完成前请保持应用打开。切换到其他应用或锁定屏幕可能会中断导出。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén la app abierta hasta que termine la exportación. Si cambias a otra app o bloqueas la pantalla, puede interrumpirse."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lassen Sie die App geöffnet, bis der Export fertig ist. Wenn Sie zu einer anderen App wechseln oder den Bildschirm sperren, kann er unterbrochen werden."
+          }
         }
       }
     },
@@ -7270,6 +11218,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "导出失败，正在更改设置后重试（第 %lld/%lld 次）"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo exportar, así que se reintenta con otros ajustes (intento %lld de %lld)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export fehlgeschlagen, neuer Versuch mit anderen Einstellungen (Versuch %lld von %lld)"
           }
         }
       }
@@ -7293,6 +11253,18 @@
             "state": "translated",
             "value": "请保持应用打开并等待。切换到其他应用或锁定屏幕可能会中断导出。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mantén la app abierta. Si cambias a otra app o bloqueas la pantalla, la exportación puede interrumpirse."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bitte lassen Sie die App geöffnet. Wenn Sie zu einer anderen App wechseln oder den Bildschirm sperren, kann der Export unterbrochen werden."
+          }
         }
       }
     },
@@ -7314,6 +11286,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "无法以原始画质导出，已降低画质导出（%lldp）。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo exportar con la calidad original, así que se exportó con menor calidad (%lldp)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Video konnte nicht in Originalqualität exportiert werden und wurde daher in geringerer Qualität exportiert (%lldp)."
           }
         }
       }
@@ -7337,6 +11321,18 @@
             "state": "translated",
             "value": "导出已中断"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se interrumpió la exportación"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Export wurde unterbrochen"
+          }
         }
       }
     },
@@ -7359,6 +11355,18 @@
             "state": "translated",
             "value": "导出过程中离开了应用或屏幕已锁定，导出已中断。请保持应用打开并重新导出。"
           }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La exportación se interrumpió porque saliste de la app o se bloqueó la pantalla. Mantén la app abierta y vuelve a exportar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Export wurde unterbrochen, weil Sie die App verlassen haben oder der Bildschirm gesperrt wurde. Lassen Sie die App geöffnet und exportieren Sie erneut."
+          }
         }
       }
     },
@@ -7380,6 +11388,18 @@
           "stringUnit": {
             "state": "translated",
             "value": "正在导出视频"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exportando video"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Video wird exportiert"
           }
         }
       }
