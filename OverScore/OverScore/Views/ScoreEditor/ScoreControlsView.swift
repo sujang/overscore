@@ -3,7 +3,8 @@ import SwiftUI
 struct ScoreControlsView: View {
     let match: Match
     let currentTime: TimeInterval
-    let onGoal: (Team) -> Void
+    /// 得点の記録（チーム, 点数）
+    let onGoal: (Team, Int) -> Void
     let onUndo: () -> Void
     let onSetWon: (Team) -> Void
     let onSetUndo: () -> Void
@@ -33,7 +34,7 @@ struct ScoreControlsView: View {
     init(
         match: Match,
         currentTime: TimeInterval,
-        onGoal: @escaping (Team) -> Void,
+        onGoal: @escaping (Team, Int) -> Void,
         onUndo: @escaping () -> Void,
         onSetWon: @escaping (Team) -> Void,
         onSetUndo: @escaping () -> Void,
@@ -102,6 +103,22 @@ struct ScoreControlsView: View {
     }
 
     /// ゴールボタンの色。チームカラー（セクション別設定を含む）があればそれを使い、未設定なら従来色。
+    /// 得点ボタン。バスケのように点数の候補が複数ある競技は +1/+2/+3 を並べる
+    @ViewBuilder
+    private func goalButtons(for team: Team) -> some View {
+        let teamName = team == .home ? match.homeTeamName : match.awayTeamName
+        let increments = match.sportType.scoreIncrements
+        if increments.count > 1 {
+            PointButtons(teamName: teamName, color: goalButtonColor(for: team), increments: increments) { points in
+                onGoal(team, points)
+            }
+        } else {
+            GoalButton(teamName: teamName, color: goalButtonColor(for: team), sportType: match.sportType) {
+                onGoal(team, increments.first ?? 1)
+            }
+        }
+    }
+
     private func goalButtonColor(for team: Team) -> Color {
         match.editorTeamColor(at: currentTime, for: team)
     }
@@ -178,9 +195,7 @@ struct ScoreControlsView: View {
                 .padding(.horizontal)
             } else {
                 HStack(spacing: 12) {
-                    GoalButton(teamName: match.homeTeamName, color: goalButtonColor(for: .home), sportType: match.sportType) {
-                        onGoal(.home)
-                    }
+                    goalButtons(for: .home)
 
                     Button {
                         onUndo()
@@ -191,9 +206,7 @@ struct ScoreControlsView: View {
                     .buttonStyle(.bordered)
                     .disabled(!match.scoreEvents.contains { $0.kind == .point })
 
-                    GoalButton(teamName: match.awayTeamName, color: goalButtonColor(for: .away), sportType: match.sportType) {
-                        onGoal(.away)
-                    }
+                    goalButtons(for: .away)
                 }
                 .padding(.horizontal)
 
@@ -887,6 +900,45 @@ private struct GoalButton: View {
         .buttonStyle(.borderedProminent)
         .tint(color)
         .foregroundStyle(color.prefersDarkForeground ? Color.black : Color.white)
+        .sensoryFeedback(.impact(weight: .heavy), trigger: tapCount)
+    }
+}
+
+// MARK: - Point Buttons
+
+/// 点数ごとの得点ボタン（バスケの +1/+2/+3）。1タップでその点数を記録する
+private struct PointButtons: View {
+    let teamName: String
+    let color: Color
+    let increments: [Int]
+    let onScore: (Int) -> Void
+    @State private var tapCount = 0
+
+    var body: some View {
+        VStack(spacing: 4) {
+            Text(teamName)
+                .font(.caption2.weight(.semibold))
+                .lineLimit(1)
+            HStack(spacing: 6) {
+                ForEach(increments, id: \.self) { points in
+                    Button {
+                        tapCount += 1
+                        onScore(points)
+                    } label: {
+                        Text(verbatim: "+\(points)")
+                            .font(.title3.weight(.bold))
+                            .monospacedDigit()
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 8)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(color)
+                    .foregroundStyle(color.prefersDarkForeground ? Color.black : Color.white)
+                    .accessibilityLabel(Text("\(teamName) \(points)点"))
+                }
+            }
+        }
+        .frame(maxWidth: .infinity)
         .sensoryFeedback(.impact(weight: .heavy), trigger: tapCount)
     }
 }
