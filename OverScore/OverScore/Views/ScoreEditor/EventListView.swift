@@ -104,12 +104,15 @@ struct EventListView: View {
             } label: {
                 HStack {
                     switch item.kind {
-                    case .goal(let team):
+                    case .goal(let team, let points):
                         Image(systemName: sportType.goalSystemImage)
                             .foregroundStyle(team == .home ? .blue : .red)
                         Text(team == .home ? homeTeamName : awayTeamName)
                             .font(.subheadline)
                         Spacer()
+                        if let points, points > 1 || sportType.scoreIncrements.count > 1 {
+                            PointBadge(points: points)
+                        }
                         Text("\(item.homeScore) - \(item.awayScore)")
                             .font(.subheadline.weight(.semibold))
                             .monospacedDigit()
@@ -189,14 +192,14 @@ struct EventListView: View {
         var away = 0
         for event in sortedGoals {
             switch event.team {
-            case .home: home += 1
-            case .away: away += 1
+            case .home: home += event.scoreValue
+            case .away: away += event.scoreValue
             }
             result.append(EventItem(
                 id: event.id.uuidString,
                 sourceID: event.id,
                 timestamp: event.timestamp,
-                kind: .goal(team: event.team),
+                kind: .goal(team: event.team, points: event.kind == .point ? event.points : nil),
                 homeScore: home,
                 awayScore: away
             ))
@@ -346,7 +349,7 @@ private struct TimeEditSheet: View {
 // MARK: - Supporting Types
 
 private enum EventKind {
-    case goal(team: Team)
+    case goal(team: Team, points: Int?)
     case pkKick(team: Team, isGoal: Bool)
     case penaltyTimer(team: Team, durationSeconds: TimeInterval)
     case timeout(team: Team)
@@ -360,4 +363,19 @@ private struct EventItem: Identifiable {
     let kind: EventKind
     let homeScore: Int
     let awayScore: Int
+}
+
+/// 得点の点数バッジ（バスケの+2・+3など）。試合詳細とイベント一覧で共用
+struct PointBadge: View {
+    let points: Int
+
+    var body: some View {
+        Text(verbatim: "+\(points)")
+            .font(.caption.weight(.bold))
+            .monospacedDigit()
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .background(Capsule().fill(.quaternary))
+            .accessibilityLabel(Text("\(points)点"))
+    }
 }

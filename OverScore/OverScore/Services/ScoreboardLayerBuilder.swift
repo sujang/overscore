@@ -86,8 +86,8 @@ struct ScoreboardLayerBuilder {
 
         // レイアウト寸法（プレビューと同じ倍率）
         let circleSize   = base * 1.4  // 高さ（円の直径）
-        let maxHomeScore = config.events.filter { $0.team == .home && $0.kind == .point }.count
-        let maxAwayScore = config.events.filter { $0.team == .away && $0.kind == .point }.count
+        let maxHomeScore = config.events.totalPoints(for: .home)
+        let maxAwayScore = config.events.totalPoints(for: .away)
         let maxScoreDigits = max(1, String(max(maxHomeScore, maxAwayScore)).count)
         let circleWidth  = maxScoreDigits <= 2 ? circleSize : circleSize + CGFloat(maxScoreDigits - 2) * base * 0.7
         let accentHeight = base * 0.125
@@ -828,7 +828,7 @@ struct ScoreboardLayerBuilder {
                     changes.append((event.timestamp, 0))
                 }
             } else if event.kind == .point && event.team == team {
-                score += 1
+                score += event.points
                 changes.append((event.timestamp, score))
             }
         }

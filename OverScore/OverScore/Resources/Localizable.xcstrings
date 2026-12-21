@@ -31,6 +31,28 @@
         }
       }
     },
+    "%@ %lld点": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$lld points"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$lld점"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ %2$lld分"
+          }
+        }
+      }
+    },
     "%@ キックオフ": {
       "localizations": {
         "en": {
@@ -101,6 +123,28 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$lld - %2$lld"
+          }
+        }
+      }
+    },
+    "%lld点": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld points"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld점"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld分"
           }
         }
       }
