@@ -48,11 +48,25 @@ enum Analytics {
         }
         let config = TelemetryDeck.Config(appID: appID, namespace: namespace)
         config.defaultSignalPrefix = "OverScore."
+        // 開発中（Debug）と TestFlight の分はテストモードで送り、本番の集計に混ぜない。
+        // ダッシュボードで Test Mode をオンにすると見られる
+        config.testMode = isTestBuild
         config.defaultParameters = {
             ["isPro": UserDefaults.standard.bool(forKey: isProKey) ? "true" : "false"]
         }
         TelemetryDeck.initialize(config: config)
         self.config = config
+    }
+
+    /// Debug ビルドか TestFlight 配信のビルドなら true
+    private static var isTestBuild: Bool {
+        #if DEBUG
+        return true
+        #else
+        // TestFlight（とサンドボックス）のビルドはレシートのファイル名が sandboxReceipt になる。
+        // TelemetryDeck SDK の isTestFlight と同じ判定
+        return Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+        #endif
     }
 
     /// 設定画面のオン・オフ
@@ -94,8 +108,18 @@ enum Analytics {
         ])
     }
 
-    static func exportFailed(isHighlight: Bool) {
-        signal("Export.failed", ["content": isHighlight ? "highlight" : "fullMatch"])
+    /// - Parameter details: 書き出しの条件（VideoExportService.diagnostics）と、失敗の理由（error）
+    static func exportFailed(isHighlight: Bool, details: [String: String] = [:]) {
+        var parameters = details
+        parameters["content"] = isHighlight ? "highlight" : "fullMatch"
+        signal("Export.failed", parameters)
+    }
+
+    /// 書き出しを始めてもしばらく進捗が 0% のままのとき（端末や動画の条件を調べるため、1回の書き出しにつき1度だけ送る）
+    static func exportStalled(isHighlight: Bool, details: [String: String]) {
+        var parameters = details
+        parameters["content"] = isHighlight ? "highlight" : "fullMatch"
+        signal("Export.stalled", parameters)
     }
 
     static func exportSavedToPhotos(isHighlight: Bool) {

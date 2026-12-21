@@ -8,6 +8,8 @@ final class VideoExportService {
     private(set) var isExporting = false
     private(set) var exportedURL: URL?
     private(set) var error: Error?
+    /// 最後の書き出しの条件（不具合の調査用に Analytics へ送る）。構築前は "stage": "plan" だけ
+    private(set) var diagnostics: [String: String] = [:]
 
     private var exportSession: AVAssetExportSession?
     private var progressTimer: Timer?
@@ -58,6 +60,7 @@ final class VideoExportService {
         exportedURL = nil
         error = nil
         isCancelled = false
+        diagnostics = ["stage": "plan", "videoCount": String(urls.count)]
         UIApplication.shared.isIdleTimerDisabled = true
         beginBackgroundTask()
 
@@ -275,6 +278,7 @@ final class VideoExportService {
             titleCards: titleCards
         )
         let result = plan.result
+        diagnostics = Self.diagnostics(for: plan, videoCount: urls.count)
 
         // 構築中にキャンセルされていたらここで脱出
         // （build自体は中断できないため、セッション生成前の早期チェックで対応）
@@ -317,6 +321,7 @@ final class VideoExportService {
             case .cancelled:
                 throw ExportError.cancelled
             case .failed:
+                recordSessionError(session.error)
                 throw ExportError.exportFailed(session.error?.localizedDescription ?? "Unknown error")
             default:
                 throw ExportError.exportFailed("Unexpected status: \(session.status.rawValue)")
@@ -409,10 +414,42 @@ final class VideoExportService {
         case .cancelled:
             throw ExportError.cancelled
         case .failed:
+            recordSessionError(session.error)
             throw ExportError.exportFailed(session.error?.localizedDescription ?? "Unknown error")
         default:
             throw ExportError.exportFailed("Unexpected status: \(session.status.rawValue)")
         }
+    }
+
+    /// 失敗の理由（ドメインとコード。下位のエラーがあればそれも）を diagnostics に残す
+    private func recordSessionError(_ error: Error?) {
+        guard let error = error as NSError? else { return }
+        var summary = "\(error.domain):\(error.code)"
+        if let underlying = error.userInfo[NSUnderlyingErrorKey] as? NSError {
+            summary += "/\(underlying.domain):\(underlying.code)"
+        }
+        diagnostics["error"] = summary
+    }
+
+    /// 書き出しの条件を Analytics に送れる形にまとめる（個人を特定できる値は入れない）
+    private static func diagnostics(for plan: ExportPlan, videoCount: Int) -> [String: String] {
+        let size = plan.renderSize
+        var values = [
+            "stage": "export",
+            "videoCount": String(videoCount),
+            // 短辺（1080 / 2160 など）
+            "resolution": String(Int(min(size.width, size.height).rounded())),
+            "frameRate": String(Int(plan.frameRate.rounded())),
+            "preset": plan.presetName.replacingOccurrences(of: "AVAssetExportPreset", with: ""),
+            "outputMinutes": String(Int((plan.result.duration.seconds / 60).rounded())),
+        ]
+        if let clips = plan.clips {
+            values["clipCount"] = String(clips.count)
+        }
+        if let sourceDuration = plan.sourceDuration {
+            values["sourceMinutes"] = String(Int((sourceDuration.seconds / 60).rounded()))
+        }
+        return values
     }
 
     static func highlightClipsProvider(match: Match, content: Content) -> ((TimeInterval) -> [HighlightClip])? {
