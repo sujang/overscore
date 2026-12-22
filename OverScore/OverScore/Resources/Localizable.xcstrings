@@ -8471,36 +8471,36 @@
         }
       }
     },
-    "購入の承認待ちです。承認されるとデザインパックが使えます。": {
+    "購入の承認待ちです。承認されるとデザインが使えます。": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your purchase is pending approval. The design pack will be available once it is approved."
+            "value": "Your purchase is pending approval. The design will be available once it is approved."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "구매 승인 대기 중입니다. 승인되면 디자인 팩을 사용할 수 있습니다."
+            "value": "구매 승인 대기 중입니다. 승인되면 디자인을 사용할 수 있습니다."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "购买正在等待批准。批准后即可使用设计包。"
+            "value": "购买正在等待批准。批准后即可使用该设计。"
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tu compra está pendiente de aprobación. Podrás usar el paquete de diseños cuando se apruebe."
+            "value": "Tu compra está pendiente de aprobación. Podrás usar el diseño cuando se apruebe."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ihr Kauf wartet auf Genehmigung. Das Designpaket ist verfügbar, sobald er genehmigt ist."
+            "value": "Ihr Kauf wartet auf Genehmigung. Das Design ist verfügbar, sobald er genehmigt ist."
           }
         }
       }

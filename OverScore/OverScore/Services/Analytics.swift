@@ -170,8 +170,9 @@ enum Analytics {
         signal("DesignPack.paywallShown", ["trigger": trigger, "theme": theme])
     }
 
-    static func designPackPurchased() {
-        signal("DesignPack.purchased")
+    /// - Parameter productID: 買った商品（パックか単体かを見分ける）
+    static func designPackPurchased(productID: String) {
+        signal("DesignPack.purchased", ["product": productID])
     }
 
     /// 購入（無料トライアル開始を含む）が完了したとき。
