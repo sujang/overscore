@@ -217,8 +217,58 @@ let japaneseTestDevices = simDevices(iPhoneDir: "ja_sim", iPadDir: "ja_sim_ipad"
     Shot(file: "periods.png", logoRects: [], captions: JapaneseTestMessage.periods),
 ])
 
+/// バスケ向けのカスタムプロダクトページ（experiments/aso/004）。日本語 "bb-ja"・英語 "bb-en"。
+/// 元画像は AppStore/images/bb_<ja|en>_sim{,_ipad}/、出力は AppStore/screenshots/bb-<ja|en>/
+enum BasketballMessage {
+    static let beforeAfter: [String: Caption] = [
+        "bb-ja": Caption(headline: "バスケの試合を、中継風に。", subline: "撮影したままの動画にスコアボード"),
+        "bb-en": Caption(headline: "Broadcast-style scoreboard", subline: "Works with footage from any camera"),
+    ]
+    static let goal: [String: Caption] = [
+        "bb-ja": Caption(headline: "+2・+3も1タップで", subline: "得点はあとから、動画を見ながら"),
+        "bb-en": Caption(headline: "+2 and +3 in one tap", subline: "Tap when a basket is scored"),
+    ]
+    static let periods: [String: Caption] = [
+        "bb-ja": Caption(headline: "Q1〜Q4・OTに対応", subline: "タイムアウトの回数も表示"),
+        "bb-en": Caption(headline: "Quarters, OT, timeouts", subline: "Keep the game clock for each quarter"),
+    ]
+    static let highlight: [String: Caption] = [
+        "bb-ja": Caption(headline: "見せ場だけを1本に", subline: "マーカーの前後を切り出してハイライト"),
+        "bb-en": Caption(headline: "Big plays, one reel", subline: "Clip around your markers automatically"),
+    ]
+    static let design: [String: Caption] = [
+        "bb-ja": Caption(headline: "自分たちのチームの色に", subline: "テーマ・チームカラー・位置・サイズを調整"),
+        "bb-en": Caption(headline: "Your team colors", subline: "Adjust theme, colors, position, and size"),
+    ]
+    static let share: [String: Caption] = [
+        "bb-ja": Caption(headline: "チームの共有や卒団記念に", subline: "MP4で書き出して写真に保存"),
+        "bb-en": Caption(headline: "Ready for the team chat", subline: "Export as MP4 and save to Photos"),
+    ]
+    static let compareLabels: [String: (before: String, after: String)] = [
+        "bb-ja": ("撮影したまま", "OverScoreで書き出した動画"),
+        "bb-en": ("As recorded", "Exported with OverScore"),
+    ]
+}
+
+func basketballDevices(_ lang: String) -> [Device] {
+    simDevices(iPhoneDir: "bb_\(lang)_sim", iPadDir: "bb_\(lang)_sim_ipad", shots: [
+        Shot(file: "", logoRects: [], captions: BasketballMessage.beforeAfter,
+             compare: Compare(before: "before.jpg", after: "after.jpg", labels: BasketballMessage.compareLabels)),
+        Shot(file: "goal.png", logoRects: [], captions: BasketballMessage.goal),
+        Shot(file: "periods.png", logoRects: [], captions: BasketballMessage.periods),
+        Shot(file: "highlight.png", logoRects: [], captions: BasketballMessage.highlight),
+        Shot(file: "design.png", logoRects: [], captions: BasketballMessage.design),
+        Shot(file: "detail.png", logoRects: [], captions: BasketballMessage.share),
+    ])
+}
+
 /// 言語ごとに元画像と構成を差し替える（指定のない言語は `devices`）
-let devicesByLanguage: [String: [Device]] = ["ko": koreanDevices, "ja-ppo": japaneseTestDevices]
+let devicesByLanguage: [String: [Device]] = [
+    "ko": koreanDevices,
+    "ja-ppo": japaneseTestDevices,
+    "bb-ja": basketballDevices("ja"),
+    "bb-en": basketballDevices("en"),
+]
 
 let devices: [Device] = [
     Device(
@@ -267,6 +317,8 @@ let backgroundBottom = CGColor(srgbRed: 0.098, green: 0.329, blue: 0.196, alpha:
 let fontNames: [String: (headline: String, subline: String)] = [
     "ja": ("HiraginoSans-W8", "HiraginoSans-W6"),
     "ja-ppo": ("HiraginoSans-W8", "HiraginoSans-W6"),
+    "bb-ja": ("HiraginoSans-W8", "HiraginoSans-W6"),
+    "bb-en": ("HiraginoSans-W8", "HiraginoSans-W6"),
     "en": ("HiraginoSans-W8", "HiraginoSans-W6"),
     "ko": ("AppleSDGothicNeo-Heavy", "AppleSDGothicNeo-Bold"),
     "zh-Hans": ("PingFangSC-Semibold", "PingFangSC-Medium"),
