@@ -152,11 +152,9 @@ final class Match {
             let lastSetWon = scoreEvents
                 .filter { $0.kind == .setWon }
                 .max(by: { $0.timestamp < $1.timestamp })?.timestamp ?? -1
-            return scoreEvents.filter {
-                $0.team == team && $0.kind == .point && $0.timestamp > lastSetWon
-            }.count
+            return scoreEvents.filter { $0.timestamp > lastSetWon }.totalPoints(for: team)
         }
-        return scoreEvents.filter { $0.team == team && $0.kind == .point }.count
+        return scoreEvents.totalPoints(for: team)
     }
 
     var homeSetCount: Int {
@@ -304,8 +302,8 @@ final class Match {
         var away = 0
         for event in sortedEvents where event.timestamp <= time && event.timestamp > resetBoundary && event.kind == .point {
             switch event.team {
-            case .home: home += 1
-            case .away: away += 1
+            case .home: home += event.points
+            case .away: away += event.points
             }
         }
         return (home, away)

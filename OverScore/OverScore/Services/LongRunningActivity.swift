@@ -55,13 +55,26 @@ final class LongRunningActivity {
     /// - Parameters:
     ///   - name: デバッグ用のタスク名
     ///   - title: iOS 26 以降でシステムの進捗表示に出すタイトル
-    static func begin(name: String, title: String) -> LongRunningActivity {
+    ///   - kind: 継続処理タスクの種類（Info.plist の BGTaskSchedulerPermittedIdentifiers に登録した名前）
+    ///   - subtitle: iOS 26 以降でシステムの進捗表示に出すサブタイトル
+    static func begin(
+        name: String,
+        title: String,
+        kind: Kind = .import,
+        subtitle: String = String(localized: "写真ライブラリから取り込んでいます")
+    ) -> LongRunningActivity {
         let activity = LongRunningActivity()
-        activity.start(name: name, title: title)
+        activity.start(name: name, title: title, kind: kind, subtitle: subtitle)
         return activity
     }
 
-    private func start(name: String, title: String) {
+    /// 継続処理タスクの識別子の種類。"<bundleID>.<rawValue>.*" を Info.plist に登録してある
+    enum Kind: String {
+        case `import`
+        case export
+    }
+
+    private func start(name: String, title: String, kind: Kind, subtitle: String) {
         isActive = true
         Self.activeCount += 1
         UIApplication.shared.isIdleTimerDisabled = true
@@ -71,7 +84,7 @@ final class LongRunningActivity {
             }
         }
         if #available(iOS 26.0, *) {
-            submitContinuedProcessingTask(title: title)
+            submitContinuedProcessingTask(title: title, kind: kind, subtitle: subtitle)
         }
         heartbeatTimer = Timer.scheduledTimer(withTimeInterval: Self.heartbeatInterval, repeats: true) { [weak self] _ in
             MainActor.assumeIsolated {
@@ -149,10 +162,10 @@ final class LongRunningActivity {
     // MARK: - BGContinuedProcessingTask (iOS 26+)
 
     @available(iOS 26.0, *)
-    private func submitContinuedProcessingTask(title: String) {
+    private func submitContinuedProcessingTask(title: String, kind: Kind, subtitle: String) {
         guard let bundleID = Bundle.main.bundleIdentifier else { return }
-        // Info.plist の BGTaskSchedulerPermittedIdentifiers に "<bundleID>.import.*" を登録済み
-        let identifier = "\(bundleID).import.\(UUID().uuidString)"
+        // Info.plist の BGTaskSchedulerPermittedIdentifiers に "<bundleID>.import.*" "<bundleID>.export.*" を登録済み
+        let identifier = "\(bundleID).\(kind.rawValue).\(UUID().uuidString)"
 
         // 継続処理タスクは起動完了後の登録が許されている。ID は毎回一意なので重複登録にならない。
         // 起動ハンドラは BGTaskScheduler のキュー（メインスレッド以外）で呼ばれる。
@@ -171,7 +184,7 @@ final class LongRunningActivity {
         let request = BGContinuedProcessingTaskRequest(
             identifier: identifier,
             title: title,
-            subtitle: String(localized: "写真ライブラリから取り込んでいます")
+            subtitle: subtitle
         )
         // すぐに開始できない場合は待たずに諦める（進捗表示なしで取り込みは続ける）
         request.strategy = .fail

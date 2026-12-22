@@ -442,7 +442,7 @@ struct ScoreEditorView: View {
         ScoreControlsView(
             match: match,
             currentTime: currentTime,
-            onGoal: { team in addGoal(team: team, at: currentTime) },
+            onGoal: { team, points in addGoal(team: team, points: points, at: currentTime) },
             onUndo: { undoLastGoal() },
             onSetWon: { team in addSetWon(team: team, at: currentTime) },
             onSetUndo: { undoLastSetWon() },
@@ -512,8 +512,8 @@ struct ScoreEditorView: View {
         }
     }
 
-    private func addGoal(team: Team, at timestamp: TimeInterval) {
-        let event = ScoreEvent(team: team, timestamp: timestamp, kind: .point)
+    private func addGoal(team: Team, points: Int = 1, at timestamp: TimeInterval) {
+        let event = ScoreEvent(team: team, timestamp: timestamp, kind: .point, points: points)
         event.match = match
         match.scoreEvents.append(event)
         modelContext.insert(event)

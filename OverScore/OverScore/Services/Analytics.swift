@@ -7,8 +7,8 @@ import TelemetryDeck
 /// TelemetryDeck の無料プランは月あたりのシグナル数に上限がある（2026-07 以降に作ったアカウントは月5万）。
 /// 上限を超えてもその月の受信が止まるだけで課金はされないが、なるべく月内に収まるよう、送るのは要所だけにする。
 /// - 自動: セッション開始（起動・5分以上のバックグラウンドからの復帰）、初回起動（新規インストール）
-/// - 手動: 新規試合の入力（スポーツ選択・最初の動画の取り込み）、試合作成、書き出し完了・失敗、写真への保存・共有のタップ、
-///   購入画面の表示・プラン選択・購入ボタンのタップ・購入せずに閉じた、比較シートで無料のまま続けた、購入完了
+/// - 手動: 新規試合の入力（スポーツ選択・最初の動画の取り込み）、試合作成、書き出し完了・失敗、写真への保存、共有のタップ・共有の完了、
+///   評価のお願い、購入画面の表示・プラン選択・購入ボタンのタップ・購入せずに閉じた、比較シートで無料のまま続けた、購入完了
 /// - 全シグナルに Pro かどうかと、アプリ内 A/B 実験の割り当て（Experiment）を付ける
 ///
 /// 再生・シーク・得点入力のように1回の利用で何度も起きる操作は送らないこと。
@@ -111,13 +111,25 @@ enum Analytics {
         ])
     }
 
-    static func exportCompleted(isHighlight: Bool, watermark: Bool, durationSeconds: Double) {
-        signal("Export.completed", [
+    /// - Parameters:
+    ///   - fallback: 元の条件で失敗し、条件を落として書き出せた場合のその条件（compatible / reduced / minimal）
+    ///   - firstError: その場合の、元の条件での失敗の理由
+    static func exportCompleted(
+        isHighlight: Bool,
+        watermark: Bool,
+        durationSeconds: Double,
+        fallback: String? = nil,
+        firstError: String? = nil
+    ) {
+        var parameters = [
             "content": isHighlight ? "highlight" : "fullMatch",
             "watermark": watermark ? "true" : "false",
             // 細かい値はばらつくだけなので分単位に丸める
             "durationMinutes": String(Int((durationSeconds / 60).rounded())),
-        ])
+        ]
+        if let fallback { parameters["fallback"] = fallback }
+        if let firstError { parameters["firstError"] = firstError }
+        signal("Export.completed", parameters)
     }
 
     /// - Parameter details: 書き出しの条件（VideoExportService.diagnostics）と、失敗の理由（error）
@@ -136,6 +148,20 @@ enum Analytics {
 
     static func exportSavedToPhotos(isHighlight: Bool) {
         signal("Export.savedToPhotos", ["content": isHighlight ? "highlight" : "fullMatch"])
+    }
+
+    /// 書き出した動画を共有し終えたとき（キャンセルは送らない）
+    /// - Parameter activityType: 共有先の種類（例: jp.naver.line.Share、com.apple.UIKit.activity.Message）。共有した中身は含まない
+    static func exportShared(isHighlight: Bool, activityType: String?) {
+        signal("Export.shared", [
+            "content": isHighlight ? "highlight" : "fullMatch",
+            "activity": activityType ?? "unknown",
+        ])
+    }
+
+    /// App Store の評価ダイアログを呼んだとき（実際に表示されたかはシステムが決めるので分からない）
+    static func reviewRequested(exportCount: Int) {
+        signal("Review.requested", ["exportCount": String(exportCount)])
     }
 
     /// - Parameter trigger: どこから開いたか（watermark / highlightLength / markerLimit / general / comparison）

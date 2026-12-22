@@ -231,16 +231,29 @@ enum VideoCompositionBuilder {
 
     // MARK: - Video Composition (Layer Instructions)
 
+    /// 書き出しをやり直すときに出力の条件を変えるための上書き設定。既定値は従来どおりの出力
+    struct OutputOverride {
+        /// 出力の大きさ（nil なら素材のまま）。素材と違う場合は映像を拡大縮小して合わせる
+        var renderSize: CGSize?
+        /// 出力のフレーム間隔（nil なら従来どおり）
+        var frameDuration: CMTime?
+        /// 出力の色空間を Rec.709 に固定するか
+        var appliesSDRColor = true
+    }
+
     static func makeVideoComposition(
         result: Result,
         videoLayer: CALayer,
-        parentLayer: CALayer
+        parentLayer: CALayer,
+        output: OutputOverride = OutputOverride()
     ) -> AVMutableVideoComposition {
         let videoComposition = AVMutableVideoComposition()
-        videoComposition.renderSize = result.videoSize
+        videoComposition.renderSize = output.renderSize ?? result.videoSize
         // オーバーレイ合成は重いので高フレームレート素材は 60fps に丸める
-        videoComposition.frameDuration = clampedFrameDuration(result.frameDuration)
-        applySDRColorProperties(to: videoComposition)
+        videoComposition.frameDuration = output.frameDuration ?? clampedFrameDuration(result.frameDuration)
+        if output.appliesSDRColor {
+            applySDRColorProperties(to: videoComposition)
+        }
         videoComposition.animationTool = AVVideoCompositionCoreAnimationTool(
             postProcessingAsVideoLayer: videoLayer,
             in: parentLayer
@@ -254,7 +267,8 @@ enum VideoCompositionBuilder {
         if let first = result.segmentTransforms.first {
             let layerInstruction = AVMutableVideoCompositionLayerInstruction(assetTrack: first.track)
             layerInstruction.setTransform(
-                correctedTransform(first.transform, naturalSize: first.naturalSize),
+                correctedTransform(first.transform, naturalSize: first.naturalSize)
+                    .concatenating(scaleTransform(from: result.videoSize, to: videoComposition.renderSize)),
                 at: .zero
             )
             applyBlackFades(to: layerInstruction, result: result)
@@ -268,12 +282,15 @@ enum VideoCompositionBuilder {
     // MARK: - Video Composition (Without Overlay)
 
     static func makeVideoCompositionWithoutOverlay(
-        result: Result
+        result: Result,
+        output: OutputOverride = OutputOverride()
     ) -> AVMutableVideoComposition {
         let videoComposition = AVMutableVideoComposition()
-        videoComposition.renderSize = result.videoSize
-        videoComposition.frameDuration = result.frameDuration
-        applySDRColorProperties(to: videoComposition)
+        videoComposition.renderSize = output.renderSize ?? result.videoSize
+        videoComposition.frameDuration = output.frameDuration ?? result.frameDuration
+        if output.appliesSDRColor {
+            applySDRColorProperties(to: videoComposition)
+        }
 
         let instruction = AVMutableVideoCompositionInstruction()
         instruction.timeRange = CMTimeRange(start: .zero, duration: result.duration)
@@ -282,7 +299,8 @@ enum VideoCompositionBuilder {
         if let first = result.segmentTransforms.first {
             let layerInstruction = AVMutableVideoCompositionLayerInstruction(assetTrack: first.track)
             layerInstruction.setTransform(
-                correctedTransform(first.transform, naturalSize: first.naturalSize),
+                correctedTransform(first.transform, naturalSize: first.naturalSize)
+                    .concatenating(scaleTransform(from: result.videoSize, to: videoComposition.renderSize)),
                 at: .zero
             )
             applyBlackFades(to: layerInstruction, result: result)
@@ -291,6 +309,25 @@ enum VideoCompositionBuilder {
 
         videoComposition.instructions = [instruction]
         return videoComposition
+    }
+
+    /// 素材の大きさから出力の大きさへ合わせる拡大縮小（同じなら何もしない）
+    private static func scaleTransform(from source: CGSize, to target: CGSize) -> CGAffineTransform {
+        guard source.width > 0, source.height > 0, source != target else { return .identity }
+        return CGAffineTransform(scaleX: target.width / source.width, y: target.height / source.height)
+    }
+
+    /// 短辺が maxShortSide 以下になるよう縮小し、縦横を multiple の倍数（最低でも偶数）に揃えた大きさ。
+    /// 端数のある大きさや奇数の大きさはエンコーダーが受け付けないことがあるため、やり直しのときに使う。
+    static func normalizedRenderSize(_ size: CGSize, maxShortSide: CGFloat, multiple: Int = 2) -> CGSize {
+        guard size.width > 0, size.height > 0 else { return size }
+        let shortSide = min(size.width, size.height)
+        let scale = min(1, maxShortSide / shortSide)
+        let step = CGFloat(max(2, multiple))
+        func align(_ value: CGFloat) -> CGFloat {
+            max(step, (value * scale / step).rounded() * step)
+        }
+        return CGSize(width: align(size.width), height: align(size.height))
     }
 
     // MARK: - Transition
@@ -414,7 +451,7 @@ enum VideoCompositionBuilder {
     private static let standardRateRelativeTolerance = 0.005
     /// オーバーレイ合成時に許容する最大フレームレート。
     /// 60 と 59.94 はそのまま通し、120/240 のスローモー素材だけを間引くための閾値。
-    private static let maxOverlayFrameRate = 60.5
+    static let maxOverlayFrameRate = 60.5
     /// AVAssetReader フォールバックで走査する先頭の時間範囲。
     private static let readerScanDuration = CMTime(value: 20, timescale: 1)
 
@@ -661,11 +698,11 @@ enum VideoCompositionBuilder {
     /// 現実的でなくなるため、60fps 以下に収まるまでフレーム長を2倍にしていく。
     /// 割り算ではなく整数倍で間引くので、ドロップフレーム系も有理数の正確さを保ったまま
     /// （119.88 → 59.94）落とせる。オーバーレイなしの passthrough 書き出しは対象外。
-    static func clampedFrameDuration(_ frameDuration: CMTime) -> CMTime {
+    static func clampedFrameDuration(_ frameDuration: CMTime, maxFrameRate: Double = maxOverlayFrameRate) -> CMTime {
         guard frameDuration.isNumeric, frameDuration.seconds > 0 else { return frameDuration }
 
         var result = frameDuration
-        while result.seconds > 0, 1.0 / result.seconds > maxOverlayFrameRate {
+        while result.seconds > 0, 1.0 / result.seconds > maxFrameRate {
             let doubled = CMTime(value: result.value * 2, timescale: result.timescale)
             guard doubled.isNumeric, doubled.seconds > result.seconds else { break }
             result = doubled

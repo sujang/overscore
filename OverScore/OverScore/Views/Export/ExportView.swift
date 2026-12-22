@@ -128,6 +128,12 @@ struct ExportView: View {
                 .buttonStyle(.borderedProminent)
                 .frame(maxWidth: 400)
 
+                Text("書き出しが終わるまでアプリを開いたままにしてください。ほかのアプリに切り替えたり画面をロックしたりすると、中断されることがあります。")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 400)
+
                 Spacer()
             }
             .padding()
@@ -169,6 +175,12 @@ struct ExportView: View {
         comparisonContinueAction = continueAction
         actionAfterComparison = nil
         showComparison = true
+    }
+
+    /// 比較シートを自動で出す（A は完了直後、B は最初の共有・保存のタップ時）。出した日は評価のお願いを出さない
+    private func autoPresentComparison(continueAction: ProComparisonSheet.ContinueAction) {
+        presentComparison(continueAction: continueAction)
+        ReviewRequester.upsellDidAutoPresent()
     }
 
     /// 実験 paywallV3 の B で、共有・保存の前に比較シートを挟むか
@@ -278,7 +290,9 @@ struct ExportView: View {
             set: { vm.showShareSheet = $0 }
         )) {
             if let url = vm.exportedURL {
-                ShareSheet(items: [url])
+                ShareSheet(items: [url]) { activityType, completed in
+                    vm.shareDidFinish(activityType: activityType, completed: completed)
+                }
             }
         }
         .sheet(isPresented: $showComparison, onDismiss: {
@@ -310,7 +324,7 @@ struct ExportView: View {
             if Experiment.paywallV3.isB {
                 comparisonPendingUntilShareOrSave = true
             } else {
-                presentComparison(continueAction: .save)
+                autoPresentComparison(continueAction: .save)
             }
         }
     }
@@ -329,6 +343,20 @@ struct ExportView: View {
             }
             .progressViewStyle(.linear)
             .frame(maxWidth: 300)
+
+            if vm.retryAttempt > 0 {
+                Text("書き出せなかったため、設定を変えてやり直しています（\(vm.retryAttempt + 1)/\(vm.maxAttempts)回目）")
+                    .font(.footnote)
+                    .foregroundStyle(.orange)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 300)
+            }
+
+            Label("アプリを開いたままお待ちください。ほかのアプリに切り替えたり画面をロックしたりすると中断されることがあります。", systemImage: "iphone")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: 300)
 
             if vm.isSlowToStart && vm.progress == 0 {
                 Text("準備に時間がかかっています。アプリを開いたまましばらくお待ちください。進まない場合はキャンセルして、もう一度お試しください。")
@@ -365,11 +393,19 @@ struct ExportView: View {
                 .font(.headline)
                 .foregroundStyle(.green)
 
+            if let shortSide = vm.fallbackShortSide {
+                Text("元の画質では書き出せなかったため、画質を下げて書き出しました（\(shortSide)p）")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.center)
+                    .frame(maxWidth: 400)
+            }
+
             HStack(spacing: 16) {
                 Button {
                     Analytics.exportShareTapped(isHighlight: isHighlight)
                     if shouldPresentComparisonBeforeShareOrSave(vm: vm) {
-                        presentComparison(continueAction: .share)
+                        autoPresentComparison(continueAction: .share)
                     } else {
                         vm.showShareSheet = true
                     }
@@ -381,7 +417,7 @@ struct ExportView: View {
 
                 Button {
                     if shouldPresentComparisonBeforeShareOrSave(vm: vm) {
-                        presentComparison(continueAction: .save)
+                        autoPresentComparison(continueAction: .save)
                     } else {
                         vm.saveToPhotos()
                     }
@@ -448,14 +484,19 @@ struct ExportView: View {
     }
 
     private func errorView(error: Error) -> some View {
-        VStack(spacing: 16) {
+        // アプリを離れたことによる中断は、素材の問題ではないことが分かるよう表示を分ける
+        let interrupted: Bool = {
+            if case VideoExportService.ExportError.interrupted? = error as? VideoExportService.ExportError { return true }
+            return false
+        }()
+        return VStack(spacing: 16) {
             Spacer()
 
-            Image(systemName: "exclamationmark.triangle.fill")
+            Image(systemName: interrupted ? "pause.circle.fill" : "exclamationmark.triangle.fill")
                 .font(.largeTitle)
-                .foregroundStyle(.red)
+                .foregroundStyle(interrupted ? .orange : .red)
 
-            Text("エクスポートに失敗しました")
+            Text(interrupted ? String(localized: "書き出しが中断されました") : String(localized: "エクスポートに失敗しました"))
                 .font(.headline)
 
             Text(error.localizedDescription)
