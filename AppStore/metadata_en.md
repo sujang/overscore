@@ -64,7 +64,7 @@ SUPPORTED SPORTS
 Soccer, futsal, handball, rugby, hockey, basketball, and more
 
 LANGUAGES
-Japanese, English, Korean, Simplified Chinese
+Japanese, English, Korean, Simplified Chinese, Spanish, German
 
 SUBSCRIPTIONS
 The monthly and yearly plans are auto-renewing subscriptions. Payment is charged to your Apple ID at confirmation of purchase. Subscriptions renew automatically unless canceled at least 24 hours before the end of the current period. You can cancel in your App Store account settings. If you cancel during the free trial, you will not be charged.
