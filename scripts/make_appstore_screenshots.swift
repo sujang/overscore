@@ -6,6 +6,7 @@
 //
 // 元画像: AppStore/images/{iPhone,iPad}/*.PNG（実機のスクリーンショット）
 //         AppStore/images/ko_sim{,_ipad}/*（韓国語版。シミュレータで CG のデモ試合を撮影したもの）
+//         AppStore/images/ja_sim{,_ipad}/*（日本語の A/B テスト用 "ja-ppo"。撮り方は ko_sim と同じで、アプリを日本語表示にする）
 // 出力:   AppStore/screenshots/<言語>/{iPhone_6.9,iPad_13}/NN.png
 //         AppStore/screenshots/header/header_21x9.png（プロダクトページのヘッダー、言語共通）
 //
@@ -137,54 +138,137 @@ enum KoreanMessage {
     ]
 }
 
-let koreanDevices: [Device] = [
-    Device(
-        name: "iPhone_6.9",
-        sourceDir: "ko_sim",
-        canvas: CGSize(width: 1320, height: 2868),
-        statusBarHeight: 186,
-        screenWidth: 1060,
-        screenTop: 640,
-        cornerRadius: 64,
-        headlineSize: 104,
-        sublineSize: 54,
-        captionTop: 230,
-        shots: [
-            Shot(file: "", logoRects: [], captions: KoreanMessage.beforeAfter,
-                 compare: Compare(before: "before.jpg", after: "after.jpg", labels: KoreanMessage.compareLabels)),
-            Shot(file: "goal.png", logoRects: [], captions: KoreanMessage.goal),
-            Shot(file: "highlight.png", logoRects: [], captions: KoreanMessage.highlight),
-            Shot(file: "periods.png", logoRects: [], captions: KoreanMessage.periods),
-            Shot(file: "design.png", logoRects: [], captions: KoreanMessage.design),
-            Shot(file: "detail.png", logoRects: [], captions: KoreanMessage.share),
-        ]
-    ),
-    // iPad は縦向きで撮影（ビフォー/アフターを上下に並べられるよう、キャンバスも縦）
-    Device(
-        name: "iPad_13",
-        sourceDir: "ko_sim_ipad",
-        canvas: CGSize(width: 2064, height: 2752),
-        statusBarHeight: 60,
-        screenWidth: 1640,
-        screenTop: 560,
-        cornerRadius: 56,
-        headlineSize: 116,
-        sublineSize: 60,
-        captionTop: 190,
-        shots: [
-            Shot(file: "", logoRects: [], captions: KoreanMessage.beforeAfter,
-                 compare: Compare(before: "before.jpg", after: "after.jpg", labels: KoreanMessage.compareLabels)),
-            Shot(file: "goal.png", logoRects: [], captions: KoreanMessage.goal),
-            Shot(file: "highlight.png", logoRects: [], captions: KoreanMessage.highlight),
-            Shot(file: "periods.png", logoRects: [], captions: KoreanMessage.periods),
-            Shot(file: "design.png", logoRects: [], captions: KoreanMessage.design),
-            Shot(file: "detail.png", logoRects: [], captions: KoreanMessage.share),
-        ]
-    ),
-]
+/// シミュレータで撮影した画面（iPhone 17 Pro 縦・iPad Pro 13インチ 縦）から、iPhone と iPad で同じ構成のセットを作る
+func simDevices(iPhoneDir: String, iPadDir: String, shots: [Shot]) -> [Device] {
+    [
+        Device(
+            name: "iPhone_6.9",
+            sourceDir: iPhoneDir,
+            canvas: CGSize(width: 1320, height: 2868),
+            statusBarHeight: 186,
+            screenWidth: 1060,
+            screenTop: 640,
+            cornerRadius: 64,
+            headlineSize: 104,
+            sublineSize: 54,
+            captionTop: 230,
+            shots: shots
+        ),
+        // iPad は縦向きで撮影（ビフォー/アフターを上下に並べられるよう、キャンバスも縦）
+        Device(
+            name: "iPad_13",
+            sourceDir: iPadDir,
+            canvas: CGSize(width: 2064, height: 2752),
+            statusBarHeight: 60,
+            screenWidth: 1640,
+            screenTop: 560,
+            cornerRadius: 56,
+            headlineSize: 116,
+            sublineSize: 60,
+            captionTop: 190,
+            shots: shots
+        ),
+    ]
+}
+
+let koreanDevices = simDevices(iPhoneDir: "ko_sim", iPadDir: "ko_sim_ipad", shots: [
+    Shot(file: "", logoRects: [], captions: KoreanMessage.beforeAfter,
+         compare: Compare(before: "before.jpg", after: "after.jpg", labels: KoreanMessage.compareLabels)),
+    Shot(file: "goal.png", logoRects: [], captions: KoreanMessage.goal),
+    Shot(file: "highlight.png", logoRects: [], captions: KoreanMessage.highlight),
+    Shot(file: "periods.png", logoRects: [], captions: KoreanMessage.periods),
+    Shot(file: "design.png", logoRects: [], captions: KoreanMessage.design),
+    Shot(file: "detail.png", logoRects: [], captions: KoreanMessage.share),
+])
+
+/// 日本語の A/B テスト用（プロダクトページの最適化、experiments/aso/001）。
+/// 仕上がり → 操作の手軽さ → ハイライトの順に見せる。出力は AppStore/screenshots/ja-ppo/
+enum JapaneseTestMessage {
+    static let beforeAfter: [String: Caption] = [
+        "ja-ppo": Caption(headline: "撮った試合が、中継風に。", subline: "撮影したままの動画にスコアボード"),
+    ]
+    static let goal: [String: Caption] = [
+        "ja-ppo": Caption(headline: "ゴールはタップするだけ", subline: "試合中は撮るだけ。得点はあとから"),
+    ]
+    static let highlight: [String: Caption] = [
+        "ja-ppo": Caption(headline: "ゴール場面だけを1本に", subline: "ハイライト動画を自動で作成"),
+    ]
+    static let share: [String: Caption] = [
+        "ja-ppo": Caption(headline: "卒団記念やチームの共有に", subline: "MP4で書き出して写真に保存"),
+    ]
+    static let design: [String: Caption] = [
+        "ja-ppo": Caption(headline: "自分たちのチームの色に", subline: "テーマ・チームカラー・位置・サイズを調整"),
+    ]
+    static let periods: [String: Caption] = [
+        "ja-ppo": Caption(headline: "前半・後半・延長・PKまで", subline: "動画の結合とタイマー引き継ぎも"),
+    ]
+    static let compareLabels: [String: (before: String, after: String)] = [
+        "ja-ppo": ("撮影したまま", "OverScoreで書き出した動画"),
+    ]
+}
+
+let japaneseTestDevices = simDevices(iPhoneDir: "ja_sim", iPadDir: "ja_sim_ipad", shots: [
+    Shot(file: "", logoRects: [], captions: JapaneseTestMessage.beforeAfter,
+         compare: Compare(before: "before.jpg", after: "after.jpg", labels: JapaneseTestMessage.compareLabels)),
+    Shot(file: "goal.png", logoRects: [], captions: JapaneseTestMessage.goal),
+    Shot(file: "highlight.png", logoRects: [], captions: JapaneseTestMessage.highlight),
+    Shot(file: "detail.png", logoRects: [], captions: JapaneseTestMessage.share),
+    Shot(file: "design.png", logoRects: [], captions: JapaneseTestMessage.design),
+    Shot(file: "periods.png", logoRects: [], captions: JapaneseTestMessage.periods),
+])
+
+/// バスケ向けのカスタムプロダクトページ（experiments/aso/004）。日本語 "bb-ja"・英語 "bb-en"。
+/// 元画像は AppStore/images/bb_<ja|en>_sim{,_ipad}/、出力は AppStore/screenshots/bb-<ja|en>/
+enum BasketballMessage {
+    static let beforeAfter: [String: Caption] = [
+        "bb-ja": Caption(headline: "バスケの試合を、中継風に。", subline: "撮影したままの動画にスコアボード"),
+        "bb-en": Caption(headline: "Broadcast-style scoreboard", subline: "Works with footage from any camera"),
+    ]
+    static let goal: [String: Caption] = [
+        "bb-ja": Caption(headline: "+2・+3も1タップで", subline: "得点はあとから、動画を見ながら"),
+        "bb-en": Caption(headline: "+2 and +3 in one tap", subline: "Tap when a basket is scored"),
+    ]
+    static let periods: [String: Caption] = [
+        "bb-ja": Caption(headline: "Q1〜Q4・OTに対応", subline: "タイムアウトの回数も表示"),
+        "bb-en": Caption(headline: "Quarters, OT, timeouts", subline: "Keep the game clock for each quarter"),
+    ]
+    static let highlight: [String: Caption] = [
+        "bb-ja": Caption(headline: "見せ場だけを1本に", subline: "マーカーの前後を切り出してハイライト"),
+        "bb-en": Caption(headline: "Big plays, one reel", subline: "Clip around your markers automatically"),
+    ]
+    static let design: [String: Caption] = [
+        "bb-ja": Caption(headline: "自分たちのチームの色に", subline: "テーマ・チームカラー・位置・サイズを調整"),
+        "bb-en": Caption(headline: "Your team colors", subline: "Adjust theme, colors, position, and size"),
+    ]
+    static let share: [String: Caption] = [
+        "bb-ja": Caption(headline: "チームの共有や卒団記念に", subline: "MP4で書き出して写真に保存"),
+        "bb-en": Caption(headline: "Ready for the team chat", subline: "Export as MP4 and save to Photos"),
+    ]
+    static let compareLabels: [String: (before: String, after: String)] = [
+        "bb-ja": ("撮影したまま", "OverScoreで書き出した動画"),
+        "bb-en": ("As recorded", "Exported with OverScore"),
+    ]
+}
+
+func basketballDevices(_ lang: String) -> [Device] {
+    simDevices(iPhoneDir: "bb_\(lang)_sim", iPadDir: "bb_\(lang)_sim_ipad", shots: [
+        Shot(file: "", logoRects: [], captions: BasketballMessage.beforeAfter,
+             compare: Compare(before: "before.jpg", after: "after.jpg", labels: BasketballMessage.compareLabels)),
+        Shot(file: "goal.png", logoRects: [], captions: BasketballMessage.goal),
+        Shot(file: "periods.png", logoRects: [], captions: BasketballMessage.periods),
+        Shot(file: "highlight.png", logoRects: [], captions: BasketballMessage.highlight),
+        Shot(file: "design.png", logoRects: [], captions: BasketballMessage.design),
+        Shot(file: "detail.png", logoRects: [], captions: BasketballMessage.share),
+    ])
+}
 
 /// 言語ごとに元画像と構成を差し替える（指定のない言語は `devices`）
-let devicesByLanguage: [String: [Device]] = ["ko": koreanDevices]
+let devicesByLanguage: [String: [Device]] = [
+    "ko": koreanDevices,
+    "ja-ppo": japaneseTestDevices,
+    "bb-ja": basketballDevices("ja"),
+    "bb-en": basketballDevices("en"),
+]
 
 let devices: [Device] = [
     Device(
@@ -232,6 +316,9 @@ let backgroundBottom = CGColor(srgbRed: 0.098, green: 0.329, blue: 0.196, alpha:
 
 let fontNames: [String: (headline: String, subline: String)] = [
     "ja": ("HiraginoSans-W8", "HiraginoSans-W6"),
+    "ja-ppo": ("HiraginoSans-W8", "HiraginoSans-W6"),
+    "bb-ja": ("HiraginoSans-W8", "HiraginoSans-W6"),
+    "bb-en": ("HiraginoSans-W8", "HiraginoSans-W6"),
     "en": ("HiraginoSans-W8", "HiraginoSans-W6"),
     "ko": ("AppleSDGothicNeo-Heavy", "AppleSDGothicNeo-Bold"),
     "zh-Hans": ("PingFangSC-Semibold", "PingFangSC-Medium"),
