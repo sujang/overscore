@@ -67,6 +67,18 @@ struct ScoreboardStyle: Codable, Equatable {
         case light
         case broadcast
         case minimal
+        // 別売りのデザイン（ScoreboardDesignRenderer が描く）
+        case led
+        case stadium
+        case neon
+        case chalk
+
+        /// 最初から使えるテーマ
+        static let standard: [Theme] = [.dark, .light, .broadcast, .minimal]
+        /// 別売りのデザイン（Pro には含まれない）
+        static let paidDesigns: [Theme] = [.led, .stadium, .neon, .chalk]
+
+        var isPaidDesign: Bool { Self.paidDesigns.contains(self) }
 
         var displayName: String {
             switch self {
@@ -74,6 +86,10 @@ struct ScoreboardStyle: Codable, Equatable {
             case .light: return "Light"
             case .broadcast: return "Broadcast"
             case .minimal: return "Minimal"
+            case .led: return "LED"
+            case .stadium: return "Stadium"
+            case .neon: return "Neon"
+            case .chalk: return "Chalk"
             }
         }
     }

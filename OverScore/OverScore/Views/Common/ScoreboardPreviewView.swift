@@ -19,6 +19,8 @@ struct ScoreboardPreviewView: View {
     var currentVideoTime: TimeInterval = 0
     var homeSetCount: Int = 0
     var awaySetCount: Int = 0
+    /// 試合を通した最大の得点。書き出しと同じ幅にするために使う（別売りデザインのみ）
+    var maxScore: Int = 0
 
     @State private var homeFlash: Bool = false
     @State private var awayFlash: Bool = false
@@ -30,7 +32,7 @@ struct ScoreboardPreviewView: View {
            let c = Color(hex: hex) {
             return c
         }
-        return style.homeTeamColor ?? Color.scoreboardScore(for: style.theme)
+        return style.homeTeamColor ?? defaultTeamColor(.home)
     }
 
     /// その時点で有効なアウェイチームアクセント色（セクション色オプション対応）
@@ -40,7 +42,13 @@ struct ScoreboardPreviewView: View {
            let c = Color(hex: hex) {
             return c
         }
-        return style.awayTeamColor ?? Color.scoreboardScore(for: style.theme)
+        return style.awayTeamColor ?? defaultTeamColor(.away)
+    }
+
+    private func defaultTeamColor(_ team: Team) -> Color {
+        style.theme.isPaidDesign
+            ? Color(uiColor: ScoreboardDesignRenderer.defaultColor(style.theme, team: team))
+            : Color.scoreboardScore(for: style.theme)
     }
 
     /// currentVideoTime 時点のアクティブセクションを参照し、そのセクションのチーム色 hex を返す。
@@ -59,7 +67,7 @@ struct ScoreboardPreviewView: View {
         switch style.theme {
         case .light:
             return .orange
-        case .dark, .broadcast, .minimal:
+        case .dark, .broadcast, .minimal, .led, .stadium, .neon, .chalk:
             return Color(red: 1.0, green: 0.843, blue: 0.0)
         }
     }
@@ -85,7 +93,11 @@ struct ScoreboardPreviewView: View {
                 // Scoreboard overlay + PK + Penalty timers
                 if style.showTeamsSection {
                     VStack(alignment: .leading, spacing: geo.size.width * Self.baseRatio * 0.25) {
-                        scoreboardContent(containerWidth: geo.size.width)
+                        if style.theme.isPaidDesign {
+                            designContent(containerWidth: geo.size.width)
+                        } else {
+                            scoreboardContent(containerWidth: geo.size.width)
+                        }
 
                         if currentPeriodLabel?.lowercased() == "pk", !pkKicks.isEmpty {
                             pkContent(containerWidth: geo.size.width)
@@ -126,6 +138,54 @@ struct ScoreboardPreviewView: View {
                 awayFlash = false
             }
         }
+    }
+
+    /// 別売りデザインのスコアボード本体
+    private func designContent(containerWidth: CGFloat) -> some View {
+        var labels = timerSegments.compactMap(\.periodLabel).filter { !$0.isEmpty }
+        if let currentPeriodLabel, !currentPeriodLabel.isEmpty, !labels.contains(currentPeriodLabel) {
+            labels.append(currentPeriodLabel)
+        }
+        let isPK = currentPeriodLabel?.lowercased() == "pk"
+        let allPK = !labels.isEmpty && labels.allSatisfy { $0.lowercased() == "pk" }
+            && timerSegments.allSatisfy { $0.periodLabel?.lowercased() == "pk" }
+        let homeTimeouts = style.showTimeouts ? timeouts.filter { $0.team == .home } : []
+        let awayTimeouts = style.showTimeouts ? timeouts.filter { $0.team == .away } : []
+        let seconds = currentMatchSeconds()
+
+        return ScoreboardDesignView(
+            content: .init(
+                theme: style.theme,
+                homeName: homeTeamName,
+                awayName: awayTeamName,
+                periodLabels: labels,
+                showTimer: style.showMatchTimer && !allPK,
+                showPlusPrefix: timerShowPlusPrefix || timerSegments.contains { $0.showPlusPrefix },
+                timerOnRight: style.timerPosition == .right,
+                showScore: style.showScore,
+                maxScoreDigits: String(max(maxScore, homeScore, awayScore, 0)).count,
+                homeTimeoutCount: homeTimeouts.count,
+                awayTimeoutCount: awayTimeouts.count,
+                showSetCount: style.showSetCount
+            ),
+            homeColor: UIColor(effectiveHomeColor),
+            awayColor: UIColor(effectiveAwayColor),
+            homeScore: homeScore,
+            awayScore: awayScore,
+            timerText: isPK ? nil : String(format: "%02d:%02d", seconds / 60, seconds % 60),
+            timerShowsPlus: timerShowPlusPrefix,
+            timerColor: timerDisplayColor.map { UIColor($0) },
+            periodLabel: currentPeriodLabel,
+            homeTimeouts: homeTimeouts,
+            awayTimeouts: awayTimeouts,
+            currentVideoTime: currentVideoTime,
+            homeSetCount: homeSetCount,
+            awaySetCount: awaySetCount,
+            homeFlash: homeFlash,
+            awayFlash: awayFlash,
+            base: containerWidth * Self.baseRatio,
+            outerScale: style.scale
+        )
     }
 
     private func scoreboardContent(containerWidth: CGFloat) -> some View {
@@ -273,12 +333,15 @@ struct ScoreboardPreviewView: View {
     private func matchInfoContent(info: String, containerWidth: CGFloat) -> some View {
         let base = containerWidth * Self.baseRatio
         return Text(info)
-            .font(.system(size: base * 0.45, weight: .medium))
+            .font(style.theme.isPaidDesign
+                ? Font(ScoreboardDesignRenderer.panelFont(style.theme, size: base * 0.45) as CTFont)
+                : .system(size: base * 0.45, weight: .medium))
             .foregroundStyle(Color.scoreboardText(for: style.theme))
             .padding(.horizontal, base * 0.5)
             .padding(.vertical, base * 0.2)
             .background(Color.scoreboardBackground(for: style.theme))
             .clipShape(RoundedRectangle(cornerRadius: base * 0.375))
+            .overlay { panelBorder(base: base) }
     }
 
     private func teamLabel(name: String, color: Color, base: CGFloat, team: Team) -> some View {
@@ -437,6 +500,16 @@ struct ScoreboardPreviewView: View {
             .padding(.vertical, base * 0.2)
             .background(Color.scoreboardBackground(for: style.theme))
             .clipShape(RoundedRectangle(cornerRadius: base * 0.375))
+            .overlay { panelBorder(base: base) }
+        }
+    }
+
+    /// 別売りデザインの小さなパネル（試合情報・PK・ペナルティ）の枠線
+    @ViewBuilder
+    private func panelBorder(base: CGFloat) -> some View {
+        if let border = ScoreboardDesignRenderer.panelBorder(style.theme), style.theme.isPaidDesign {
+            RoundedRectangle(cornerRadius: base * 0.375)
+                .strokeBorder(Color(uiColor: border.color), lineWidth: base * border.width)
         }
     }
 
@@ -462,6 +535,7 @@ struct ScoreboardPreviewView: View {
         .padding(.vertical, base * 0.25)
         .background(Color.scoreboardBackground(for: style.theme))
         .clipShape(RoundedRectangle(cornerRadius: base * 0.375))
+        .overlay { panelBorder(base: base) }
     }
 
     private func pkRow(teamName: String, kicks: [PKKick], base: CGFloat) -> some View {

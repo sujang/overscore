@@ -111,6 +111,12 @@ struct ProPaywallView: View {
             .onAppear {
                 Analytics.paywallShown(trigger: trigger.analyticsName)
             }
+            .onDisappear {
+                // 購入・復元せずに閉じた
+                if !entitlements.isPro {
+                    Analytics.paywallDismissed(trigger: trigger.analyticsName)
+                }
+            }
             .task {
                 await entitlements.loadProducts()
                 await loadTrialEligibility()
@@ -216,7 +222,10 @@ struct ProPaywallView: View {
         let isSelected = product.id == selectedID
         let badge = planBadge(for: product)
         return Button {
-            selectedID = product.id
+            if selectedID != product.id {
+                selectedID = product.id
+                Analytics.paywallPlanSelected(productID: product.id)
+            }
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
@@ -265,6 +274,7 @@ struct ProPaywallView: View {
     private func purchaseButton(_ product: Product) -> some View {
         VStack(spacing: 6) {
             Button {
+                Analytics.paywallPurchaseTapped(productID: product.id, trigger: trigger.analyticsName)
                 Task {
                     if await entitlements.purchase(product) {
                         dismiss()
@@ -475,9 +485,17 @@ struct ProComparisonSheet: View {
     @Environment(EntitlementStore.self) private var entitlements
     @Environment(\.dismiss) private var dismiss
 
+    /// 「今はこのまま◯◯」で続ける操作
+    enum ContinueAction: String {
+        case save
+        case share
+    }
+
     let comparison: ExportViewModel.WatermarkComparison
-    /// 「今はこのまま保存」
-    let onSaveAsIs: () -> Void
+    /// 「今はこのまま保存／共有」のどちらを出すか。共有・保存を押したときに出す場合はその操作に合わせる
+    var continueAction: ContinueAction = .save
+    /// 「今はこのまま保存／共有」
+    let onContinueFree: (ContinueAction) -> Void
     /// Pro になった後（購入・復元）。ロゴなしで書き出し直す
     let onBecamePro: () -> Void
 
@@ -508,8 +526,9 @@ struct ProComparisonSheet: View {
 
                     purchaseSection
 
-                    Button("今はこのまま保存") {
-                        onSaveAsIs()
+                    Button(continueAction == .share ? String(localized: "今はこのまま共有") : String(localized: "今はこのまま保存")) {
+                        Analytics.comparisonContinuedFree(action: continueAction.rawValue)
+                        onContinueFree(continueAction)
                         dismiss()
                     }
                     .font(.subheadline)
@@ -527,6 +546,11 @@ struct ProComparisonSheet: View {
             }
             .onAppear {
                 Analytics.paywallShown(trigger: "comparison")
+            }
+            .onDisappear {
+                if !entitlements.isPro {
+                    Analytics.paywallDismissed(trigger: "comparison")
+                }
             }
             .task {
                 await entitlements.loadProducts()
@@ -562,6 +586,7 @@ struct ProComparisonSheet: View {
         VStack(spacing: 6) {
             if let yearly {
                 Button {
+                    Analytics.paywallPurchaseTapped(productID: yearly.id, trigger: "comparison")
                     Task {
                         if await entitlements.purchase(yearly) {
                             finishIfPro()

@@ -16,7 +16,12 @@ final class EntitlementStore {
         static let yearly = "com.sujang.overscore.pro.yearly"
         static let lifetime = "com.sujang.overscore.pro.lifetime"
 
-        /// スコアボードのデザインパック Vol.1（買い切り、Pro とは別売り）
+        // スコアボードの追加デザイン（買い切り、Pro とは別売り）
+        static let designLED = "com.sujang.overscore.design.led"
+        static let designStadium = "com.sujang.overscore.design.stadium"
+        static let designNeon = "com.sujang.overscore.design.neon"
+        static let designChalk = "com.sujang.overscore.design.chalk"
+        /// 上の4種のセット。あとから出すデザインは含まない
         static let designPack1 = "com.sujang.overscore.designpack.vol1"
 
         /// Pro が有効になる商品（表示順）
@@ -24,16 +29,15 @@ final class EntitlementStore {
         static let all: [String] = pro + DesignCatalog.productIDs
     }
 
-    /// 別売りのスコアボードデザイン
-    enum PaidDesign: String, CaseIterable {
-        case led, stadium, neon, chalk
-    }
-
-    /// どの商品を買うとどのデザインが使えるか。
-    /// パック売り・単体売り・両方の併売のどれでも、この表を変えるだけで対応できる。
+    /// どの商品を買うとどのデザインが使えるか。単体かセットのどちらかを持っていれば使える。
+    /// 商品を増やすときは ProductID とこの表に足す。
     enum DesignCatalog {
-        static let unlocks: [(productID: String, designs: Set<PaidDesign>)] = [
-            (ProductID.designPack1, Set(PaidDesign.allCases)),
+        static let unlocks: [(productID: String, designs: Set<ScoreboardStyle.Theme>)] = [
+            (ProductID.designLED, [.led]),
+            (ProductID.designStadium, [.stadium]),
+            (ProductID.designNeon, [.neon]),
+            (ProductID.designChalk, [.chalk]),
+            (ProductID.designPack1, [.led, .stadium, .neon, .chalk]),
         ]
 
         static var productIDs: [String] { unlocks.map(\.productID) }
@@ -43,7 +47,7 @@ final class EntitlementStore {
         }
 
         /// 購入済みの商品で使えるデザイン
-        static func designs(unlockedBy purchased: Set<String>) -> Set<PaidDesign> {
+        static func designs(unlockedBy purchased: Set<String>) -> Set<ScoreboardStyle.Theme> {
             unlocks.reduce(into: []) { result, entry in
                 if purchased.contains(entry.productID) { result.formUnion(entry.designs) }
             }
@@ -86,14 +90,24 @@ final class EntitlementStore {
     }
 
     /// 購入済みのデザイン。Pro や有料版の購入者特典には含まれない
-    var ownedDesigns: Set<PaidDesign> {
+    var ownedDesigns: Set<ScoreboardStyle.Theme> {
         DesignCatalog.designs(unlockedBy: purchasedProductIDs)
     }
 
-    /// そのデザインを使えるようになる商品（読み込み済みのもの）
-    func products(unlocking design: PaidDesign) -> [Product] {
-        let ids = DesignCatalog.unlocks.filter { $0.designs.contains(design) }.map(\.productID)
-        return designProducts.filter { ids.contains($0.id) }
+    /// そのテーマで書き出せるか（標準のテーマはいつでも使える）
+    func canUse(_ theme: ScoreboardStyle.Theme) -> Bool {
+        !theme.isPaidDesign || ownedDesigns.contains(theme)
+    }
+
+    /// そのデザインだけの商品（読み込み済みのとき）
+    func singleProduct(for design: ScoreboardStyle.Theme) -> Product? {
+        guard let id = DesignCatalog.unlocks.first(where: { $0.designs == [design] })?.productID else { return nil }
+        return designProducts.first { $0.id == id }
+    }
+
+    /// 4種セット（読み込み済みのとき）
+    var designPackProduct: Product? {
+        designProducts.first { $0.id == ProductID.designPack1 }
     }
 
     var effectiveLegacyPurchaser: Bool {
@@ -198,7 +212,7 @@ final class EntitlementStore {
                 await transaction.finish()
                 Analytics.purchaseCompleted(transaction)
                 if DesignCatalog.contains(transaction.productID) {
-                    Analytics.designPackPurchased(productID: transaction.productID)
+                    Analytics.designPurchased(productID: transaction.productID)
                 }
                 await refreshPurchasedProducts()
                 return true

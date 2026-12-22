@@ -20,18 +20,78 @@
       "type" : "NonConsumable"
     },
     {
-      "displayPrice" : "480",
+      "displayPrice" : "600",
       "familyShareable" : true,
       "internalID" : "71000004",
       "localizations" : [
         {
-          "description" : "スコアボードの追加デザイン4種",
-          "displayName" : "デザインパック Vol.1",
+          "description" : "LED・Stadium・Neon・Chalkの4種",
+          "displayName" : "デザイン4種セット",
           "locale" : "ja"
         }
       ],
       "productID" : "com.sujang.overscore.designpack.vol1",
       "referenceName" : "Design Pack Vol.1",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "200",
+      "familyShareable" : true,
+      "internalID" : "71000005",
+      "localizations" : [
+        {
+          "description" : "スコアボードの追加デザイン「LED」",
+          "displayName" : "デザイン LED",
+          "locale" : "ja"
+        }
+      ],
+      "productID" : "com.sujang.overscore.design.led",
+      "referenceName" : "Design LED",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "200",
+      "familyShareable" : true,
+      "internalID" : "71000006",
+      "localizations" : [
+        {
+          "description" : "スコアボードの追加デザイン「Stadium」",
+          "displayName" : "デザイン Stadium",
+          "locale" : "ja"
+        }
+      ],
+      "productID" : "com.sujang.overscore.design.stadium",
+      "referenceName" : "Design Stadium",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "200",
+      "familyShareable" : true,
+      "internalID" : "71000007",
+      "localizations" : [
+        {
+          "description" : "スコアボードの追加デザイン「Neon」",
+          "displayName" : "デザイン Neon",
+          "locale" : "ja"
+        }
+      ],
+      "productID" : "com.sujang.overscore.design.neon",
+      "referenceName" : "Design Neon",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "200",
+      "familyShareable" : true,
+      "internalID" : "71000008",
+      "localizations" : [
+        {
+          "description" : "スコアボードの追加デザイン「Chalk」",
+          "displayName" : "デザイン Chalk",
+          "locale" : "ja"
+        }
+      ],
+      "productID" : "com.sujang.overscore.design.chalk",
+      "referenceName" : "Design Chalk",
       "type" : "NonConsumable"
     }
   ],
