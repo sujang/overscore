@@ -50,6 +50,14 @@ enum SportType: String, Codable, CaseIterable, Identifiable, Hashable {
         }
     }
 
+    /// 1タップで入れられる点数の候補。複数ある競技は点数ごとのボタンを並べる
+    var scoreIncrements: [Int] {
+        switch self {
+        case .basketball: return [1, 2, 3]
+        default: return [1]
+        }
+    }
+
     /// この競技に合わせたスコアボードの既定表示設定を適用する
     func applyPreset(to style: inout ScoreboardStyle) {
         switch self {

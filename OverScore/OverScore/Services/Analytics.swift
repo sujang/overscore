@@ -7,7 +7,7 @@ import TelemetryDeck
 /// TelemetryDeck の無料プランは月あたりのシグナル数に上限がある（2026-07 以降に作ったアカウントは月5万）。
 /// 上限を超えてもその月の受信が止まるだけで課金はされないが、なるべく月内に収まるよう、送るのは要所だけにする。
 /// - 自動: セッション開始（起動・5分以上のバックグラウンドからの復帰）、初回起動（新規インストール）
-/// - 手動: 試合作成、書き出し完了・失敗、写真への保存、購入画面の表示、購入完了
+/// - 手動: 試合作成、書き出し完了・失敗、写真への保存・共有、評価のお願い、購入画面の表示、購入完了
 ///
 /// 再生・シーク・得点入力のように1回の利用で何度も起きる操作は送らないこと。
 ///
@@ -48,11 +48,25 @@ enum Analytics {
         }
         let config = TelemetryDeck.Config(appID: appID, namespace: namespace)
         config.defaultSignalPrefix = "OverScore."
+        // 開発中（Debug）と TestFlight の分はテストモードで送り、本番の集計に混ぜない。
+        // ダッシュボードで Test Mode をオンにすると見られる
+        config.testMode = isTestBuild
         config.defaultParameters = {
             ["isPro": UserDefaults.standard.bool(forKey: isProKey) ? "true" : "false"]
         }
         TelemetryDeck.initialize(config: config)
         self.config = config
+    }
+
+    /// Debug ビルドか TestFlight 配信のビルドなら true
+    private static var isTestBuild: Bool {
+        #if DEBUG
+        return true
+        #else
+        // TestFlight（とサンドボックス）のビルドはレシートのファイル名が sandboxReceipt になる。
+        // TelemetryDeck SDK の isTestFlight と同じ判定
+        return Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+        #endif
     }
 
     /// 設定画面のオン・オフ
@@ -85,21 +99,57 @@ enum Analytics {
         ])
     }
 
-    static func exportCompleted(isHighlight: Bool, watermark: Bool, durationSeconds: Double) {
-        signal("Export.completed", [
+    /// - Parameters:
+    ///   - fallback: 元の条件で失敗し、条件を落として書き出せた場合のその条件（compatible / reduced / minimal）
+    ///   - firstError: その場合の、元の条件での失敗の理由
+    static func exportCompleted(
+        isHighlight: Bool,
+        watermark: Bool,
+        durationSeconds: Double,
+        fallback: String? = nil,
+        firstError: String? = nil
+    ) {
+        var parameters = [
             "content": isHighlight ? "highlight" : "fullMatch",
             "watermark": watermark ? "true" : "false",
             // 細かい値はばらつくだけなので分単位に丸める
             "durationMinutes": String(Int((durationSeconds / 60).rounded())),
-        ])
+        ]
+        if let fallback { parameters["fallback"] = fallback }
+        if let firstError { parameters["firstError"] = firstError }
+        signal("Export.completed", parameters)
     }
 
-    static func exportFailed(isHighlight: Bool) {
-        signal("Export.failed", ["content": isHighlight ? "highlight" : "fullMatch"])
+    /// - Parameter details: 書き出しの条件（VideoExportService.diagnostics）と、失敗の理由（error）
+    static func exportFailed(isHighlight: Bool, details: [String: String] = [:]) {
+        var parameters = details
+        parameters["content"] = isHighlight ? "highlight" : "fullMatch"
+        signal("Export.failed", parameters)
+    }
+
+    /// 書き出しを始めてもしばらく進捗が 0% のままのとき（端末や動画の条件を調べるため、1回の書き出しにつき1度だけ送る）
+    static func exportStalled(isHighlight: Bool, details: [String: String]) {
+        var parameters = details
+        parameters["content"] = isHighlight ? "highlight" : "fullMatch"
+        signal("Export.stalled", parameters)
     }
 
     static func exportSavedToPhotos(isHighlight: Bool) {
         signal("Export.savedToPhotos", ["content": isHighlight ? "highlight" : "fullMatch"])
+    }
+
+    /// 書き出した動画を共有し終えたとき（キャンセルは送らない）
+    /// - Parameter activityType: 共有先の種類（例: jp.naver.line.Share、com.apple.UIKit.activity.Message）。共有した中身は含まない
+    static func exportShared(isHighlight: Bool, activityType: String?) {
+        signal("Export.shared", [
+            "content": isHighlight ? "highlight" : "fullMatch",
+            "activity": activityType ?? "unknown",
+        ])
+    }
+
+    /// App Store の評価ダイアログを呼んだとき（実際に表示されたかはシステムが決めるので分からない）
+    static func reviewRequested(exportCount: Int) {
+        signal("Review.requested", ["exportCount": String(exportCount)])
     }
 
     /// - Parameter trigger: どこから開いたか（watermark / highlightLength / markerLimit / general / comparison）

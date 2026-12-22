@@ -74,7 +74,7 @@ struct MatchDetailView: View {
                 } else {
                     ForEach(timelineItems) { item in
                         switch item.kind {
-                        case .goal(let team, let homeScore, let awayScore, let periodLabel):
+                        case .goal(let team, let points, let homeScore, let awayScore, let periodLabel):
                             HStack {
                                 Text(TimeFormatting.format(seconds: item.timestamp))
                                     .monospacedDigit()
@@ -96,6 +96,10 @@ struct MatchDetailView: View {
                                 }
 
                                 Spacer()
+
+                                if let points, showsPointBadge(points) {
+                                    PointBadge(points: points)
+                                }
 
                                 Text("\(homeScore) - \(awayScore)")
                                     .font(.subheadline.weight(.semibold))
@@ -286,6 +290,11 @@ struct MatchDetailView: View {
         }
     }
 
+    /// 点数バッジ（+2など）を出すか。点数ボタンが複数ある競技では+1も出して揃える
+    private func showsPointBadge(_ points: Int) -> Bool {
+        points > 1 || match.sportType.scoreIncrements.count > 1
+    }
+
     private func periodLabel(at timestamp: TimeInterval, segments: [TimerSegment]) -> String? {
         for (i, seg) in segments.enumerated().reversed() {
             let start = seg.effectiveStartTime ?? 0
@@ -332,13 +341,13 @@ struct MatchDetailView: View {
         var away = 0
         for event in sorted {
             switch event.team {
-            case .home: home += 1
-            case .away: away += 1
+            case .home: home += event.scoreValue
+            case .away: away += event.scoreValue
             }
             let period = periodLabel(at: event.timestamp, segments: segments)
             items.append(TimelineItem(
                 timestamp: event.timestamp,
-                kind: .goal(team: event.team, homeScore: home, awayScore: away, periodLabel: period)
+                kind: .goal(team: event.team, points: event.kind == .point ? event.points : nil, homeScore: home, awayScore: away, periodLabel: period)
             ))
         }
 
@@ -352,7 +361,7 @@ private struct TimelineItem: Identifiable {
     let kind: Kind
 
     enum Kind {
-        case goal(team: Team, homeScore: Int, awayScore: Int, periodLabel: String?)
+        case goal(team: Team, points: Int?, homeScore: Int, awayScore: Int, periodLabel: String?)
         case segmentStart(label: String)
         case kickoff(label: String)
         case periodEnd(label: String)

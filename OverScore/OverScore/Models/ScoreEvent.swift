@@ -14,6 +14,8 @@ final class ScoreEvent {
     var createdAt: Date
     /// イベント種別。既存レコードは既定で .point になるよう Optional + フォールバックで扱う
     var kindRawValue: String?
+    /// 1回の得点で入る点数（バスケの2点・3点など）。既存レコードは nil → 1点として扱う
+    var pointsValue: Int?
 
     var match: Match?
 
@@ -27,11 +29,30 @@ final class ScoreEvent {
         set { kindRawValue = newValue.rawValue }
     }
 
-    init(team: Team, timestamp: TimeInterval, kind: ScoreEventKind = .point) {
+    /// この得点で入る点数（最低1点）
+    var points: Int {
+        get { max(1, pointsValue ?? 1) }
+        set { pointsValue = max(1, newValue) }
+    }
+
+    /// スコア（得点の累計）への寄与。セット獲得イベントは0
+    var scoreValue: Int {
+        kind == .point ? points : 0
+    }
+
+    init(team: Team, timestamp: TimeInterval, kind: ScoreEventKind = .point, points: Int = 1) {
         self.id = UUID()
         self.teamRawValue = team.rawValue
         self.timestamp = timestamp
         self.createdAt = Date()
         self.kindRawValue = kind.rawValue
+        self.pointsValue = max(1, points)
+    }
+}
+
+extension Sequence where Element == ScoreEvent {
+    /// 指定チームの得点合計（.point イベントの点数の和）
+    func totalPoints(for team: Team) -> Int {
+        reduce(0) { $0 + ($1.team == team ? $1.scoreValue : 0) }
     }
 }

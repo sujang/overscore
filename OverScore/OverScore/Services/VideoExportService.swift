@@ -8,12 +8,24 @@ final class VideoExportService {
     private(set) var isExporting = false
     private(set) var exportedURL: URL?
     private(set) var error: Error?
+    /// 最後の書き出しの条件（不具合の調査用に Analytics へ送る）。構築前は "stage": "plan" だけ
+    private(set) var diagnostics: [String: String] = [:]
+
+    /// 失敗して条件を落としてやり直している場合、何回目のやり直しか（0 なら最初の書き出し）
+    private(set) var retryAttempt = 0
+    /// やり直しを含めた書き出しの最大回数（表示用）
+    private(set) var maxAttempts = 1
+    /// 最後に成功した書き出しで使った条件（元の条件で書き出せた場合は nil）
+    private(set) var completedFallback: Fallback?
 
     private var exportSession: AVAssetExportSession?
     private var progressTimer: Timer?
-    private var backgroundTaskID: UIBackgroundTaskIdentifier = .invalid
+    /// 自動ロックの抑止・アプリを離れたときの猶予・（iOS 26 以降）システムの進捗表示
+    private var activity: LongRunningActivity?
     /// コンポジション構築中（exportSession生成前）のキャンセル要求を拾うフラグ
     private var isCancelled = false
+    /// 最後に失敗したセッションのエラー（やり直すかどうかの判断に使う）
+    private var lastSessionError: NSError?
 
     enum ExportError: LocalizedError {
         case noVideoTrack
@@ -21,6 +33,8 @@ final class VideoExportService {
         case exportFailed(String)
         case cancelled
         case noHighlightClips
+        /// 書き出し中にアプリを離れた・画面をロックしたなどで、システムに中断された
+        case interrupted
 
         var errorDescription: String? {
             switch self {
@@ -34,6 +48,8 @@ final class VideoExportService {
                 return String(localized: "エクスポートがキャンセルされました")
             case .noHighlightClips:
                 return String(localized: "ハイライトにする場面がありません")
+            case .interrupted:
+                return String(localized: "書き出し中にアプリを離れたか画面がロックされたため、中断されました。アプリを開いたまま、もう一度書き出してください。")
             }
         }
     }
@@ -58,8 +74,16 @@ final class VideoExportService {
         exportedURL = nil
         error = nil
         isCancelled = false
-        UIApplication.shared.isIdleTimerDisabled = true
-        beginBackgroundTask()
+        retryAttempt = 0
+        maxAttempts = 1
+        completedFallback = nil
+        diagnostics = ["stage": "plan", "videoCount": String(urls.count)]
+        activity = LongRunningActivity.begin(
+            name: "OverScoreExport",
+            title: String(localized: "動画を書き出しています"),
+            kind: .export,
+            subtitle: "\(match.homeTeamName) - \(match.awayTeamName)"
+        )
 
         do {
             let url = try await performExport(
@@ -72,14 +96,12 @@ final class VideoExportService {
             exportedURL = url
             isExporting = false
             progress = 1.0
-            UIApplication.shared.isIdleTimerDisabled = false
-            endBackgroundTask()
+            endActivity(success: true)
             return url
         } catch {
             self.error = error
             isExporting = false
-            UIApplication.shared.isIdleTimerDisabled = false
-            endBackgroundTask()
+            endActivity(success: false)
             throw error
         }
     }
@@ -274,7 +296,7 @@ final class VideoExportService {
             highlightClips: Self.highlightClipsProvider(match: match, content: content),
             titleCards: titleCards
         )
-        let result = plan.result
+        diagnostics = Self.diagnostics(for: plan, videoCount: urls.count)
 
         // 構築中にキャンセルされていたらここで脱出
         // （build自体は中断できないため、セッション生成前の早期チェックで対応）
@@ -282,7 +304,79 @@ final class VideoExportService {
             throw ExportError.cancelled
         }
 
-        let videoSize = result.videoSize
+        // 元の条件で失敗したら（素材や端末によってエンコーダーが受け付けないことがある）、条件を落としてやり直す
+        let fallbacks = Self.fallbacks(for: plan)
+        maxAttempts = fallbacks.count
+        var lastError: Error = ExportError.exportSessionCreationFailed
+        var firstErrorSummary: String?
+
+        for (index, fallback) in fallbacks.enumerated() {
+            if index > 0 {
+                retryAttempt = index
+                progress = 0
+                diagnostics["fallback"] = fallback.label
+                activity?.beginStage(upTo: 1)
+            }
+            do {
+                let url = try await performAttempt(
+                    plan: plan,
+                    fallback: fallback,
+                    match: match,
+                    addWatermark: addWatermark
+                )
+                if index > 0 {
+                    completedFallback = fallback
+                    diagnostics["attempts"] = String(index + 1)
+                    if let firstErrorSummary { diagnostics["firstError"] = firstErrorSummary }
+                }
+                return url
+            } catch {
+                lastError = error
+                let summary = diagnostics["error"]
+                if firstErrorSummary == nil { firstErrorSummary = summary }
+                guard index + 1 < fallbacks.count, shouldRetry(after: error) else { break }
+                diagnostics.removeValue(forKey: "error")
+            }
+        }
+        if retryAttempt > 0 {
+            diagnostics["attempts"] = String(retryAttempt + 1)
+            if let firstErrorSummary { diagnostics["firstError"] = firstErrorSummary }
+        }
+        throw lastError
+    }
+
+    /// 失敗の内容から、条件を落としてやり直す価値があるかを決める
+    private func shouldRetry(after error: Error) -> Bool {
+        if let exportError = error as? ExportError {
+            switch exportError {
+            case .cancelled, .interrupted, .noVideoTrack, .noHighlightClips:
+                return false
+            case .exportSessionCreationFailed, .exportFailed:
+                break
+            }
+        }
+        guard !isCancelled else { return false }
+        // アプリを離れている間は、やり直しても同じように止められる
+        guard UIApplication.shared.applicationState != .background else { return false }
+        // 空き容量が足りない場合は条件を落としても解決しないことが多い
+        if let sessionError = lastSessionError,
+           sessionError.domain == AVFoundationErrorDomain,
+           sessionError.code == AVError.Code.diskFull.rawValue {
+            return false
+        }
+        return true
+    }
+
+    /// 1回分の書き出し
+    private func performAttempt(
+        plan: ExportPlan,
+        fallback: Fallback,
+        match: Match,
+        addWatermark: Bool
+    ) async throws -> URL {
+        let result = plan.result
+        let titleCards = match.activeTitleCards
+        lastSessionError = nil
 
         // Export
         let outputURL = FileManager.default.temporaryDirectory
@@ -292,38 +386,26 @@ final class VideoExportService {
         if match.skipOverlay && !addWatermark && titleCards.isEmpty {
             guard let session = AVAssetExportSession(
                 asset: result.composition,
-                presetName: plan.presetName
+                presetName: fallback.presetName
             ) else {
                 throw ExportError.exportSessionCreationFailed
             }
 
-            if !plan.isPassthrough {
-                session.videoComposition = VideoCompositionBuilder.makeVideoCompositionWithoutOverlay(result: result)
+            if fallback.presetName != AVAssetExportPresetPassthrough {
+                session.videoComposition = VideoCompositionBuilder.makeVideoCompositionWithoutOverlay(
+                    result: result,
+                    output: fallback.output
+                )
             }
             session.outputURL = outputURL
             session.outputFileType = .mp4
-
-            self.exportSession = session
-            startProgressMonitoring(session: session)
-
-            await session.export()
-
-            progressTimer?.invalidate()
-            progressTimer = nil
-
-            switch session.status {
-            case .completed:
-                return outputURL
-            case .cancelled:
-                throw ExportError.cancelled
-            case .failed:
-                throw ExportError.exportFailed(session.error?.localizedDescription ?? "Unknown error")
-            default:
-                throw ExportError.exportFailed("Unexpected status: \(session.status.rawValue)")
-            }
+            return try await run(session: session, outputURL: outputURL)
         }
 
         // レイヤー合成あり（スコアボード・タイトルカード・ウォーターマークのいずれか）
+        // やり直しで出力を縮小する場合も、レイヤーは出力の大きさで作る
+        let videoSize = fallback.output.renderSize ?? result.videoSize
+
         let parentLayer = CALayer()
         parentLayer.frame = CGRect(origin: .zero, size: videoSize)
         parentLayer.isGeometryFlipped = true
@@ -379,12 +461,13 @@ final class VideoExportService {
         let videoComposition = VideoCompositionBuilder.makeVideoComposition(
             result: result,
             videoLayer: videoLayer,
-            parentLayer: parentLayer
+            parentLayer: parentLayer,
+            output: fallback.output
         )
 
         guard let session = AVAssetExportSession(
             asset: result.composition,
-            presetName: plan.presetName
+            presetName: fallback.presetName
         ) else {
             throw ExportError.exportSessionCreationFailed
         }
@@ -392,10 +475,16 @@ final class VideoExportService {
         session.videoComposition = videoComposition
         session.outputURL = outputURL
         session.outputFileType = .mp4
+        return try await run(session: session, outputURL: outputURL)
+    }
 
+    /// セッションを実行し、結果をエラーに変換する
+    private func run(session: AVAssetExportSession, outputURL: URL) async throws -> URL {
+        // やり直しの準備中にキャンセルされていたら始めない
+        if isCancelled {
+            throw ExportError.cancelled
+        }
         self.exportSession = session
-
-        // Start progress monitoring
         startProgressMonitoring(session: session)
 
         await session.export()
@@ -409,10 +498,118 @@ final class VideoExportService {
         case .cancelled:
             throw ExportError.cancelled
         case .failed:
+            try? FileManager.default.removeItem(at: outputURL)
+            recordSessionError(session.error)
+            let nsError = session.error as NSError?
+            lastSessionError = nsError
+            if isCancelled {
+                throw ExportError.cancelled
+            }
+            if let nsError, nsError.domain == AVFoundationErrorDomain,
+               nsError.code == AVError.Code.operationInterrupted.rawValue {
+                throw ExportError.interrupted
+            }
             throw ExportError.exportFailed(session.error?.localizedDescription ?? "Unknown error")
         default:
             throw ExportError.exportFailed("Unexpected status: \(session.status.rawValue)")
         }
+    }
+
+    // MARK: - Fallback
+
+    /// 書き出しの条件。最初は計画どおり、失敗したら順に条件を落としていく
+    struct Fallback {
+        /// 集計用の名前（original / compatible / reduced / minimal）
+        let label: String
+        let presetName: String
+        let output: VideoCompositionBuilder.OutputOverride
+
+        /// 出力の短辺（表示用。素材のままなら nil）
+        var shortSide: Int? {
+            output.renderSize.map { Int(min($0.width, $0.height).rounded()) }
+        }
+    }
+
+    /// 書き出しに使う条件の一覧（先頭が計画どおりの条件）。
+    /// 2.1.1 で -11838 / -16976（この素材では実行できない）が、Mac で動く iPad 版の 4K 素材と
+    /// iPhone の 576p 素材で繰り返し起きた。原因の素材・エンコーダーの組み合わせを避けるため、
+    /// H.264・偶数の大きさ → 720p・色空間の指定なし・30fps → 540p・中画質 の順に落とす。
+    static func fallbacks(for plan: ExportPlan) -> [Fallback] {
+        let size = plan.renderSize
+        let original = Fallback(
+            label: "original",
+            presetName: plan.presetName,
+            output: VideoCompositionBuilder.OutputOverride()
+        )
+        let compatible = Fallback(
+            label: "compatible",
+            presetName: AVAssetExportPresetHighestQuality,
+            output: VideoCompositionBuilder.OutputOverride(
+                renderSize: VideoCompositionBuilder.normalizedRenderSize(size, maxShortSide: 1080),
+                frameDuration: VideoCompositionBuilder.clampedFrameDuration(plan.frameDuration)
+            )
+        )
+        let reduced = Fallback(
+            label: "reduced",
+            presetName: AVAssetExportPresetHighestQuality,
+            output: VideoCompositionBuilder.OutputOverride(
+                renderSize: VideoCompositionBuilder.normalizedRenderSize(size, maxShortSide: 720, multiple: 16),
+                frameDuration: VideoCompositionBuilder.clampedFrameDuration(plan.frameDuration, maxFrameRate: 30.5),
+                appliesSDRColor: false
+            )
+        )
+        let minimal = Fallback(
+            label: "minimal",
+            presetName: AVAssetExportPresetMediumQuality,
+            output: VideoCompositionBuilder.OutputOverride(
+                renderSize: VideoCompositionBuilder.normalizedRenderSize(size, maxShortSide: 540, multiple: 16),
+                frameDuration: VideoCompositionBuilder.clampedFrameDuration(plan.frameDuration, maxFrameRate: 30.5),
+                appliesSDRColor: false
+            )
+        )
+
+        var result = [original]
+        // 計画どおりの条件と変わらないものは飛ばす
+        let originalIsCompatible = plan.presetName == compatible.presetName
+            && compatible.output.renderSize == size
+            && compatible.output.frameDuration == plan.frameDuration
+        if !originalIsCompatible {
+            result.append(compatible)
+        }
+        result.append(reduced)
+        result.append(minimal)
+        return result
+    }
+
+    /// 失敗の理由（ドメインとコード。下位のエラーがあればそれも）を diagnostics に残す
+    private func recordSessionError(_ error: Error?) {
+        guard let error = error as NSError? else { return }
+        var summary = "\(error.domain):\(error.code)"
+        if let underlying = error.userInfo[NSUnderlyingErrorKey] as? NSError {
+            summary += "/\(underlying.domain):\(underlying.code)"
+        }
+        diagnostics["error"] = summary
+    }
+
+    /// 書き出しの条件を Analytics に送れる形にまとめる（個人を特定できる値は入れない）
+    private static func diagnostics(for plan: ExportPlan, videoCount: Int) -> [String: String] {
+        let size = plan.renderSize
+        var values = [
+            "stage": "export",
+            "videoCount": String(videoCount),
+            // 短辺（1080 / 2160 など）
+            "resolution": String(Int(min(size.width, size.height).rounded())),
+            "frameRate": String(Int(plan.frameRate.rounded())),
+            "preset": plan.presetName.replacingOccurrences(of: "AVAssetExportPreset", with: ""),
+            "outputMinutes": String(Int((plan.result.duration.seconds / 60).rounded())),
+        ]
+        if let clips = plan.clips {
+            values["clipCount"] = String(clips.count)
+        }
+        if let sourceDuration = plan.sourceDuration {
+            values["sourceMinutes"] = String(Int((sourceDuration.seconds / 60).rounded()))
+        }
+        return values
     }
 
     static func highlightClipsProvider(match: Match, content: Content) -> ((TimeInterval) -> [HighlightClip])? {
@@ -484,20 +681,11 @@ final class VideoExportService {
         return ScoreboardLayerBuilder.buildOverlayLayer(config: config)
     }
 
-    // MARK: - Background Task
+    // MARK: - Background
 
-    private func beginBackgroundTask() {
-        backgroundTaskID = UIApplication.shared.beginBackgroundTask(withName: "OverScoreExport") { [weak self] in
-            // 期限切れ時はキャンセルせずバックグラウンドタスクのみ終了
-            // AVAssetExportSessionはシステムレベルで継続される
-            self?.endBackgroundTask()
-        }
-    }
-
-    private func endBackgroundTask() {
-        guard backgroundTaskID != .invalid else { return }
-        UIApplication.shared.endBackgroundTask(backgroundTaskID)
-        backgroundTaskID = .invalid
+    private func endActivity(success: Bool) {
+        activity?.end(success: success)
+        activity = nil
     }
 
     private func startProgressMonitoring(session: AVAssetExportSession) {
@@ -505,7 +693,12 @@ final class VideoExportService {
         progressTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
             let currentProgress = session.progress
             Task { @MainActor in
-                self?.progress = currentProgress
+                guard let self else { return }
+                self.progress = currentProgress
+                // やり直し中は全体の進捗を後戻りさせない（システムの表示は前進のみ反映される）
+                let attempts = Double(max(self.maxAttempts, 1))
+                let overall = (Double(self.retryAttempt) + Double(currentProgress)) / attempts
+                self.activity?.updateProgress(self.retryAttempt == 0 ? Double(currentProgress) : overall)
             }
         }
     }

@@ -101,6 +101,16 @@ final class ExportViewModel {
     var isExporting: Bool { exportService.isExporting }
     var exportedURL: URL? { exportService.exportedURL }
     var exportError: Error? { exportService.error }
+    /// 失敗して条件を落としてやり直している場合、何回目のやり直しか（0 なら最初の書き出し）
+    var retryAttempt: Int { exportService.retryAttempt }
+    /// やり直しを含めた書き出しの最大回数
+    var maxAttempts: Int { exportService.maxAttempts }
+    /// 条件を落として書き出せた場合、その出力の短辺（元の条件で書き出せた場合は nil）
+    var fallbackShortSide: Int? { exportService.completedFallback?.shortSide }
+    /// 書き出しを始めてから stallThreshold 秒たっても進捗が 0% のまま
+    private(set) var isSlowToStart = false
+    private var stallWatchTask: Task<Void, Never>?
+    static let stallThreshold: Duration = .seconds(60)
 
     /// エラーがユーザーによるキャンセルかどうか（失敗表示と区別するため）
     var isCancelledByUser: Bool {
@@ -117,7 +127,10 @@ final class ExportViewModel {
         exportedWithWatermark = addWatermark
         watermarkComparison = nil
         shouldAutoPresentComparison = false
+        ReviewRequester.cancelPendingPrompt()
+        startStallWatch()
         Task {
+            defer { stopStallWatch() }
             do {
                 let url = try await exportService.export(
                     match: match,
@@ -129,17 +142,22 @@ final class ExportViewModel {
                 Analytics.exportCompleted(
                     isHighlight: isHighlight,
                     watermark: addWatermark,
-                    durationSeconds: duration
+                    durationSeconds: duration,
+                    fallback: exportService.completedFallback?.label,
+                    firstError: exportService.diagnostics["firstError"]
                 )
                 if addWatermark {
                     await prepareWatermarkComparison(exportedURL: url, fadeTransitions: fadeTransitions)
                 }
-                // Pro 案内を自動で出す回は評価ダイアログを重ねない
+                // Pro 案内を自動で出す回は評価ダイアログを重ねない。
+                // 評価ダイアログは、この動画を共有し終えたか写真に保存した後に出す（shareDidFinish・saveToPhotos）
                 ReviewRequester.exportDidSucceed(canPrompt: !shouldAutoPresentComparison)
             } catch {
                 // Error is captured in exportService.error
                 if !isCancelledByUser {
-                    Analytics.exportFailed(isHighlight: isHighlight)
+                    var details = exportService.diagnostics
+                    details["error"] = errorSummary(error)
+                    Analytics.exportFailed(isHighlight: isHighlight, details: details)
                 }
             }
         }
@@ -230,6 +248,50 @@ final class ExportViewModel {
         return WatermarkComparison(withLogo: UIImage(cgImage: logoCrop), withoutLogo: withoutLogo)
     }
 
+    // MARK: - 進捗が 0% のまま進まないとき
+
+    /// 一定時間 0% のままなら案内を出し、条件を Analytics に1度だけ送る
+    private func startStallWatch() {
+        stopStallWatch()
+        stallWatchTask = Task { [weak self] in
+            try? await Task.sleep(for: Self.stallThreshold)
+            guard !Task.isCancelled, let self, self.isExporting, self.progress == 0 else { return }
+            self.isSlowToStart = true
+            Analytics.exportStalled(isHighlight: self.isHighlight, details: self.exportService.diagnostics)
+        }
+    }
+
+    private func stopStallWatch() {
+        stallWatchTask?.cancel()
+        stallWatchTask = nil
+        isSlowToStart = false
+    }
+
+    /// 失敗の理由を集計しやすい短い形にする（書き出しの失敗は VideoExportService が残したドメインとコード）
+    private func errorSummary(_ error: Error) -> String {
+        if let recorded = exportService.diagnostics["error"] { return recorded }
+        guard let exportError = error as? VideoExportService.ExportError else {
+            let nsError = error as NSError
+            return "\(nsError.domain):\(nsError.code)"
+        }
+        switch exportError {
+        case .noVideoTrack: return "noVideoTrack"
+        case .exportSessionCreationFailed: return "sessionCreationFailed"
+        case .exportFailed: return "exportFailed"
+        case .cancelled: return "cancelled"
+        case .noHighlightClips: return "noHighlightClips"
+        case .interrupted: return "interrupted"
+        }
+    }
+
+    /// 共有シートを閉じたとき。共有し終えた場合だけ評価のお願いに進む
+    /// - Parameter activityType: 共有先（LINE・メッセージなど）。どこに共有されているかの集計用
+    func shareDidFinish(activityType: UIActivity.ActivityType?, completed: Bool) {
+        guard completed else { return }
+        Analytics.exportShared(isHighlight: isHighlight, activityType: activityType?.rawValue)
+        ReviewRequester.userFinishedWithVideo()
+    }
+
     func cancelExport() {
         exportService.cancel()
     }
@@ -247,6 +309,7 @@ final class ExportViewModel {
                 try await PhotoLibrarySaver.save(videoAt: url)
                 savedToPhotos = true
                 Analytics.exportSavedToPhotos(isHighlight: isHighlight)
+                ReviewRequester.userFinishedWithVideo()
             } catch PhotoLibrarySaver.SaveError.notAuthorized {
                 saveError = String(localized: "写真ライブラリへのアクセスが許可されていません。設定アプリから許可してください。")
             } catch {
@@ -280,41 +343,118 @@ private enum PhotoLibrarySaver {
 
 /// 書き出しに成功した回数に応じて、App Store の評価ダイアログを出す。
 ///
-/// 成功した書き出しの2回目・5回目、その後は15回目・25回目…と10回ごとに出す（キャンセル・失敗は数えない）。
-/// 同じバージョンでは1回まで。10回ごとの分は、アップデート後にもう一度評価してもらうため。実際に表示するかどうか・年3回までの制限はシステムが決める。
+/// 成功した書き出しが2回・5回、その後は15回・25回…と10回ごとに達したら、評価をお願いできる状態にする（キャンセル・失敗は数えない）。
+/// 実際に出すのは、その動画を共有し終えたか写真に保存した後（`userFinishedWithVideo()`）。
+/// 書き出し完了の直後に出すと、共有シートと重なったり、動画を見る前に聞いてしまうため。
+///
+/// ほかに次の場合は出さない。
+/// - 同じバージョンで一度出した（10回ごとの分は、アップデート後にもう一度評価してもらうため）
+/// - 前に出してから14日たっていない（HIG: 評価のお願いは少なくとも1〜2週間あける）
+/// - 同じ日に比較つきの Pro 案内を自動で出した（お願いが続かないように）
+///
+/// 実際に表示するかどうか・年3回までの制限はシステムが決める。表示されたかはアプリから分からないので、呼んだ記録で判断する。
 /// 自前の「気に入りましたか？」などの前置きは出さない（レビュー誘導の規約対策）。
 @MainActor
 enum ReviewRequester {
-    /// 完了画面が表示されてから出す
+    /// 共有シートや写真の保存が終わってから出す
     static let delay: Duration = .seconds(1.5)
+    /// 前回のお願いから最低限あける日数
+    nonisolated static let minimumDaysBetweenPrompts = 14
 
     private enum Keys {
         static let successCount = "review.exportSuccessCount"
         static let lastPromptedVersion = "review.lastPromptedVersion"
+        static let lastPromptedCount = "review.lastPromptedCount"
+        static let lastPromptedDate = "review.lastPromptedDate"
+        static let lastUpsellAutoPresentedDate = "review.lastUpsellAutoPresentedDate"
     }
 
+    /// 書き出しに成功し、評価をお願いできる状態になっている（まだ共有・保存していない）
+    private static var isPromptPending = false
+
+    /// 書き出しに成功したときに呼ぶ。回数を数え、条件を満たせば評価をお願いできる状態にする
     /// - Parameter canPrompt: false なら回数だけ数えて評価ダイアログは出さない
     static func exportDidSucceed(canPrompt: Bool = true) {
         let defaults = UserDefaults.standard
         let count = defaults.integer(forKey: Keys.successCount) + 1
         defaults.set(count, forKey: Keys.successCount)
 
-        let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
-        guard canPrompt, shouldPrompt(successCount: count, currentVersion: version,
-                           lastPromptedVersion: defaults.string(forKey: Keys.lastPromptedVersion)) else { return }
+        let lastDate = defaults.object(forKey: Keys.lastPromptedDate) as? Date
+        let upsellDate = defaults.object(forKey: Keys.lastUpsellAutoPresentedDate) as? Date
+        isPromptPending = canPrompt && shouldPrompt(
+            successCount: count,
+            lastPromptedCount: defaults.integer(forKey: Keys.lastPromptedCount),
+            currentVersion: currentVersion,
+            lastPromptedVersion: defaults.string(forKey: Keys.lastPromptedVersion),
+            lastPromptedDate: lastDate,
+            lastUpsellAutoPresentedDate: upsellDate,
+            now: Date()
+        )
+    }
 
+    /// 書き出しを始め直したときに呼ぶ（前の動画のお願いを持ち越さない）
+    static func cancelPendingPrompt() {
+        isPromptPending = false
+    }
+
+    /// 比較つきの Pro 案内を自動で出したときに呼ぶ。同じ日は評価のお願いを出さない
+    static func upsellDidAutoPresent() {
+        UserDefaults.standard.set(Date(), forKey: Keys.lastUpsellAutoPresentedDate)
+        isPromptPending = false
+    }
+
+    /// 書き出した動画を共有し終えた・写真に保存したときに呼ぶ。お願いできる状態なら評価ダイアログを出す
+    static func userFinishedWithVideo() {
+        guard isPromptPending else { return }
+        isPromptPending = false
+
+        let version = currentVersion
+        let count = UserDefaults.standard.integer(forKey: Keys.successCount)
         Task {
             try? await Task.sleep(for: delay)
             guard let scene = UIApplication.shared.connectedScenes
                 .compactMap({ $0 as? UIWindowScene })
                 .first(where: { $0.activationState == .foregroundActive }) else { return }
             AppStore.requestReview(in: scene)
-            UserDefaults.standard.set(version, forKey: Keys.lastPromptedVersion)
+            let defaults = UserDefaults.standard
+            defaults.set(version, forKey: Keys.lastPromptedVersion)
+            defaults.set(count, forKey: Keys.lastPromptedCount)
+            defaults.set(Date(), forKey: Keys.lastPromptedDate)
+            Analytics.reviewRequested(exportCount: count)
         }
     }
 
-    nonisolated static func shouldPrompt(successCount: Int, currentVersion: String, lastPromptedVersion: String?) -> Bool {
-        let isPromptCount = successCount == 2 || successCount == 5 || (successCount > 5 && successCount % 10 == 5)
-        return isPromptCount && lastPromptedVersion != currentVersion
+    private static var currentVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+    }
+
+    /// 前回お願いした回数の次に、お願いする回数（2 → 5 → 15 → 25 …）
+    nonisolated static func nextPromptCount(after lastPromptedCount: Int) -> Int {
+        if lastPromptedCount < 2 { return 2 }
+        if lastPromptedCount < 5 { return 5 }
+        // 15, 25, 35 … のうち lastPromptedCount より大きい最小の値
+        return (lastPromptedCount + 5) / 10 * 10 + 5
+    }
+
+    nonisolated static func shouldPrompt(
+        successCount: Int,
+        lastPromptedCount: Int,
+        currentVersion: String,
+        lastPromptedVersion: String?,
+        lastPromptedDate: Date?,
+        lastUpsellAutoPresentedDate: Date?,
+        now: Date,
+        calendar: Calendar = .current
+    ) -> Bool {
+        guard successCount >= nextPromptCount(after: lastPromptedCount),
+              lastPromptedVersion != currentVersion else { return false }
+        if let lastPromptedDate,
+           now.timeIntervalSince(lastPromptedDate) < TimeInterval(minimumDaysBetweenPrompts * 24 * 60 * 60) {
+            return false
+        }
+        if let lastUpsellAutoPresentedDate, calendar.isDate(lastUpsellAutoPresentedDate, inSameDayAs: now) {
+            return false
+        }
+        return true
     }
 }
