@@ -58,6 +58,7 @@ struct SportSelectView: View {
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .bottom) {
             Button {
+                Analytics.setupSportSelected(sport: selected.rawValue)
                 router.navigate(to: .matchSetup(selected))
             } label: {
                 Text("次へ")
@@ -329,6 +330,11 @@ struct MatchSetupView: View {
                 MatchDraftStore.clear()
                 ownsDraft = false
             }
+        }
+        .onChange(of: videoEntries.count) { oldCount, newCount in
+            // 新規入力で最初の動画が入ったとき（下書きの再開は数えない）
+            guard restoring == nil, oldCount == 0, newCount > 0 else { return }
+            Analytics.setupVideoImported(videoCount: newCount)
         }
         .onChange(of: selectedItems) { _, newItems in
             guard !newItems.isEmpty else { return }
