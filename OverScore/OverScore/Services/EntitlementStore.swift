@@ -6,6 +6,8 @@ import StoreKit
 /// Pro になる条件は次のどちらか。
 /// - 有料配信時代にアプリを購入したユーザー（`isLegacyPurchaser`）
 /// - アプリ内課金で Pro（月額・年額・買い切り）を購入したユーザー
+///
+/// デザインパック（スコアボードの追加デザイン）は Pro とは別売りで、互いに影響しない。
 @MainActor
 @Observable
 final class EntitlementStore {
@@ -14,7 +16,12 @@ final class EntitlementStore {
         static let yearly = "com.sujang.overscore.pro.yearly"
         static let lifetime = "com.sujang.overscore.pro.lifetime"
 
-        static let all: [String] = [yearly, lifetime, monthly]
+        /// スコアボードのデザインパック Vol.1（買い切り、Pro とは別売り）
+        static let designPack1 = "com.sujang.overscore.designpack.vol1"
+
+        /// Pro が有効になる商品（表示順）
+        static let pro: [String] = [yearly, lifetime, monthly]
+        static let all: [String] = pro + [designPack1]
     }
 
     /// 無料配信に切り替えた最初のリリースのビルド番号（CFBundleVersion）。
@@ -31,7 +38,9 @@ final class EntitlementStore {
     static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
     static let privacyURL = URL(string: "https://sujang.github.io/overscore/privacy.html")!
 
+    /// Pro の商品（購入画面の表示順）。デザインパックは含めない
     private(set) var products: [Product] = []
+    private(set) var designPackProduct: Product?
     private(set) var purchasedProductIDs: Set<String> = []
     private(set) var isLegacyPurchaser = false
     private(set) var isLoadingProducts = false
@@ -46,7 +55,12 @@ final class EntitlementStore {
     #endif
 
     var isPro: Bool {
-        effectiveLegacyPurchaser || !purchasedProductIDs.isEmpty
+        effectiveLegacyPurchaser || !purchasedProductIDs.isDisjoint(with: ProductID.pro)
+    }
+
+    /// デザインパック Vol.1 を購入済みか。Pro や有料版の購入者特典には含まれない
+    var hasDesignPack1: Bool {
+        purchasedProductIDs.contains(ProductID.designPack1)
     }
 
     var effectiveLegacyPurchaser: Bool {
@@ -115,14 +129,15 @@ final class EntitlementStore {
     // MARK: - Products
 
     func loadProducts() async {
-        guard products.isEmpty, !isLoadingProducts else { return }
+        guard products.isEmpty || designPackProduct == nil, !isLoadingProducts else { return }
         isLoadingProducts = true
         defer { isLoadingProducts = false }
 
         do {
             let loaded = try await Product.products(for: ProductID.all)
-            // 表示順は ProductID.all に揃える
-            products = ProductID.all.compactMap { id in loaded.first { $0.id == id } }
+            // 表示順は ProductID.pro に揃える
+            products = ProductID.pro.compactMap { id in loaded.first { $0.id == id } }
+            designPackProduct = loaded.first { $0.id == ProductID.designPack1 }
             // 前回の読み込み失敗のメッセージが残らないようにする
             if !products.isEmpty { errorMessage = nil }
         } catch {
@@ -149,10 +164,13 @@ final class EntitlementStore {
                 }
                 await transaction.finish()
                 Analytics.purchaseCompleted(transaction)
+                if transaction.productID == ProductID.designPack1 { Analytics.designPackPurchased() }
                 await refreshPurchasedProducts()
                 return true
             case .pending:
-                errorMessage = String(localized: "購入の承認待ちです。承認されると Pro が有効になります。")
+                errorMessage = product.id == ProductID.designPack1
+                    ? String(localized: "購入の承認待ちです。承認されるとデザインパックが使えます。")
+                    : String(localized: "購入の承認待ちです。承認されると Pro が有効になります。")
                 return false
             case .userCancelled:
                 return false
@@ -183,7 +201,7 @@ final class EntitlementStore {
         await refreshLegacyPurchase(forceRefresh: true)
         await refreshPurchasedProducts()
 
-        if isPro {
+        if isPro || hasDesignPack1 {
             errorMessage = nil
         } else if errorMessage == nil {
             errorMessage = String(localized: "復元できる購入が見つかりませんでした")

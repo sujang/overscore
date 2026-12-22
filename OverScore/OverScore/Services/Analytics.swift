@@ -7,7 +7,7 @@ import TelemetryDeck
 /// TelemetryDeck の無料プランは月あたりのシグナル数に上限がある（2026-07 以降に作ったアカウントは月5万）。
 /// 上限を超えてもその月の受信が止まるだけで課金はされないが、なるべく月内に収まるよう、送るのは要所だけにする。
 /// - 自動: セッション開始（起動・5分以上のバックグラウンドからの復帰）、初回起動（新規インストール）
-/// - 手動: 試合作成、書き出し完了・失敗、写真への保存・共有、評価のお願い、購入画面の表示、購入完了
+/// - 手動: 試合作成、書き出し完了・失敗、写真への保存・共有、評価のお願い、購入画面の表示、購入完了、デザインパックのプレビュー
 ///
 /// 再生・シーク・得点入力のように1回の利用で何度も起きる操作は送らないこと。
 ///
@@ -155,6 +155,23 @@ enum Analytics {
     /// - Parameter trigger: どこから開いたか（watermark / highlightLength / markerLimit / general / comparison）
     static func paywallShown(trigger: String) {
         signal("Paywall.shown", ["trigger": trigger])
+    }
+
+    /// デザインパックのテーマを選んでプレビューしたとき（同じ画面で同じテーマは1度だけ送る）
+    static func themePreviewed(theme: String) {
+        signal("Theme.previewed", ["theme": theme])
+    }
+
+    /// デザインパックの購入画面を開いたとき
+    /// - Parameters:
+    ///   - trigger: どこから開いたか（export / themePicker）
+    ///   - theme: そのとき選んでいたテーマ
+    static func designPackPaywallShown(trigger: String, theme: String) {
+        signal("DesignPack.paywallShown", ["trigger": trigger, "theme": theme])
+    }
+
+    static func designPackPurchased() {
+        signal("DesignPack.purchased")
     }
 
     /// 購入（無料トライアル開始を含む）が完了したとき。
