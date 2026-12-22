@@ -7,7 +7,7 @@ import TelemetryDeck
 /// TelemetryDeck の無料プランは月あたりのシグナル数に上限がある（2026-07 以降に作ったアカウントは月5万）。
 /// 上限を超えてもその月の受信が止まるだけで課金はされないが、なるべく月内に収まるよう、送るのは要所だけにする。
 /// - 自動: セッション開始（起動・5分以上のバックグラウンドからの復帰）、初回起動（新規インストール）
-/// - 手動: 試合作成、書き出し完了・失敗、写真への保存、購入画面の表示、購入完了
+/// - 手動: 試合作成、書き出し完了・失敗、写真への保存・共有、評価のお願い、購入画面の表示、購入完了
 ///
 /// 再生・シーク・得点入力のように1回の利用で何度も起きる操作は送らないこと。
 ///
@@ -136,6 +136,20 @@ enum Analytics {
 
     static func exportSavedToPhotos(isHighlight: Bool) {
         signal("Export.savedToPhotos", ["content": isHighlight ? "highlight" : "fullMatch"])
+    }
+
+    /// 書き出した動画を共有し終えたとき（キャンセルは送らない）
+    /// - Parameter activityType: 共有先の種類（例: jp.naver.line.Share、com.apple.UIKit.activity.Message）。共有した中身は含まない
+    static func exportShared(isHighlight: Bool, activityType: String?) {
+        signal("Export.shared", [
+            "content": isHighlight ? "highlight" : "fullMatch",
+            "activity": activityType ?? "unknown",
+        ])
+    }
+
+    /// App Store の評価ダイアログを呼んだとき（実際に表示されたかはシステムが決めるので分からない）
+    static func reviewRequested(exportCount: Int) {
+        signal("Review.requested", ["exportCount": String(exportCount)])
     }
 
     /// - Parameter trigger: どこから開いたか（watermark / highlightLength / markerLimit / general / comparison）

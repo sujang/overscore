@@ -264,7 +264,9 @@ struct ExportView: View {
             set: { vm.showShareSheet = $0 }
         )) {
             if let url = vm.exportedURL {
-                ShareSheet(items: [url])
+                ShareSheet(items: [url]) { activityType, completed in
+                    vm.shareDidFinish(activityType: activityType, completed: completed)
+                }
             }
         }
         .sheet(isPresented: $showComparison) {
@@ -282,6 +284,7 @@ struct ExportView: View {
             vm.shouldAutoPresentComparison = false
             if !entitlements.isPro && vm.exportedURL != nil {
                 showComparison = true
+                ReviewRequester.upsellDidAutoPresent()
             }
         }
     }
