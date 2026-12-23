@@ -77,6 +77,40 @@
         }
       }
     },
+    "%@ ティップオフ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Tip-off"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 팁오프"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ 跳球"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salto inicial %@"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprungball %@"
+          }
+        }
+      }
+    },
     "%@ キックオフ": {
       "localizations": {
         "en": {
@@ -878,6 +912,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Optionen"
+          }
+        }
+      }
+    },
+    "ティップオフ": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tip-off"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "팁오프"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳球"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salto inicial"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprungball"
           }
         }
       }
@@ -4995,6 +5063,40 @@
           "stringUnit": {
             "state": "translated",
             "value": "Export starten"
+          }
+        }
+      }
+    },
+    "ティップオフ時刻やラベルなどの設定が失われます。": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tip-off time, labels, and other settings will be lost."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "팁오프 시각과 라벨 등의 설정이 사라집니다."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "跳球时间、标签等设置将丢失。"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se perderán ajustes como la hora del salto inicial y las etiquetas."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Einstellungen wie Sprungballzeit und Beschriftungen gehen verloren."
           }
         }
       }
