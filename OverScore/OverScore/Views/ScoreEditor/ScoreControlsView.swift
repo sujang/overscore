@@ -28,6 +28,9 @@ struct ScoreControlsView: View {
     let onEndTimeout: (UUID, TimeInterval) -> Void
     let onRemoveTimeout: (UUID) -> Void
 
+    /// 横画面（iPhone）判定。点数ボタンの幅を確保するため取消ボタンをアイコンのみにする
+    @Environment(\.verticalSizeClass) private var verticalSizeClass
+
     /// タイマー・セグメント設定セクションの開閉。既にタイマー設定済みの試合では開いた状態で開始する。
     @State private var showSegmentSettings: Bool
 
@@ -103,6 +106,11 @@ struct ScoreControlsView: View {
     }
 
     /// ゴールボタンの色。チームカラー（セクション別設定を含む）があればそれを使い、未設定なら従来色。
+    /// 点数ボタンが並ぶ競技の横画面では、取消ボタンを文字なしにして点数ボタンの幅を空ける
+    private var compactsUndoButton: Bool {
+        verticalSizeClass == .compact && match.sportType.scoreIncrements.count > 1
+    }
+
     /// 得点ボタン。バスケのように点数の候補が複数ある競技は +1/+2/+3 を並べる
     @ViewBuilder
     private func goalButtons(for team: Team) -> some View {
@@ -200,10 +208,16 @@ struct ScoreControlsView: View {
                     Button {
                         onUndo()
                     } label: {
-                        Label("取消", systemImage: "arrow.uturn.backward")
-                            .font(.caption)
+                        if compactsUndoButton {
+                            Image(systemName: "arrow.uturn.backward")
+                                .font(.caption)
+                        } else {
+                            Label("取消", systemImage: "arrow.uturn.backward")
+                                .font(.caption)
+                        }
                     }
                     .buttonStyle(.bordered)
+                    .accessibilityLabel(Text("取消"))
                     .disabled(!match.scoreEvents.contains { $0.kind == .point })
 
                     goalButtons(for: .away)
@@ -922,27 +936,40 @@ private struct PointButtons: View {
             Text(teamName)
                 .font(.caption2.weight(.semibold))
                 .lineLimit(1)
-            HStack(spacing: 6) {
+            HStack(spacing: 4) {
                 ForEach(increments, id: \.self) { points in
                     Button {
                         tapCount += 1
                         onScore(points)
                     } label: {
+                        // 横画面ではボタン幅が狭くなるため、borderedProminent の内側余白を使わず
+                        // 1行に収めて必要なら縮小する（数字が改行されて欠けるのを防ぐ）
                         Text(verbatim: "+\(points)")
                             .font(.title3.weight(.bold))
                             .monospacedDigit()
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 8)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
+                            .padding(.horizontal, 2)
+                            .frame(maxWidth: .infinity, minHeight: 44)
+                            .foregroundStyle(color.prefersDarkForeground ? Color.black : Color.white)
+                            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(color))
+                            .contentShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }
-                    .buttonStyle(.borderedProminent)
-                    .tint(color)
-                    .foregroundStyle(color.prefersDarkForeground ? Color.black : Color.white)
+                    .buttonStyle(PointButtonStyle())
                     .accessibilityLabel(Text("\(teamName) \(points)点"))
                 }
             }
         }
         .frame(maxWidth: .infinity)
         .sensoryFeedback(.impact(weight: .heavy), trigger: tapCount)
+    }
+}
+
+/// 押している間だけ少し暗くする（borderedProminent の押下表示の代わり）
+private struct PointButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 
