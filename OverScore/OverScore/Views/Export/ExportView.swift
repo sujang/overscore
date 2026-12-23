@@ -12,10 +12,9 @@ struct ExportView: View {
     @State private var videoAspectRatio: CGFloat = 16.0 / 9.0
     @State private var hasStarted = false
     @State private var showPaywall = false
-    /// 書き出し後の Pro 案内（ロゴあり・なしの比較）
-    @State private var showComparison = false
-    /// 比較シートの「今はこのまま◯◯」をどちらにするか
-    @State private var comparisonContinueAction: ProComparisonSheet.ContinueAction = .save
+    /// 書き出し後の Pro 案内（ロゴあり・なしの比較）。値は「今はこのまま◯◯」の操作。
+    /// sheet(item:) で渡し、表示した時点の操作を確実に使う（isPresented だと前の値が残ることがある）
+    @State private var comparisonSheetAction: ProComparisonSheet.ContinueAction?
     /// 比較シートで「今はこのまま◯◯」を選んだとき、シートを閉じた後に続ける操作
     @State private var actionAfterComparison: ProComparisonSheet.ContinueAction?
     /// 実験 paywallV3 の B: 比較シートを自動で出す回で、まだ出していない（最初の共有・保存のタップで出す）
@@ -210,9 +209,8 @@ struct ExportView: View {
     /// 比較シートを出す。どの入口から出しても、B の「共有・保存のタップ時に出す」分はこれで済んだことにする
     private func presentComparison(continueAction: ProComparisonSheet.ContinueAction) {
         comparisonPendingUntilShareOrSave = false
-        comparisonContinueAction = continueAction
         actionAfterComparison = nil
-        showComparison = true
+        comparisonSheetAction = continueAction
     }
 
     /// 比較シートを自動で出す（A は完了直後、B は最初の共有・保存のタップ時）。出した日は評価のお願いを出さない
@@ -333,7 +331,7 @@ struct ExportView: View {
                 }
             }
         }
-        .sheet(isPresented: $showComparison, onDismiss: {
+        .sheet(item: $comparisonSheetAction, onDismiss: {
             // 「今はこのまま保存／共有」を選んだら、シートを閉じてから元の操作を続ける
             guard let action = actionAfterComparison else { return }
             actionAfterComparison = nil
@@ -343,11 +341,11 @@ struct ExportView: View {
             case .share:
                 vm.showShareSheet = true
             }
-        }) {
+        }) { continueAction in
             if let comparison = vm.watermarkComparison {
                 ProComparisonSheet(
                     comparison: comparison,
-                    continueAction: comparisonContinueAction,
+                    continueAction: continueAction,
                     onContinueFree: { actionAfterComparison = $0 },
                     onBecamePro: { reexportWithoutWatermark(vm: vm) }
                 )

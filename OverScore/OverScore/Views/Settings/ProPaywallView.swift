@@ -486,9 +486,11 @@ struct ProComparisonSheet: View {
     @Environment(\.dismiss) private var dismiss
 
     /// 「今はこのまま◯◯」で続ける操作
-    enum ContinueAction: String {
+    enum ContinueAction: String, Identifiable {
         case save
         case share
+
+        var id: String { rawValue }
     }
 
     let comparison: ExportViewModel.WatermarkComparison
