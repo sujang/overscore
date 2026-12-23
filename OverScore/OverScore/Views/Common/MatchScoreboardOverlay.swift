@@ -27,7 +27,8 @@ struct MatchScoreboardOverlay: View {
             timerSegments: match.timerSegments,
             currentVideoTime: time,
             homeSetCount: match.effectiveSetCount(at: time, for: .home),
-            awaySetCount: match.effectiveSetCount(at: time, for: .away)
+            awaySetCount: match.effectiveSetCount(at: time, for: .away),
+            maxScore: max(match.sortedEvents.totalPoints(for: .home), match.sortedEvents.totalPoints(for: .away))
         )
         .allowsHitTesting(false)
     }

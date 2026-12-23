@@ -61,6 +61,11 @@ open OverScore/OverScore.xcodeproj
 
 `ScoreboardPreviewView`（SwiftUI）と`ScoreboardLayerBuilder`（CALayer）は同じ`baseRatio`定数と寸法比率を共有し、画面プレビューとエクスポート結果が一致するよう設計されている。スタイル変更時は両方を同期させる必要がある。
 
+### 別売りデザイン（LED・Stadium・Neon・Chalk）
+
+`ScoreboardDesignRenderer` が配置の計算と画像の描画を1か所で行い、プレビュー（`ScoreboardDesignView`）と書き出し（`ScoreboardLayerBuilder.buildDesignContainerLayer`）は同じ画像を並べるだけ。見た目の変更は Renderer だけを直す。
+Pro とは別売りで、商品と使えるデザインの対応は `EntitlementStore.DesignCatalog`。プレビューは無料、書き出しの開始時（`ExportView`）に購入を求める。
+
 ### ViewModel層
 
 - **`PlayerViewModel`** — `AVPlayer`のラッパー。再生/一時停止/シーク/再生速度を管理。複数動画対応（`VideoCompositionBuilder`経由）。

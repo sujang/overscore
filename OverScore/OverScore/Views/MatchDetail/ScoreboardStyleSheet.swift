@@ -28,6 +28,10 @@ struct ScoreboardStyleSheet: View {
     @State private var showDiscardConfirm = false
     @State private var teamPresets = TeamPresetStore.load()
     @State private var showPresetPicker = false
+    @Environment(EntitlementStore.self) private var entitlements
+    @State private var showDesignPurchase = false
+    /// 計測済みのデザイン（同じ画面で何度選び直しても1度だけ数える）
+    @State private var trackedDesigns: Set<ScoreboardStyle.Theme> = []
 
     // ジェスチャー用ベース値（スコアボード）
     @State private var baseScale: CGFloat = 1.0
@@ -70,7 +74,8 @@ struct ScoreboardStyleSheet: View {
                             thumbnail: thumbnail,
                             videoAspectRatio: videoAspectRatio,
                             homeSetCount: match.homeSetCount,
-                            awaySetCount: match.awaySetCount
+                            awaySetCount: match.awaySetCount,
+                            maxScore: max(match.sortedEvents.totalPoints(for: .home), match.sortedEvents.totalPoints(for: .away))
                         )
                         .simultaneousGesture(dragGesture(in: geo.size))
                         .simultaneousGesture(magnificationGesture)
@@ -114,13 +119,15 @@ struct ScoreboardStyleSheet: View {
                 }
 
                 Section("テーマ") {
-                    Picker("テーマ", selection: $style.theme) {
-                        ForEach(ScoreboardStyle.Theme.allCases, id: \.self) { theme in
-                            Text(theme.displayName).tag(theme)
+                    Picker("テーマ", selection: standardThemeBinding) {
+                        ForEach(ScoreboardStyle.Theme.standard, id: \.self) { theme in
+                            Text(theme.displayName).tag(ScoreboardStyle.Theme?.some(theme))
                         }
                     }
                     .pickerStyle(.segmented)
                 }
+
+                designSection
 
                 Section("チーム名") {
                     TextField("ホームチーム名", text: $homeTeamNameEdit)
@@ -227,6 +234,10 @@ struct ScoreboardStyleSheet: View {
             }
         }
         .interactiveDismissDisabled(hasUnsavedChanges)
+        .sheet(isPresented: $showDesignPurchase) {
+            DesignPurchaseSheet(theme: style.theme, trigger: .themePicker)
+        }
+        .task { await entitlements.loadProducts() }
         .sheet(isPresented: $showPresetPicker) {
             TeamPresetPickerSheet(presets: $teamPresets) { preset in
                 homeTeamNameEdit = preset.name
@@ -254,6 +265,94 @@ struct ScoreboardStyleSheet: View {
         }
     }
 
+    // MARK: - 追加デザイン（別売り）
+
+    /// 標準テーマの選択。別売りデザインを選んでいる間はどれも選ばれていない状態にする
+    private var standardThemeBinding: Binding<ScoreboardStyle.Theme?> {
+        Binding(
+            get: { style.theme.isPaidDesign ? nil : style.theme },
+            set: { if let theme = $0 { style.theme = theme } }
+        )
+    }
+
+    private var designSection: some View {
+        Section {
+            VStack(spacing: 10) {
+                ForEach(designRows, id: \.self) { row in
+                    HStack(spacing: 10) {
+                        ForEach(row, id: \.self) { designTile($0) }
+                    }
+                }
+            }
+            .padding(.vertical, 4)
+
+            if !entitlements.canUse(style.theme) {
+                Button {
+                    showDesignPurchase = true
+                } label: {
+                    Label {
+                        if let product = entitlements.singleProduct(for: style.theme) {
+                            Text("\(style.theme.displayName) を購入（\(product.displayPrice)）")
+                        } else {
+                            Text("\(style.theme.displayName) を購入")
+                        }
+                    } icon: {
+                        Image(systemName: "lock.open")
+                    }
+                }
+            }
+        } header: {
+            Text("追加デザイン")
+        } footer: {
+            if entitlements.ownedDesigns.count < ScoreboardStyle.Theme.paidDesigns.count {
+                Text("プレビューは無料で試せます。動画を書き出すときに購入が必要です。Pro とは別売りです。")
+            }
+        }
+    }
+
+    private var designRows: [[ScoreboardStyle.Theme]] {
+        let designs = ScoreboardStyle.Theme.paidDesigns
+        return stride(from: 0, to: designs.count, by: 2).map { Array(designs[$0..<min($0 + 2, designs.count)]) }
+    }
+
+    private func designTile(_ theme: ScoreboardStyle.Theme) -> some View {
+        let isSelected = style.theme == theme
+        let isLocked = !entitlements.canUse(theme)
+        return Button {
+            style.theme = theme
+            if trackedDesigns.insert(theme).inserted {
+                Analytics.themePreviewed(theme: theme.rawValue)
+            }
+        } label: {
+            VStack(spacing: 6) {
+                ScoreboardDesignSample(theme: theme)
+                    .frame(height: 48)
+                    .frame(maxWidth: .infinity)
+                    .background(DesignSampleBackground())
+                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                HStack(spacing: 4) {
+                    Text(theme.displayName)
+                        .font(.caption.weight(isSelected ? .semibold : .regular))
+                    if isLocked {
+                        Image(systemName: "lock.fill")
+                            .font(.caption2)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+            .padding(6)
+            .overlay {
+                RoundedRectangle(cornerRadius: 12)
+                    .strokeBorder(isSelected ? Color.accentColor : Color.secondary.opacity(0.25), lineWidth: isSelected ? 2 : 1)
+            }
+            .contentShape(RoundedRectangle(cornerRadius: 12))
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(isLocked ? Text("\(theme.displayName)（未購入）") : Text(verbatim: theme.displayName))
+        .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+    }
+
     // MARK: - Unsaved changes detection
 
     private var hasUnsavedChanges: Bool {
@@ -271,14 +370,14 @@ struct ScoreboardStyleSheet: View {
 
     private var homeColorBinding: Binding<Color> {
         Binding(
-            get: { style.homeTeamColor ?? Color.scoreboardText(for: style.theme) },
+            get: { style.homeTeamColor ?? Color.scoreboardDefaultTeamColor(for: style.theme, team: .home) },
             set: { style.homeTeamColor = $0 }
         )
     }
 
     private var awayColorBinding: Binding<Color> {
         Binding(
-            get: { style.awayTeamColor ?? Color.scoreboardText(for: style.theme) },
+            get: { style.awayTeamColor ?? Color.scoreboardDefaultTeamColor(for: style.theme, team: .away) },
             set: { style.awayTeamColor = $0 }
         )
     }

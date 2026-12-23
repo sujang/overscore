@@ -20,6 +20,12 @@ struct ExportView: View {
     @State private var actionAfterComparison: ProComparisonSheet.ContinueAction?
     /// 実験 paywallV3 の B: 比較シートを自動で出す回で、まだ出していない（最初の共有・保存のタップで出す）
     @State private var comparisonPendingUntilShareOrSave = false
+    /// 別売りデザインの購入画面
+    @State private var showDesignPurchase = false
+    /// 購入画面を閉じた後に始める書き出し
+    @State private var exportAfterDesignPurchase: (vm: ExportViewModel, addWatermark: Bool)?
+    /// 購入画面で「標準のデザインで書き出す」を選んだ
+    @State private var useStandardTheme = false
     /// 動画の切り替わりにブラックフェードを入れる（次回以降も同じ設定を使う）
     @AppStorage("exportFadeTransitions") private var fadeTransitions = true
 
@@ -33,7 +39,21 @@ struct ExportView: View {
         .init(addWatermark: addWatermark, fadeTransitions: hasTransitions && fadeTransitions)
     }
 
+    /// 購入していない別売りデザインが動画に入るか
+    private var needsDesignPurchase: Bool {
+        let style = match.scoreboardStyle
+        guard !match.skipOverlay, !entitlements.canUse(style.theme) else { return false }
+        return style.showTeamsSection || !(match.matchInfo ?? "").isEmpty
+    }
+
     private func startExport(vm: ExportViewModel, addWatermark: Bool) {
+        if needsDesignPurchase {
+            exportAfterDesignPurchase = (vm, addWatermark)
+            useStandardTheme = false
+            showDesignPurchase = true
+            return
+        }
+        hasStarted = true
         comparisonPendingUntilShareOrSave = false
         vm.startExport(addWatermark: addWatermark, fadeTransitions: hasTransitions && fadeTransitions)
     }
@@ -75,6 +95,25 @@ struct ExportView: View {
         .sheet(isPresented: $showPaywall) {
             ProPaywallView(trigger: .watermark)
         }
+        .sheet(isPresented: $showDesignPurchase, onDismiss: designPurchaseDidClose) {
+            DesignPurchaseSheet(theme: match.scoreboardStyle.theme, trigger: .export) {
+                useStandardTheme = true
+            }
+        }
+    }
+
+    /// 購入したか標準のデザインを選んでいたら、止めていた書き出しを始める。何もせず閉じたら元の画面のまま
+    private func designPurchaseDidClose() {
+        guard let pending = exportAfterDesignPurchase else { return }
+        exportAfterDesignPurchase = nil
+        if useStandardTheme {
+            useStandardTheme = false
+            var style = match.scoreboardStyle
+            style.theme = .dark
+            match.scoreboardStyle = style
+        }
+        guard !needsDesignPurchase else { return }
+        startExport(vm: pending.vm, addWatermark: pending.addWatermark)
     }
 
     private func confirmationView(vm: ExportViewModel) -> some View {
@@ -117,7 +156,6 @@ struct ExportView: View {
                 .frame(maxWidth: 400)
 
                 Button {
-                    hasStarted = true
                     startExport(vm: vm, addWatermark: addWatermark)
                 } label: {
                     Label("エクスポート開始", systemImage: "square.and.arrow.up")

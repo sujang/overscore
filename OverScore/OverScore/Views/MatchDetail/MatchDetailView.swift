@@ -33,7 +33,8 @@ struct MatchDetailView: View {
                             thumbnail: thumbnail,
                             videoAspectRatio: videoAspectRatio,
                             homeSetCount: match.homeSetCount,
-                            awaySetCount: match.awaySetCount
+                            awaySetCount: match.awaySetCount,
+                            maxScore: max(match.sortedEvents.totalPoints(for: .home), match.sortedEvents.totalPoints(for: .away))
                         )
                     }
 

@@ -73,6 +73,10 @@ struct ScoreboardLayerBuilder {
     // MARK: - Container
 
     private static func buildContainerLayer(config: Config) -> CALayer {
+        if config.style.theme.isPaidDesign {
+            return buildDesignContainerLayer(config: config)
+        }
+
         // ScoreboardPreviewView と同じ baseRatio を使用して縮尺を統一
         // Preview: base = containerWidth * baseRatio → .scaleEffect(style.scale)
         // Export:  base = videoWidth   * baseRatio * style.scale
@@ -509,6 +513,202 @@ struct ScoreboardLayerBuilder {
         return container
     }
 
+    // MARK: - 別売りデザイン
+
+    /// 別売りデザインのスコアボード。ScoreboardDesignRenderer が描いた画像を、プレビューと同じ配置で並べる
+    private static func buildDesignContainerLayer(config: Config) -> CALayer {
+        typealias Renderer = ScoreboardDesignRenderer
+        let style = config.style
+        let theme = style.theme
+        let segments = config.timerSegments
+        let duration = config.videoDuration
+        let base = config.videoSize.width * ScoreboardPreviewView.baseRatio * style.scale
+        let k = base / Renderer.unit
+
+        let allSegmentsPK = !segments.isEmpty && segments.allSatisfy { ($0.periodLabel ?? "").lowercased() == "pk" }
+        let maxScore = max(config.events.totalPoints(for: .home), config.events.totalPoints(for: .away))
+        let content = Renderer.Content(
+            theme: theme,
+            homeName: config.homeTeamName,
+            awayName: config.awayTeamName,
+            periodLabels: segments.compactMap(\.periodLabel).filter { !$0.isEmpty },
+            showTimer: style.showMatchTimer && !allSegmentsPK,
+            showPlusPrefix: segments.contains { $0.showPlusPrefix },
+            timerOnRight: style.timerPosition == .right,
+            showScore: style.showScore,
+            maxScoreDigits: String(max(0, maxScore)).count,
+            homeTimeoutCount: style.showTimeouts ? config.timeouts.filter { $0.team == .home }.count : 0,
+            awayTimeoutCount: style.showTimeouts ? config.timeouts.filter { $0.team == .away }.count : 0,
+            showSetCount: style.showSetCount
+        )
+        let layout = Renderer.layout(for: content)
+        // 動画の1ピクセルより細かく描いておく（大きなスコアボードでは画像が大きくなりすぎないよう等倍）
+        let imageScale = Renderer.pixelScale(forBasePixels: base * (base > 150 ? 1 : 2))
+
+        func scaled(_ rect: CGRect) -> CGRect {
+            CGRect(x: rect.minX * k, y: rect.minY * k, width: rect.width * k, height: rect.height * k)
+        }
+        /// 画像は余白（bleed）つきで描かれているので、その分だけ広げた位置に置く
+        func imageLayer(_ image: UIImage, rect: CGRect) -> CALayer {
+            let layer = CALayer()
+            layer.frame = scaled(rect.insetBy(dx: -Renderer.bleed, dy: -Renderer.bleed))
+            layer.contents = image.cgImage
+            return layer
+        }
+
+        let container = CALayer()
+        container.frame = containerFrame(
+            style: style,
+            videoSize: config.videoSize,
+            containerSize: CGSize(width: layout.size.width * k, height: layout.size.height * k)
+        )
+
+        // セクションごとにチームカラーが変わるときは、色ごとに画像を作って切り替える
+        let homeBase = config.homeTeamColor ?? Renderer.defaultColor(theme, team: .home).cgColor
+        let awayBase = config.awayTeamColor ?? Renderer.defaultColor(theme, team: .away).cgColor
+        func teamColor(_ team: Team, at time: TimeInterval) -> UIColor {
+            let baseColor = team == .home ? homeBase : awayBase
+            guard style.useSegmentTeamColors else { return UIColor(cgColor: baseColor) }
+            return UIColor(cgColor: accentColor(atVideoTime: time, team: team, segments: segments, baseColor: baseColor))
+        }
+        var colorTimes: [TimeInterval] = [0]
+        if style.useSegmentTeamColors {
+            let starts = segments.compactMap(\.effectiveStartTime).filter { $0 > 0 && $0 < duration }
+            colorTimes += Set(starts).sorted()
+        }
+
+        for (i, start) in colorTimes.enumerated() {
+            let end = i + 1 < colorTimes.count ? colorTimes[i + 1] : duration
+            let board = imageLayer(
+                Renderer.boardImage(
+                    content,
+                    layout: layout,
+                    home: teamColor(.home, at: start),
+                    away: teamColor(.away, at: start),
+                    scale: imageScale
+                ),
+                rect: layout.bounds
+            )
+            applyVisibility(to: board, start: start, end: end, duration: duration, isOnlyState: colorTimes.count == 1)
+            container.addSublayer(board)
+        }
+
+        // ピリオド
+        if let rect = layout.periodRect {
+            let states = periodStates(segments: segments, duration: duration)
+            for state in states {
+                let layer = imageLayer(
+                    Renderer.periodImage(state.string, theme: theme, size: rect.size, scale: imageScale),
+                    rect: rect
+                )
+                applyVisibility(to: layer, start: state.start, end: state.end, duration: duration, isOnlyState: states.count == 1)
+                container.addSublayer(layer)
+            }
+        }
+
+        // 時計
+        if !layout.timerSlots.isEmpty {
+            let wrapper = CALayer()
+            wrapper.frame = CGRect(origin: .zero, size: container.bounds.size)
+            addTimerLayers(
+                to: wrapper,
+                frame: wrapper.frame,
+                duration: duration,
+                fontSize: base * 0.6,
+                defaultTimerTextColor: Renderer.defaultTimerColor(theme).cgColor,
+                segments: segments,
+                timeouts: config.timeouts,
+                glyphs: TimerGlyphs(
+                    frame: { slot in
+                        scaled(layout.timerSlots[slot].insetBy(dx: -Renderer.bleed, dy: -Renderer.bleed))
+                    },
+                    image: { character, slot, color in
+                        Renderer.timerImage(
+                            character,
+                            theme: theme,
+                            size: layout.timerSlots[slot].size,
+                            color: UIColor(cgColor: color),
+                            scale: imageScale
+                        ).cgImage
+                    }
+                )
+            )
+            if segments.contains(where: { ($0.periodLabel ?? "").lowercased() == "pk" }) {
+                addPKHideAnimation(to: wrapper, segments: segments, duration: duration)
+            }
+            container.addSublayer(wrapper)
+        }
+
+        // タイムアウト
+        for (team, x) in [(Team.home, layout.homeDotsX), (Team.away, layout.awayDotsX)] where style.showTimeouts {
+            addTimeoutDotsVertical(
+                to: container,
+                team: team,
+                timeouts: config.timeouts,
+                x: x * k,
+                centerY: layout.centerY * k,
+                dotSize: Renderer.dotSize * k,
+                spacing: Renderer.dotSpacing * k,
+                maxRows: Renderer.dotRows,
+                reverseColumns: team == .home,
+                duration: duration
+            )
+        }
+
+        // スコア
+        if style.showScore {
+            for (team, rect) in [(Team.home, layout.homeScoreRect), (Team.away, layout.awayScoreRect)] {
+                let wrapper = CALayer()
+                wrapper.frame = scaled(rect)
+                let localRect = CGRect(origin: .zero, size: rect.size)
+                // Neon は数字もチームカラーで光るので、色の切り替わりでも分ける
+                let states = scoreStates(events: config.events, team: team, duration: duration, resetOnSetWon: style.showSetCount)
+                    .flatMap { state in
+                        let cuts = [state.start] + colorTimes.filter { $0 > state.start && $0 < state.end } + [state.end]
+                        return zip(cuts, cuts.dropFirst()).map { (string: state.string, start: $0, end: $1) }
+                    }
+                for state in states {
+                    let layer = imageLayer(
+                        Renderer.scoreImage(
+                            state.string,
+                            theme: theme,
+                            size: rect.size,
+                            color: teamColor(team, at: state.start),
+                            scale: imageScale
+                        ),
+                        rect: localRect
+                    )
+                    applyVisibility(to: layer, start: state.start, end: state.end, duration: duration, isOnlyState: states.count == 1)
+                    wrapper.addSublayer(layer)
+                }
+                addScorePulseAnimation(to: wrapper, events: config.events, team: team, duration: duration)
+                container.addSublayer(wrapper)
+
+                if style.showSetCount {
+                    // addSetCountOverlay はスコア丸の位置を基準に、幅は丸より 60 広く、上端は高さの 55% だけ上に置く。
+                    // ここではバッジの位置から逆算した丸を渡す
+                    let width = layout.setCountBadgeWidth - 60
+                    let badgeFrame = CGRect(
+                        x: rect.midX - width / 2,
+                        y: Renderer.Layout.setCountBadgeY + Renderer.Layout.setCountBadgeHeight * 0.55,
+                        width: width,
+                        height: 140
+                    )
+                    addSetCountOverlay(
+                        to: container,
+                        circleFrame: scaled(badgeFrame),
+                        events: config.events,
+                        team: team,
+                        duration: duration,
+                        base: base
+                    )
+                }
+            }
+        }
+
+        return container
+    }
+
     // MARK: - Set Count Overlay
 
     /// スコア丸の上に小さくセット獲得数 `[N]` を表示するレイヤーを追加する。
@@ -679,7 +879,9 @@ struct ScoreboardLayerBuilder {
         let paddingV = base * 0.2
         let cornerRadius = base * 0.375
 
-        let textWidth = estimateTextWidth(info, fontSize: fontSize)
+        let designFont = theme.isPaidDesign ? ScoreboardDesignRenderer.panelFont(theme, size: fontSize) : nil
+        let textWidth = designFont.map { ceil((info as NSString).size(withAttributes: [.font: $0]).width) }
+            ?? estimateTextWidth(info, fontSize: fontSize)
         let layerWidth = textWidth + paddingH * 2
         let layerHeight = fontSize + 4 + paddingV * 2
 
@@ -703,6 +905,7 @@ struct ScoreboardLayerBuilder {
             color: textColor(for: theme),
             weight: .medium
         )
+        if let designFont { textLayer.font = designFont }
         textLayer.string = info
         textLayer.frame = CGRect(
             x: paddingH,
@@ -730,6 +933,13 @@ struct ScoreboardLayerBuilder {
             layer.backgroundColor = UIColor(red: 0.1, green: 0.1, blue: 0.3, alpha: 0.85).cgColor
         case .minimal:
             layer.backgroundColor = UIColor.black.withAlphaComponent(0.4).cgColor
+        case .led, .stadium, .neon, .chalk:
+            layer.backgroundColor = ScoreboardDesignRenderer.panelBackground(theme).cgColor
+            if let border = ScoreboardDesignRenderer.panelBorder(theme) {
+                // 角丸は base * 0.375 なので、そこから base を求める
+                layer.borderWidth = cornerRadius / 0.375 * border.width
+                layer.borderColor = border.color.cgColor
+            }
         }
     }
 
@@ -739,6 +949,8 @@ struct ScoreboardLayerBuilder {
             return UIColor.white.cgColor
         case .light:
             return UIColor.black.cgColor
+        case .led, .stadium, .neon, .chalk:
+            return ScoreboardDesignRenderer.panelText(theme).cgColor
         }
     }
 
@@ -749,6 +961,8 @@ struct ScoreboardLayerBuilder {
             return UIColor.black.cgColor
         case .light:
             return UIColor.white.cgColor
+        case .led, .stadium, .neon, .chalk:
+            return ScoreboardDesignRenderer.defaultTimerColor(theme).cgColor
         }
     }
 
@@ -762,6 +976,8 @@ struct ScoreboardLayerBuilder {
             return UIColor(red: 1.0, green: 0.843, blue: 0.0, alpha: 1.0).cgColor
         case .minimal:
             return UIColor.white.cgColor
+        case .led, .stadium, .neon, .chalk:
+            return ScoreboardDesignRenderer.defaultColor(theme, team: .home).cgColor
         }
     }
 
@@ -814,6 +1030,26 @@ struct ScoreboardLayerBuilder {
         textColor: CGColor,
         resetOnSetWon: Bool = false
     ) {
+        let states = scoreStates(events: events, team: team, duration: duration, resetOnSetWon: resetOnSetWon)
+
+        addOpacityAnimatedTextLayers(
+            to: container,
+            frame: frame,
+            states: states,
+            duration: duration,
+            fontSize: fontSize,
+            textColor: textColor,
+            fontWeight: .bold
+        )
+    }
+
+    /// 片方のチームのスコア表示が切り替わる時間の並び
+    private static func scoreStates(
+        events: [ScoreEvent],
+        team: Team,
+        duration: TimeInterval,
+        resetOnSetWon: Bool
+    ) -> [(string: String, start: Double, end: Double)] {
         let sorted = events.sorted { $0.timestamp < $1.timestamp }
         var states: [(string: String, start: Double, end: Double)] = []
 
@@ -842,16 +1078,7 @@ struct ScoreboardLayerBuilder {
                 states.append(("\(ch.newScore)", ch.timestamp, end))
             }
         }
-
-        addOpacityAnimatedTextLayers(
-            to: container,
-            frame: frame,
-            states: states,
-            duration: duration,
-            fontSize: fontSize,
-            textColor: textColor,
-            fontWeight: .bold
-        )
+        return states
     }
 
     // MARK: - Score Pulse Animation
@@ -970,7 +1197,7 @@ struct ScoreboardLayerBuilder {
     /// 得点時の背景強調色（テーマごと）
     private static func scoreFlashColor(for theme: ScoreboardStyle.Theme) -> CGColor {
         switch theme {
-        case .dark, .broadcast, .minimal:
+        case .dark, .broadcast, .minimal, .led, .stadium, .neon, .chalk:
             return UIColor(red: 1.0, green: 0.843, blue: 0.0, alpha: 1.0).cgColor
         case .light:
             return UIColor.systemOrange.cgColor
@@ -1000,73 +1227,90 @@ struct ScoreboardLayerBuilder {
             layer.string = state.string
             layer.frame = frame
 
-            if states.count == 1 {
-                layer.opacity = 1.0
-            } else {
-                layer.opacity = 0.0
+            applyVisibility(to: layer, start: state.start, end: state.end, duration: duration, isOnlyState: states.count == 1)
+            container.addSublayer(layer)
+        }
+    }
 
-                let animation = CAKeyframeAnimation(keyPath: "opacity")
-                let startFraction = duration > 0 ? state.start / duration : 0
-                let endFraction = duration > 0 ? state.end / duration : 1
+    /// start〜end の間だけレイヤーを表示する
+    private static func applyVisibility(
+        to layer: CALayer,
+        start: Double,
+        end: Double,
+        duration: TimeInterval,
+        isOnlyState: Bool
+    ) {
+        if isOnlyState {
+            layer.opacity = 1.0
+        } else {
+            layer.opacity = 0.0
 
+            let animation = CAKeyframeAnimation(keyPath: "opacity")
+            let startFraction = duration > 0 ? start / duration : 0
+            let endFraction = duration > 0 ? end / duration : 1
+
+            animation.keyTimes = [
+                0.0,
+                NSNumber(value: max(0.0, startFraction)),
+                NSNumber(value: min(1.0, endFraction)),
+                1.0,
+            ] as [NSNumber]
+            animation.values = [
+                Float(0.0),
+                Float(1.0),
+                Float(0.0),
+                Float(0.0),
+            ] as [Float]
+
+            if start == 0 {
+                animation.keyTimes = [
+                    0.0,
+                    NSNumber(value: min(1.0, endFraction)),
+                    1.0,
+                ] as [NSNumber]
+                animation.values = [
+                    Float(1.0),
+                    Float(0.0),
+                    Float(0.0),
+                ] as [Float]
+            }
+
+            if end >= duration {
                 animation.keyTimes = [
                     0.0,
                     NSNumber(value: max(0.0, startFraction)),
-                    NSNumber(value: min(1.0, endFraction)),
                     1.0,
                 ] as [NSNumber]
                 animation.values = [
                     Float(0.0),
                     Float(1.0),
-                    Float(0.0),
-                    Float(0.0),
+                    Float(1.0),
                 ] as [Float]
-
-                if state.start == 0 {
-                    animation.keyTimes = [
-                        0.0,
-                        NSNumber(value: min(1.0, endFraction)),
-                        1.0,
-                    ] as [NSNumber]
-                    animation.values = [
-                        Float(1.0),
-                        Float(0.0),
-                        Float(0.0),
-                    ] as [Float]
-                }
-
-                if state.end >= duration {
-                    animation.keyTimes = [
-                        0.0,
-                        NSNumber(value: max(0.0, startFraction)),
-                        1.0,
-                    ] as [NSNumber]
-                    animation.values = [
-                        Float(0.0),
-                        Float(1.0),
-                        Float(1.0),
-                    ] as [Float]
-                }
-
-                if state.start == 0 && state.end >= duration {
-                    animation.keyTimes = [0.0, 1.0] as [NSNumber]
-                    animation.values = [Float(1.0), Float(1.0)] as [Float]
-                }
-
-                animation.calculationMode = .discrete
-                animation.duration = duration
-                animation.beginTime = AVCoreAnimationBeginTimeAtZero
-                animation.isRemovedOnCompletion = false
-                animation.fillMode = .forwards
-
-                layer.add(animation, forKey: "textOpacity")
             }
 
-            container.addSublayer(layer)
+            if start == 0 && end >= duration {
+                animation.keyTimes = [0.0, 1.0] as [NSNumber]
+                animation.values = [Float(1.0), Float(1.0)] as [Float]
+            }
+
+            animation.calculationMode = .discrete
+            animation.duration = duration
+            animation.beginTime = AVCoreAnimationBeginTimeAtZero
+            animation.isRemovedOnCompletion = false
+            animation.fillMode = .forwards
+
+            layer.add(animation, forKey: "textOpacity")
         }
     }
 
     // MARK: - Timer Animation (per-digit opacity layers)
+
+    /// 別売りデザインの時計の文字（画像で描く）
+    private struct TimerGlyphs {
+        /// 文字枠（0 番は「+」、以降は 分・分・コロン・秒・秒）
+        let frame: (_ slot: Int) -> CGRect
+        let image: (_ character: String, _ slot: Int, _ color: CGColor) -> CGImage?
+    }
 
     /// Creates per-digit CATextLayers with opacity animations for reliable timer rendering
     /// in AVVideoCompositionCoreAnimationTool export pipeline.
@@ -1078,7 +1322,8 @@ struct ScoreboardLayerBuilder {
         fontSize: CGFloat,
         defaultTimerTextColor: CGColor,
         segments: [TimerSegment],
-        timeouts: [TimeoutEvent] = []
+        timeouts: [TimeoutEvent] = [],
+        glyphs: TimerGlyphs? = nil
     ) {
         let anyPlusPrefix = segments.contains { $0.showPlusPrefix }
         let totalSeconds = Int(ceil(duration))
@@ -1130,8 +1375,8 @@ struct ScoreboardLayerBuilder {
             return lastColor
         }
 
-        // 色アニメーション生成 (foregroundColor keyframe)
-        func makeColorAnimation() -> CAKeyframeAnimation? {
+        // 色の変化（セグメントごとの色が2色以上あるときだけ）
+        func makeColorTimeline() -> (keyTimes: [NSNumber], colors: [CGColor])? {
             // 全セグメントのcolor変化点を収集
             var colorChangeTimes: [TimeInterval] = [0]
             for seg in segments {
@@ -1156,8 +1401,12 @@ struct ScoreboardLayerBuilder {
             if values.count <= 1 { return nil } // 色変化なし
             keyTimes.append(1.0)
             values.append(values.last!)
+            return (keyTimes, values)
+        }
 
-            let anim = CAKeyframeAnimation(keyPath: "foregroundColor")
+        // 色アニメーション生成 (foregroundColor keyframe、画像の文字なら contents)
+        func makeColorAnimation(keyPath: String, keyTimes: [NSNumber], values: [Any]) -> CAKeyframeAnimation {
+            let anim = CAKeyframeAnimation(keyPath: keyPath)
             anim.keyTimes = keyTimes
             anim.values = values
             anim.calculationMode = .discrete
@@ -1168,34 +1417,52 @@ struct ScoreboardLayerBuilder {
             return anim
         }
 
-        let colorAnimation = makeColorAnimation()
+        let colorTimeline = makeColorTimeline()
         let initialColor = colorForVideoTime(0)
 
-        // Static colon layer
-        let colonLayer = makeTextLayer(
-            fontSize: fontSize,
-            alignment: .center,
-            color: initialColor,
-            weight: .semibold,
-            monospaced: true
-        )
-        colonLayer.string = ":"
-        colonLayer.frame = CGRect(x: colonX, y: frame.origin.y, width: charWidth, height: frame.height)
-        colonLayer.opacity = 1.0
-        if let anim = colorAnimation { colonLayer.add(anim, forKey: "foregroundColor") }
-        container.addSublayer(colonLayer)
-
-        // "+" prefix layer (anyPlusPrefix のときのみ追加)
-        if anyPlusPrefix {
-            let plusLayer = makeTextLayer(
+        // 1文字分のレイヤー
+        func makeCharacterLayer(_ character: String, slot: Int, x: CGFloat) -> CALayer {
+            if let glyphs {
+                let layer = CALayer()
+                layer.frame = glyphs.frame(slot)
+                layer.contents = glyphs.image(character, slot, initialColor)
+                if let colorTimeline {
+                    let images = colorTimeline.colors.compactMap { glyphs.image(character, slot, $0) }
+                    if images.count == colorTimeline.colors.count {
+                        layer.add(
+                            makeColorAnimation(keyPath: "contents", keyTimes: colorTimeline.keyTimes, values: images),
+                            forKey: "contentsColor"
+                        )
+                    }
+                }
+                return layer
+            }
+            let layer = makeTextLayer(
                 fontSize: fontSize,
                 alignment: .center,
                 color: initialColor,
                 weight: .semibold,
                 monospaced: true
             )
-            plusLayer.string = "+"
-            plusLayer.frame = CGRect(x: textStartX, y: frame.origin.y, width: charWidth, height: frame.height)
+            layer.string = character
+            layer.frame = CGRect(x: x, y: frame.origin.y, width: charWidth, height: frame.height)
+            if let colorTimeline {
+                layer.add(
+                    makeColorAnimation(keyPath: "foregroundColor", keyTimes: colorTimeline.keyTimes, values: colorTimeline.colors),
+                    forKey: "foregroundColor"
+                )
+            }
+            return layer
+        }
+
+        // Static colon layer
+        let colonLayer = makeCharacterLayer(":", slot: 3, x: colonX)
+        colonLayer.opacity = 1.0
+        container.addSublayer(colonLayer)
+
+        // "+" prefix layer (anyPlusPrefix のときのみ追加)
+        if anyPlusPrefix {
+            let plusLayer = makeCharacterLayer("+", slot: 0, x: textStartX)
             plusLayer.opacity = 0.0
 
             // セグメントの showPlusPrefix に基づく opacity アニメーション
@@ -1243,26 +1510,17 @@ struct ScoreboardLayerBuilder {
                 plusLayer.opacity = plusValues.first ?? 0.0
             }
 
-            if let anim = colorAnimation { plusLayer.add(anim, forKey: "foregroundColor") }
             container.addSublayer(plusLayer)
         }
 
         func addDigitLayers(
+            slot: Int,
             xPos: CGFloat,
-            width: CGFloat,
             maxDigit: Int,
             digitExtractor: @escaping (Int) -> Int
         ) {
             for digit in 0...maxDigit {
-                let layer = makeTextLayer(
-                    fontSize: fontSize,
-                    alignment: .center,
-                    color: initialColor,
-                    weight: .semibold,
-                    monospaced: true
-                )
-                layer.string = "\(digit)"
-                layer.frame = CGRect(x: xPos, y: frame.origin.y, width: width, height: frame.height)
+                let layer = makeCharacterLayer("\(digit)", slot: slot, x: xPos)
                 layer.opacity = 0.0
 
                 var keyTimes: [NSNumber] = []
@@ -1289,7 +1547,6 @@ struct ScoreboardLayerBuilder {
 
                 guard keyTimes.count >= 2 else {
                     layer.opacity = values.first ?? 0.0
-                    if let anim = colorAnimation { layer.add(anim, forKey: "foregroundColor") }
                     container.addSublayer(layer)
                     continue
                 }
@@ -1304,7 +1561,6 @@ struct ScoreboardLayerBuilder {
                 animation.fillMode = .forwards
 
                 layer.add(animation, forKey: "digitOpacity")
-                if let anim = colorAnimation { layer.add(anim, forKey: "foregroundColor") }
                 container.addSublayer(layer)
             }
         }
@@ -1355,19 +1611,19 @@ struct ScoreboardLayerBuilder {
             return lastMatchSecond
         }
 
-        addDigitLayers(xPos: minuteTensX, width: charWidth, maxDigit: 9) { second in
+        addDigitLayers(slot: 1, xPos: minuteTensX, maxDigit: 9) { second in
             (matchSecond(from: second) / 60) / 10
         }
 
-        addDigitLayers(xPos: minuteOnesX, width: charWidth, maxDigit: 9) { second in
+        addDigitLayers(slot: 2, xPos: minuteOnesX, maxDigit: 9) { second in
             (matchSecond(from: second) / 60) % 10
         }
 
-        addDigitLayers(xPos: secondTensX, width: charWidth, maxDigit: 5) { second in
+        addDigitLayers(slot: 4, xPos: secondTensX, maxDigit: 5) { second in
             (matchSecond(from: second) % 60) / 10
         }
 
-        addDigitLayers(xPos: secondOnesX, width: charWidth, maxDigit: 9) { second in
+        addDigitLayers(slot: 5, xPos: secondOnesX, maxDigit: 9) { second in
             (matchSecond(from: second) % 60) % 10
         }
     }
@@ -1382,6 +1638,24 @@ struct ScoreboardLayerBuilder {
         duration: TimeInterval,
         fontSize: CGFloat
     ) {
+        let states = periodStates(segments: segments, duration: duration)
+
+        addOpacityAnimatedTextLayers(
+            to: container,
+            frame: frame,
+            states: states,
+            duration: duration,
+            fontSize: fontSize,
+            textColor: UIColor.black.cgColor,
+            fontWeight: .bold
+        )
+    }
+
+    /// ピリオド表示が切り替わる時間の並び
+    private static func periodStates(
+        segments: [TimerSegment],
+        duration: TimeInterval
+    ) -> [(string: String, start: Double, end: Double)] {
         // 各セグメントのラベルに対してテキストレイヤーを作成し、
         // そのセグメントの時間範囲でのみ表示する
         struct LabelSpan {
@@ -1409,17 +1683,7 @@ struct ScoreboardLayerBuilder {
             spans[0] = LabelSpan(label: first.label, start: 0, end: first.end)
         }
 
-        let states = spans.map { (string: $0.label, start: $0.start, end: $0.end) }
-
-        addOpacityAnimatedTextLayers(
-            to: container,
-            frame: frame,
-            states: states,
-            duration: duration,
-            fontSize: fontSize,
-            textColor: UIColor.black.cgColor,
-            fontWeight: .bold
-        )
+        return spans.map { (string: $0.label, start: $0.start, end: $0.end) }
     }
 
     // MARK: - PK Overlay Layer
