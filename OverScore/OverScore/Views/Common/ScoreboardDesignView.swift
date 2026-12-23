@@ -144,10 +144,10 @@ struct ScoreboardDesignView: View {
         Text(verbatim: "[\(count)]")
             .font(.system(size: base * 0.4, weight: .bold))
             .foregroundStyle(.yellow)
-            .frame(width: width * k, height: 60 * k)
+            .frame(width: width * k, height: Renderer.Layout.setCountBadgeHeight * k)
             .background(Capsule().fill(.black.opacity(0.75)))
             // 書き出し（addSetCountOverlay）と同じ位置
-            .offset(x: (scoreRect.midX - width / 2) * k, y: (scoreRect.midY - 70 - 33) * k)
+            .offset(x: (scoreRect.midX - width / 2) * k, y: Renderer.Layout.setCountBadgeY * k)
     }
 }
 

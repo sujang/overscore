@@ -685,9 +685,15 @@ struct ScoreboardLayerBuilder {
                 container.addSublayer(wrapper)
 
                 if style.showSetCount {
-                    // addSetCountOverlay はスコア丸の位置を基準にするので、丸の幅は「バッジの幅 - 60」で渡す
+                    // addSetCountOverlay はスコア丸の位置を基準に、幅は丸より 60 広く、上端は高さの 55% だけ上に置く。
+                    // ここではバッジの位置から逆算した丸を渡す
                     let width = layout.setCountBadgeWidth - 60
-                    let badgeFrame = CGRect(x: rect.midX - width / 2, y: rect.midY - 70, width: width, height: 140)
+                    let badgeFrame = CGRect(
+                        x: rect.midX - width / 2,
+                        y: Renderer.Layout.setCountBadgeY + Renderer.Layout.setCountBadgeHeight * 0.55,
+                        width: width,
+                        height: 140
+                    )
                     addSetCountOverlay(
                         to: container,
                         circleFrame: scaled(badgeFrame),

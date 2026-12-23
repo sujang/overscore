@@ -51,6 +51,9 @@ enum ScoreboardDesignRenderer {
 
         var centerY: CGFloat { topExtra + (size.height - topExtra) / 2 }
         var bounds: CGRect { CGRect(origin: .zero, size: size) }
+        /// セット数のバッジの上端と高さ。得点の数字や枠に重ならないよう、topExtra の範囲に収める
+        static let setCountBadgeY: CGFloat = 16
+        static let setCountBadgeHeight: CGFloat = 60
         /// セット数のバッジの幅。左右のバッジが重ならないようにする
         var setCountBadgeWidth: CGFloat { min(200, awayScoreRect.midX - homeScoreRect.midX - 10) }
     }
@@ -96,7 +99,7 @@ enum ScoreboardDesignRenderer {
         let theme = content.theme
         let s = spec(theme)
         var layout = Layout()
-        layout.topExtra = content.showSetCount ? 55 : 0
+        layout.topExtra = content.showSetCount ? 70 : 0
         let height: CGFloat = 202.5
         let centerY = layout.topExtra + height / 2
 
