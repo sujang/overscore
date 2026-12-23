@@ -321,6 +321,7 @@ struct ScoreControlsView: View {
                 SegmentControlRow(
                     index: index,
                     segment: segment,
+                    sportType: match.sportType,
                     homeTeamName: match.homeTeamName,
                     awayTeamName: match.awayTeamName,
                     onSegmentStart: { onSegmentStart(index) },
@@ -347,6 +348,8 @@ struct ScoreControlsView: View {
 private struct SegmentControlRow: View {
     let index: Int
     let segment: TimerSegment
+    /// 競技（キックオフ/ティップオフの表記切り替え用）
+    var sportType: SportType = .soccer
     var homeTeamName: String = ""
     var awayTeamName: String = ""
     let onSegmentStart: () -> Void
@@ -430,13 +433,13 @@ private struct SegmentControlRow: View {
         .tint(.purple)
     }
 
-    /// キックオフボタン
+    /// キックオフ（バスケはティップオフ）ボタン
     private var timerStartButton: some View {
         Button {
             onTimerStart()
         } label: {
             VStack(spacing: 2) {
-                Label("キックオフ", systemImage: "play.circle")
+                Label(sportType.kickoffLabel, systemImage: "play.circle")
                     .font(.caption2.weight(.semibold))
                     .lineLimit(1)
                     .fixedSize()
@@ -528,7 +531,7 @@ private struct SegmentControlRow: View {
                         }
                         Button("キャンセル", role: .cancel) {}
                     } message: {
-                        Text("キックオフ時刻やラベルなどの設定が失われます。")
+                        Text(sportType.segmentRemovalWarning)
                     }
                 }
             }

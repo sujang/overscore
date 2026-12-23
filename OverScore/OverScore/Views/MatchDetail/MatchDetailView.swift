@@ -322,7 +322,7 @@ struct MatchDetailView: View {
             if let kickoff = seg.timerStartTime {
                 items.append(TimelineItem(
                     timestamp: kickoff,
-                    kind: .kickoff(label: String(localized: "\(label) キックオフ"))
+                    kind: .kickoff(label: match.sportType.kickoffEventLabel(period: label))
                 ))
             }
 
