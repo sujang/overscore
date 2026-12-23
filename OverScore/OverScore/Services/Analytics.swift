@@ -43,6 +43,8 @@ enum Analytics {
 
     /// アプリ起動時（App.init）に呼ぶ
     static func start() {
+        // 実験の割り当ては計測のオン・オフに関係なく起動時に確定する（表示の切り替えに使うため）
+        Experiment.assignAll()
         guard !appID.isEmpty, !isOptedOut else { return }
         if let config {
             config.analyticsDisabled = false
@@ -54,7 +56,12 @@ enum Analytics {
         // ダッシュボードで Test Mode をオンにすると見られる
         config.testMode = isTestBuild
         config.defaultParameters = {
-            ["isPro": UserDefaults.standard.bool(forKey: isProKey) ? "true" : "false"]
+            var parameters = ["isPro": UserDefaults.standard.bool(forKey: isProKey) ? "true" : "false"]
+            // A/B 実験の割り当て。これがないと実験の群を分けて集計できない
+            for experiment in Experiment.allCases {
+                parameters[experiment.rawValue] = experiment.storedVariant?.rawValue ?? "none"
+            }
+            return parameters
         }
         TelemetryDeck.initialize(config: config)
         self.config = config
