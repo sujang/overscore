@@ -190,9 +190,21 @@
     "%lld点": {
       "localizations": {
         "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld points"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld point"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld points"
+                }
+              }
+            }
           }
         },
         "ko": {
@@ -208,15 +220,39 @@
           }
         },
         "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld puntos"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld punto"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld puntos"
+                }
+              }
+            }
           }
         },
         "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "%lld Punkte"
+          "variations": {
+            "plural": {
+              "one": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Punkt"
+                }
+              },
+              "other": {
+                "stringUnit": {
+                  "state": "translated",
+                  "value": "%lld Punkte"
+                }
+              }
+            }
           }
         }
       }
@@ -3562,7 +3598,7 @@
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Beschriftung"
+            "value": "Name"
           }
         }
       }
@@ -9378,13 +9414,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Aún no hay goles ni marcas"
+            "value": "Aún no hay anotaciones ni marcas"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Noch keine Tore oder Markierungen"
+            "value": "Noch keine Punkte oder Markierungen"
           }
         }
       }
@@ -9412,13 +9448,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Se recortan y unen los clips alrededor de los goles y las marcas. Los momentos cercanos se juntan en uno."
+            "value": "Se recortan y unen los clips alrededor de las anotaciones y las marcas. Los momentos cercanos se juntan en uno."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Clips rund um Tore und Markierungen werden aneinandergefügt. Nahe beieinanderliegende Momente werden zusammengefasst."
+            "value": "Clips rund um Punkte und Markierungen werden aneinandergefügt. Nahe beieinanderliegende Momente werden zusammengefasst."
           }
         }
       }
@@ -9446,13 +9482,13 @@
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Incluir goles"
+            "value": "Incluir anotaciones"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Torszenen einbeziehen"
+            "value": "Punkteszenen einbeziehen"
           }
         }
       }
