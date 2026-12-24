@@ -53,6 +53,8 @@ extension Color {
             return Color(red: 0.1, green: 0.1, blue: 0.3).opacity(0.85)
         case .minimal:
             return .black.opacity(0.4)
+        case .led, .stadium, .neon, .chalk:
+            return Color(uiColor: ScoreboardDesignRenderer.panelBackground(theme))
         }
     }
 
@@ -62,6 +64,8 @@ extension Color {
             return .white
         case .light:
             return .black
+        case .led, .stadium, .neon, .chalk:
+            return Color(uiColor: ScoreboardDesignRenderer.panelText(theme))
         }
     }
 
@@ -73,6 +77,8 @@ extension Color {
             return .blue
         case .minimal:
             return .white
+        case .led, .stadium, .neon, .chalk:
+            return Color(uiColor: ScoreboardDesignRenderer.defaultColor(theme, team: .home))
         }
     }
 
@@ -83,7 +89,16 @@ extension Color {
             return .black
         case .light:
             return .white
+        case .led, .stadium, .neon, .chalk:
+            return Color(uiColor: ScoreboardDesignRenderer.defaultTimerColor(theme))
         }
+    }
+
+    /// チームカラーを選んでいないときにカラーピッカーに出す色
+    static func scoreboardDefaultTeamColor(for theme: ScoreboardStyle.Theme, team: Team) -> Color {
+        theme.isPaidDesign
+            ? Color(uiColor: ScoreboardDesignRenderer.defaultColor(theme, team: team))
+            : scoreboardText(for: theme)
     }
 }
 

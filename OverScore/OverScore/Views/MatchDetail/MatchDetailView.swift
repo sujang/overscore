@@ -33,7 +33,8 @@ struct MatchDetailView: View {
                             thumbnail: thumbnail,
                             videoAspectRatio: videoAspectRatio,
                             homeSetCount: match.homeSetCount,
-                            awaySetCount: match.awaySetCount
+                            awaySetCount: match.awaySetCount,
+                            maxScore: max(match.sortedEvents.totalPoints(for: .home), match.sortedEvents.totalPoints(for: .away))
                         )
                     }
 
@@ -322,7 +323,7 @@ struct MatchDetailView: View {
             if let kickoff = seg.timerStartTime {
                 items.append(TimelineItem(
                     timestamp: kickoff,
-                    kind: .kickoff(label: String(localized: "\(label) キックオフ"))
+                    kind: .kickoff(label: match.sportType.kickoffEventLabel(period: label))
                 ))
             }
 

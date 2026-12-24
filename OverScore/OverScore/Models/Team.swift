@@ -50,6 +50,30 @@ enum SportType: String, Codable, CaseIterable, Identifiable, Hashable {
         }
     }
 
+    /// タイマー開始（試合・ピリオド開始）の呼び名。バスケはティップオフ、ほかはキックオフ
+    var kickoffLabel: String {
+        switch self {
+        case .basketball: return String(localized: "ティップオフ")
+        default: return String(localized: "キックオフ")
+        }
+    }
+
+    /// イベント一覧に出す「<ピリオド> キックオフ」の表記
+    func kickoffEventLabel(period: String) -> String {
+        switch self {
+        case .basketball: return String(localized: "\(period) ティップオフ")
+        default: return String(localized: "\(period) キックオフ")
+        }
+    }
+
+    /// セグメント削除の確認ダイアログの説明文
+    var segmentRemovalWarning: String {
+        switch self {
+        case .basketball: return String(localized: "ティップオフ時刻やラベルなどの設定が失われます。")
+        default: return String(localized: "キックオフ時刻やラベルなどの設定が失われます。")
+        }
+    }
+
     /// 1タップで入れられる点数の候補。複数ある競技は点数ごとのボタンを並べる
     var scoreIncrements: [Int] {
         switch self {

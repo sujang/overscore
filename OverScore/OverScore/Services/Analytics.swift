@@ -8,7 +8,8 @@ import TelemetryDeck
 /// 上限を超えてもその月の受信が止まるだけで課金はされないが、なるべく月内に収まるよう、送るのは要所だけにする。
 /// - 自動: セッション開始（起動・5分以上のバックグラウンドからの復帰）、初回起動（新規インストール）
 /// - 手動: 新規試合の入力（スポーツ選択・最初の動画の取り込み）、試合作成、書き出し完了・失敗、写真への保存、共有のタップ・共有の完了、
-///   評価のお願い、購入画面の表示・プラン選択・購入ボタンのタップ・購入せずに閉じた、比較シートで無料のまま続けた、購入完了
+///   評価のお願い、購入画面の表示・プラン選択・購入ボタンのタップ・購入せずに閉じた、比較シートで無料のまま続けた、購入完了、
+///   別売りデザインのプレビュー・購入画面の表示・購入
 /// - 全シグナルに Pro かどうかと、アプリ内 A/B 実験の割り当て（Experiment）を付ける
 ///
 /// 再生・シーク・得点入力のように1回の利用で何度も起きる操作は送らないこと。
@@ -43,6 +44,8 @@ enum Analytics {
 
     /// アプリ起動時（App.init）に呼ぶ
     static func start() {
+        // 実験の割り当ては計測のオン・オフに関係なく起動時に確定する（表示の切り替えに使うため）
+        Experiment.assignAll()
         guard !appID.isEmpty, !isOptedOut else { return }
         if let config {
             config.analyticsDisabled = false
@@ -54,7 +57,12 @@ enum Analytics {
         // ダッシュボードで Test Mode をオンにすると見られる
         config.testMode = isTestBuild
         config.defaultParameters = {
-            ["isPro": UserDefaults.standard.bool(forKey: isProKey) ? "true" : "false"]
+            var parameters = ["isPro": UserDefaults.standard.bool(forKey: isProKey) ? "true" : "false"]
+            // A/B 実験の割り当て。これがないと実験の群を分けて集計できない
+            for experiment in Experiment.allCases {
+                parameters[experiment.rawValue] = experiment.storedVariant?.rawValue ?? "none"
+            }
+            return parameters
         }
         TelemetryDeck.initialize(config: config)
         self.config = config
@@ -167,6 +175,24 @@ enum Analytics {
     /// - Parameter trigger: どこから開いたか（watermark / highlightLength / markerLimit / general / comparison）
     static func paywallShown(trigger: String) {
         signal("Paywall.shown", ["trigger": trigger])
+    }
+
+    /// 別売りデザインを選んでプレビューしたとき（同じ画面で同じデザインは1度だけ送る）
+    static func themePreviewed(theme: String) {
+        signal("Theme.previewed", ["theme": theme])
+    }
+
+    /// 別売りデザインの購入画面を開いたとき
+    /// - Parameters:
+    ///   - trigger: どこから開いたか（export / themePicker）
+    ///   - theme: そのとき選んでいたデザイン
+    static func designPaywallShown(trigger: String, theme: String) {
+        signal("Design.paywallShown", ["trigger": trigger, "theme": theme])
+    }
+
+    /// - Parameter productID: 買った商品（単体かセットかを見分ける）
+    static func designPurchased(productID: String) {
+        signal("Design.purchased", ["product": productID])
     }
 
     /// 購入画面でプランを選び直したとき

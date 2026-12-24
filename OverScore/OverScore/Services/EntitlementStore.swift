@@ -6,6 +6,8 @@ import StoreKit
 /// Pro になる条件は次のどちらか。
 /// - 有料配信時代にアプリを購入したユーザー（`isLegacyPurchaser`）
 /// - アプリ内課金で Pro（月額・年額・買い切り）を購入したユーザー
+///
+/// スコアボードの追加デザインは Pro とは別売りで、互いに影響しない。
 @MainActor
 @Observable
 final class EntitlementStore {
@@ -14,7 +16,42 @@ final class EntitlementStore {
         static let yearly = "com.sujang.overscore.pro.yearly"
         static let lifetime = "com.sujang.overscore.pro.lifetime"
 
-        static let all: [String] = [yearly, lifetime, monthly]
+        // スコアボードの追加デザイン（買い切り、Pro とは別売り）
+        static let designLED = "com.sujang.overscore.design.led"
+        static let designStadium = "com.sujang.overscore.design.stadium"
+        static let designNeon = "com.sujang.overscore.design.neon"
+        static let designChalk = "com.sujang.overscore.design.chalk"
+        /// 上の4種のセット。あとから出すデザインは含まない
+        static let designPack1 = "com.sujang.overscore.designpack.vol1"
+
+        /// Pro が有効になる商品（表示順）
+        static let pro: [String] = [yearly, lifetime, monthly]
+        static let all: [String] = pro + DesignCatalog.productIDs
+    }
+
+    /// どの商品を買うとどのデザインが使えるか。単体かセットのどちらかを持っていれば使える。
+    /// 商品を増やすときは ProductID とこの表に足す。
+    enum DesignCatalog {
+        static let unlocks: [(productID: String, designs: Set<ScoreboardStyle.Theme>)] = [
+            (ProductID.designLED, [.led]),
+            (ProductID.designStadium, [.stadium]),
+            (ProductID.designNeon, [.neon]),
+            (ProductID.designChalk, [.chalk]),
+            (ProductID.designPack1, [.led, .stadium, .neon, .chalk]),
+        ]
+
+        static var productIDs: [String] { unlocks.map(\.productID) }
+
+        static func contains(_ productID: String) -> Bool {
+            productIDs.contains(productID)
+        }
+
+        /// 購入済みの商品で使えるデザイン
+        static func designs(unlockedBy purchased: Set<String>) -> Set<ScoreboardStyle.Theme> {
+            unlocks.reduce(into: []) { result, entry in
+                if purchased.contains(entry.productID) { result.formUnion(entry.designs) }
+            }
+        }
     }
 
     /// 無料配信に切り替えた最初のリリースのビルド番号（CFBundleVersion）。
@@ -31,7 +68,10 @@ final class EntitlementStore {
     static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
     static let privacyURL = URL(string: "https://sujang.github.io/overscore/privacy.html")!
 
+    /// Pro の商品（購入画面の表示順）。別売りのデザインは含めない
     private(set) var products: [Product] = []
+    /// 別売りデザインの商品（表示順は DesignCatalog の順）
+    private(set) var designProducts: [Product] = []
     private(set) var purchasedProductIDs: Set<String> = []
     private(set) var isLegacyPurchaser = false
     private(set) var isLoadingProducts = false
@@ -46,7 +86,28 @@ final class EntitlementStore {
     #endif
 
     var isPro: Bool {
-        effectiveLegacyPurchaser || !purchasedProductIDs.isEmpty
+        effectiveLegacyPurchaser || !purchasedProductIDs.isDisjoint(with: ProductID.pro)
+    }
+
+    /// 購入済みのデザイン。Pro や有料版の購入者特典には含まれない
+    var ownedDesigns: Set<ScoreboardStyle.Theme> {
+        DesignCatalog.designs(unlockedBy: purchasedProductIDs)
+    }
+
+    /// そのテーマで書き出せるか（標準のテーマはいつでも使える）
+    func canUse(_ theme: ScoreboardStyle.Theme) -> Bool {
+        !theme.isPaidDesign || ownedDesigns.contains(theme)
+    }
+
+    /// そのデザインだけの商品（読み込み済みのとき）
+    func singleProduct(for design: ScoreboardStyle.Theme) -> Product? {
+        guard let id = DesignCatalog.unlocks.first(where: { $0.designs == [design] })?.productID else { return nil }
+        return designProducts.first { $0.id == id }
+    }
+
+    /// 4種セット（読み込み済みのとき）
+    var designPackProduct: Product? {
+        designProducts.first { $0.id == ProductID.designPack1 }
     }
 
     var effectiveLegacyPurchaser: Bool {
@@ -115,14 +176,15 @@ final class EntitlementStore {
     // MARK: - Products
 
     func loadProducts() async {
-        guard products.isEmpty, !isLoadingProducts else { return }
+        guard products.isEmpty || designProducts.isEmpty, !isLoadingProducts else { return }
         isLoadingProducts = true
         defer { isLoadingProducts = false }
 
         do {
             let loaded = try await Product.products(for: ProductID.all)
-            // 表示順は ProductID.all に揃える
-            products = ProductID.all.compactMap { id in loaded.first { $0.id == id } }
+            // 表示順は ProductID.pro に揃える
+            products = ProductID.pro.compactMap { id in loaded.first { $0.id == id } }
+            designProducts = DesignCatalog.productIDs.compactMap { id in loaded.first { $0.id == id } }
             // 前回の読み込み失敗のメッセージが残らないようにする
             if !products.isEmpty { errorMessage = nil }
         } catch {
@@ -149,10 +211,15 @@ final class EntitlementStore {
                 }
                 await transaction.finish()
                 Analytics.purchaseCompleted(transaction)
+                if DesignCatalog.contains(transaction.productID) {
+                    Analytics.designPurchased(productID: transaction.productID)
+                }
                 await refreshPurchasedProducts()
                 return true
             case .pending:
-                errorMessage = String(localized: "購入の承認待ちです。承認されると Pro が有効になります。")
+                errorMessage = DesignCatalog.contains(product.id)
+                    ? String(localized: "購入の承認待ちです。承認されるとデザインが使えます。")
+                    : String(localized: "購入の承認待ちです。承認されると Pro が有効になります。")
                 return false
             case .userCancelled:
                 return false
@@ -183,7 +250,7 @@ final class EntitlementStore {
         await refreshLegacyPurchase(forceRefresh: true)
         await refreshPurchasedProducts()
 
-        if isPro {
+        if isPro || !ownedDesigns.isEmpty {
             errorMessage = nil
         } else if errorMessage == nil {
             errorMessage = String(localized: "復元できる購入が見つかりませんでした")
