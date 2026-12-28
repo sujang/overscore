@@ -67,6 +67,12 @@ final class EntitlementStore {
     /// 決まったら設定する。nil の間はビルド番号だけで判定する。
     nonisolated static let paidUntil: Date? = nil
 
+    /// 買い切りを旧価格（¥4,800 / $29.99）で販売していた期限。
+    /// これより前に買い切りを購入した人には、値下げのお詫びとして別売りデザインをすべて付ける。
+    /// App Store Connect で買い切りを値下げするのは、この日時以降にすること（前倒しすると値下げ後の購入者にも付いてしまう）。
+    /// 2027-01-15 00:00 JST。値下げが遅れた場合は、その間の購入者も対象にするため実際の値下げ日時に合わせて引き上げる。
+    nonisolated static let lifetimeOldPriceUntil = Date(timeIntervalSince1970: 1_799_938_800)
+
     /// 利用規約（Apple 標準 EULA）とプライバシーポリシー
     static let termsURL = URL(string: "https://www.apple.com/legal/internet-services/itunes/dev/stdeula/")!
     static let privacyURL = URL(string: "https://sujang.github.io/overscore/privacy.html")!
@@ -76,6 +82,8 @@ final class EntitlementStore {
     /// 別売りデザインの商品（表示順は DesignCatalog の順）
     private(set) var designProducts: [Product] = []
     private(set) var purchasedProductIDs: Set<String> = []
+    /// 旧価格の期限より前に買い切りを購入した（デザインをすべて付ける対象）
+    private(set) var boughtLifetimeAtOldPrice = false
     private(set) var isLegacyPurchaser = false
     private(set) var isLoadingProducts = false
     private(set) var isPurchasing = false
@@ -92,9 +100,11 @@ final class EntitlementStore {
         effectiveLegacyPurchaser || !purchasedProductIDs.isDisjoint(with: ProductID.pro)
     }
 
-    /// 購入済みのデザイン。Pro や有料版の購入者特典には含まれない
+    /// 購入済みのデザイン。Pro や有料版の購入者特典には含まれない。
+    /// 例外として、旧価格で買い切りを購入した人にはすべて付ける
     var ownedDesigns: Set<ScoreboardStyle.Theme> {
-        DesignCatalog.designs(unlockedBy: purchasedProductIDs)
+        if boughtLifetimeAtOldPrice { return Set(ScoreboardStyle.Theme.paidDesigns) }
+        return DesignCatalog.designs(unlockedBy: purchasedProductIDs)
     }
 
     /// そのテーマで書き出せるか（標準のテーマはいつでも使える）
@@ -264,14 +274,20 @@ final class EntitlementStore {
 
     func refreshPurchasedProducts() async {
         var ids: Set<String> = []
+        var oldPriceLifetime = false
         for await result in Transaction.currentEntitlements {
             // 返金・取り消し済みのものは currentEntitlements に含まれない
             if case .verified(let transaction) = result,
                ProductID.all.contains(transaction.productID) {
                 ids.insert(transaction.productID)
+                if transaction.productID == ProductID.lifetime,
+                   transaction.originalPurchaseDate < Self.lifetimeOldPriceUntil {
+                    oldPriceLifetime = true
+                }
             }
         }
         purchasedProductIDs = ids
+        boughtLifetimeAtOldPrice = oldPriceLifetime
         Analytics.updateProStatus(isPro)
     }
 

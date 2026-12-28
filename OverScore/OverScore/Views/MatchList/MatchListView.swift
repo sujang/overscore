@@ -8,6 +8,9 @@ struct MatchListView: View {
     /// 有料版の購入者へ Pro 付与のお知らせを表示済みか
     @AppStorage("legacyProNoticeShown") private var legacyProNoticeShown = false
     @State private var showLegacyProNotice = false
+    /// 旧価格で買い切りを購入した人へ、デザイン付与のお知らせを表示済みか
+    @AppStorage("lifetimeDesignBonusNoticeShown") private var lifetimeDesignBonusNoticeShown = false
+    @State private var showLifetimeDesignBonusNotice = false
     @Query(sort: \Match.createdAt, order: .reverse) private var matches: [Match]
     @State private var showDeleteConfirmation = false
     @State private var matchToDelete: Match?
@@ -69,6 +72,16 @@ struct MatchListView: View {
             if isLegacy && !legacyProNoticeShown {
                 showLegacyProNotice = true
             }
+        }
+        .onChange(of: entitlements.boughtLifetimeAtOldPrice, initial: true) { _, bought in
+            if bought && !lifetimeDesignBonusNoticeShown && !showLegacyProNotice {
+                showLifetimeDesignBonusNotice = true
+            }
+        }
+        .alert("買い切りをご購入いただいた方へ", isPresented: $showLifetimeDesignBonusNotice) {
+            Button("OK") { lifetimeDesignBonusNoticeShown = true }
+        } message: {
+            Text("買い切りの価格を見直しました。以前の価格でご購入いただいたお礼として、別売りのスコアボードデザイン（LED・Stadium・Neon・Chalk）をすべて無料でお使いいただけます。")
         }
         .alert("ご購入ありがとうございます", isPresented: $showLegacyProNotice) {
             Button("OK") { legacyProNoticeShown = true }
