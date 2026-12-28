@@ -43,7 +43,7 @@ Pro でできること
 以前に有料版を購入された方、Pro をお持ちの方は、これまでどおりすべての機能をご利用いただけます。これまでに書き出した動画や試合のデータは、そのまま使えます。
 ```
 
-追加デザイン（2.3.0）が公開済みなら、この節の最後に1行足す: `※スコアボードの追加デザイン（LED・Stadium・Neon・Chalk）は Pro とは別売りです。`
+追加デザイン（2.3.0）が公開済みで、ユーザーが「別売り」の1行を入れると決めた場合のみ、この節の最後に1行足す: `※スコアボードの追加デザイン（LED・Stadium・Neon・Chalk）は Pro とは別売りです。`
 
 ### 最新情報
 
@@ -85,7 +85,7 @@ With Pro:
 * If you bought the paid version of OverScore or already have Pro, nothing changes. Videos you've exported and your match data stay as they are.
 ```
 
-If 2.3.0 is live, add: `* The extra scoreboard designs (LED, Stadium, Neon, Chalk) are sold separately from Pro.`
+Only if the user decides to include the "sold separately" line (2.3.0 live), add: `* The extra scoreboard designs (LED, Stadium, Neon, Chalk) are sold separately from Pro.`
 
 ### What's New
 
@@ -125,7 +125,7 @@ Pro로 할 수 있는 것
 이전에 유료 버전을 구매하신 분, Pro를 이용 중인 분은 지금처럼 모든 기능을 이용하실 수 있습니다. 지금까지 내보낸 영상과 경기 데이터도 그대로 사용할 수 있습니다.
 ```
 
-#추가 디자인(2.3.0)이 공개되어 있으면 이 단락 끝에 추가: `※ 스코어보드 추가 디자인(LED·Stadium·Neon·Chalk)은 Pro와 별도로 판매됩니다.`
+추가 디자인(2.3.0)이 공개되어 있으면 이 단락 끝에 추가（「別売り」の1行を入れるとユーザーが決めた場合のみ）: `※ 스코어보드 추가 디자인(LED·Stadium·Neon·Chalk)은 Pro와 별도로 판매됩니다.`
 
 ## 이번 버전의 새로운 기능
 
@@ -165,7 +165,7 @@ Con Pro:
 * Si compraste la versión de pago de OverScore o ya tienes Pro, no cambia nada. Los videos que ya exportaste y los datos de tus partidos se mantienen.
 ```
 
-Si la 2.3.0 ya está publicada, añadir al final: `* Los diseños de marcador adicionales (LED, Stadium, Neon, Chalk) se venden por separado de Pro.`
+Solo si se decide incluir la línea (2.3.0 publicada), añadir al final: `* Los diseños de marcador adicionales (LED, Stadium, Neon, Chalk) se venden por separado de Pro.`
 
 ### Novedades
 
@@ -205,7 +205,7 @@ Mit Pro:
 * Wenn Sie die frühere Bezahlversion gekauft haben oder Pro bereits besitzen, ändert sich nichts. Bereits exportierte Videos und Ihre Spieldaten bleiben erhalten.
 ```
 
-Falls 2.3.0 veröffentlicht ist, am Ende ergänzen: `* Die zusätzlichen Anzeigetafel-Designs (LED, Stadium, Neon, Chalk) sind separat von Pro erhältlich.`
+Nur wenn entschieden wird, die Zeile aufzunehmen (2.3.0 veröffentlicht), am Ende ergänzen: `* Die zusätzlichen Anzeigetafel-Designs (LED, Stadium, Neon, Chalk) sind separat von Pro erhältlich.`
 
 ### Neuerungen
 
