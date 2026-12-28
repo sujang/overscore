@@ -320,7 +320,7 @@ final class EntitlementStore {
 /// - この仕組みを入れた版に上げた時点から0回で数え始める（それまでの書き出しは数えない）
 @MainActor
 enum FreeExportQuota {
-    static let limit = 3
+    nonisolated static let limit = 3
 
     private static let account = "freeExport.completedCount"
     private static let service = "com.sujang.overscore.freeExport"
