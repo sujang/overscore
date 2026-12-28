@@ -143,18 +143,9 @@ struct MatchListView: View {
 
     private var emptyStateView: some View {
         VStack(spacing: 0) {
-            // 実験 onboardingV1: B は仕上がりの見本と3ステップを出す（ボタンは A・B 共通）
-            if Experiment.onboardingV1.isB {
-                FirstRunGuideView()
-                    .frame(maxHeight: .infinity)
-            } else {
-                ContentUnavailableView {
-                    Label("試合がありません", systemImage: "sportscourt")
-                } description: {
-                    Text("下のボタンから試合を作成しましょう")
-                }
+            // 仕上がりの見本と3ステップ（実験 onboardingV1 の B を採用。experiments/conversion/2026-12-15_onboarding_v1.md）
+            FirstRunGuideView()
                 .frame(maxHeight: .infinity)
-            }
 
             Button {
                 router.navigate(to: .sportSelect)
@@ -212,9 +203,11 @@ struct MatchListView: View {
     }
 }
 
-/// 試合が0件のときの使い方の案内（実験 onboardingV1 の B）。
-/// 何ができるか（中継風のスコアボード）と、最初に試合の動画が要ることを伝える
+/// 試合が0件のときの使い方の案内。
+/// 何ができるか（中継風のスコアボード）と、最初に試合の動画が要ること、無料で書き出せる回数を伝える
 private struct FirstRunGuideView: View {
+    @Environment(EntitlementStore.self) private var entitlements
+
     private static let sampleStyle: ScoreboardStyle = {
         var style = ScoreboardStyle()
         SportType.soccer.applyPreset(to: &style)
@@ -274,6 +267,13 @@ private struct FirstRunGuideView: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
+
+                if !entitlements.isPro {
+                    Text("書き出しは\(FreeExportQuota.limit)回まで無料でお試しいただけます。その後は OverScore Pro（買い切り）で書き出せます")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
+                }
             }
             .padding()
             .frame(maxWidth: .infinity)

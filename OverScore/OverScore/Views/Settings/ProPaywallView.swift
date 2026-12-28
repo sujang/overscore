@@ -11,9 +11,13 @@ enum PaywallTrigger {
     case highlightLength
     /// ハイライトのマーカー数の上限
     case markerLimit
+    /// 無料の書き出し（FreeExportQuota.limit 回）を使い切った後に書き出そうとした
+    case exportLimit
 
     var headline: String {
         switch self {
+        case .exportLimit:
+            return String(localized: "書き出しを続けるには Pro へ。一度の購入で、ロゴなしの書き出しがずっと使えます")
         case .general:
             return String(localized: "書き出した動画をそのまま共有できる仕上がりに")
         case .watermark:
@@ -32,24 +36,28 @@ enum PaywallTrigger {
         case .watermark: return "watermark"
         case .highlightLength: return "highlightLength"
         case .markerLimit: return "markerLimit"
+        case .exportLimit: return "exportLimit"
         }
     }
 
     fileprivate var highlightedFeature: ProFeature {
         switch self {
-        case .general, .watermark: return .noWatermark
+        case .general, .exportLimit: return .unlimitedExports
+        case .watermark: return .noWatermark
         case .highlightLength, .markerLimit: return .highlights
         }
     }
 }
 
 private enum ProFeature: CaseIterable {
+    case unlimitedExports
     case noWatermark
     case highlights
     case future
 
     var icon: String {
         switch self {
+        case .unlimitedExports: return "infinity"
         case .noWatermark: return "drop.triangle"
         case .highlights: return "film.stack"
         case .future: return "sparkles"
@@ -58,6 +66,7 @@ private enum ProFeature: CaseIterable {
 
     var title: String {
         switch self {
+        case .unlimitedExports: return String(localized: "書き出しの回数が無制限に")
         case .noWatermark: return String(localized: "ウォーターマークなしで書き出し")
         case .highlights: return String(localized: "ハイライト作成をもっと自由に")
         case .future: return String(localized: "今後追加する Pro 機能")
@@ -66,6 +75,7 @@ private enum ProFeature: CaseIterable {
 
     var detail: String {
         switch self {
+        case .unlimitedExports: return String(localized: "無料版で書き出せるのは\(FreeExportQuota.limit)回までです")
         case .noWatermark: return String(localized: "右下の「OverScore」表示が入らなくなります")
         case .highlights: return String(localized: "切り出す長さを調整でき、マーカーを何個でも付けられます（無料版は1試合3個まで）")
         case .future: return String(localized: "これから追加する Pro 機能も追加料金なしで使えます")
@@ -82,8 +92,8 @@ struct ProPaywallView: View {
 
     /// 無料トライアルを使えるサブスクの productID
     @State private var trialEligibleIDs: Set<String> = []
-    /// 選択中のプラン（既定は年額）
-    @State private var selectedID: String = EntitlementStore.ProductID.yearly
+    /// 選択中のプラン（既定は買い切り）
+    @State private var selectedID: String = EntitlementStore.ProductID.lifetime
 
     var body: some View {
         NavigationStack {
@@ -312,14 +322,9 @@ struct ProPaywallView: View {
         }
     }
 
-    /// 年額は月額と比べた割引率、なければ「おすすめ」
+    /// 買い切りに「おすすめ」（購入画面の主役）
     private func planBadge(for product: Product) -> String? {
-        guard product.id == EntitlementStore.ProductID.yearly else { return nil }
-        if let savings = yearlySavings, savings >= 0.05 {
-            let percent = savings.formatted(.percent.precision(.fractionLength(0)))
-            return String(localized: "\(percent)おトク")
-        }
-        return String(localized: "おすすめ")
+        product.id == EntitlementStore.ProductID.lifetime ? String(localized: "おすすめ") : nil
     }
 
     private func planNote(for product: Product) -> String? {
@@ -361,18 +366,6 @@ struct ProPaywallView: View {
     /// 年額の月あたりの金額（通貨の書式は App Store の価格に合わせる）
     private func monthlyEquivalent(of product: Product) -> String {
         (product.price / 12).formatted(product.priceFormatStyle)
-    }
-
-    /// 月額を12か月続けた場合と比べて、年額がどれだけ安いか（0.33 なら33%）
-    private var yearlySavings: Double? {
-        guard let yearly = entitlements.product(for: EntitlementStore.ProductID.yearly),
-              let monthly = entitlements.product(for: EntitlementStore.ProductID.monthly),
-              monthly.price > 0 else { return nil }
-        let ratio = yearly.price / (monthly.price * 12)
-        let savings = 1 - NSDecimalNumber(decimal: ratio).doubleValue
-        guard savings > 0 else { return nil }
-        // 「おトク」を大きく見せすぎないよう切り捨てる
-        return (savings * 100).rounded(.down) / 100
     }
 
     private func periodText(_ period: Product.SubscriptionPeriod) -> String {
@@ -504,8 +497,9 @@ struct ProComparisonSheet: View {
     @State private var trialEligibleIDs: Set<String> = []
     @State private var showPaywall = false
 
-    private var yearly: Product? {
-        entitlements.product(for: EntitlementStore.ProductID.yearly)
+    /// 比較シートで直接買えるのは買い切り（購入画面の主役）
+    private var lifetime: Product? {
+        entitlements.product(for: EntitlementStore.ProductID.lifetime)
     }
 
     var body: some View {
@@ -525,6 +519,13 @@ struct ProComparisonSheet: View {
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
+
+                    // 無料で書き出せるのが今回で最後なら、次から購入が必要なことを伝える
+                    if FreeExportQuota.isExhausted {
+                        Text("無料で書き出せるのはここまでです。これからも書き出すには OverScore Pro をご利用ください")
+                            .font(.subheadline.weight(.semibold))
+                            .multilineTextAlignment(.center)
+                    }
 
                     purchaseSection
 
@@ -586,11 +587,11 @@ struct ProComparisonSheet: View {
     @ViewBuilder
     private var purchaseSection: some View {
         VStack(spacing: 6) {
-            if let yearly {
+            if let lifetime {
                 Button {
-                    Analytics.paywallPurchaseTapped(productID: yearly.id, trigger: "comparison")
+                    Analytics.paywallPurchaseTapped(productID: lifetime.id, trigger: "comparison")
                     Task {
-                        if await entitlements.purchase(yearly) {
+                        if await entitlements.purchase(lifetime) {
                             finishIfPro()
                         }
                     }
@@ -599,7 +600,7 @@ struct ProComparisonSheet: View {
                         if entitlements.isPurchasing {
                             ProgressView()
                         } else {
-                            Text(ProPricing.purchaseButtonTitle(for: yearly, eligibleIDs: trialEligibleIDs))
+                            Text(ProPricing.purchaseButtonTitle(for: lifetime, eligibleIDs: trialEligibleIDs))
                         }
                     }
                     .font(.headline)
@@ -609,7 +610,7 @@ struct ProComparisonSheet: View {
                 .buttonStyle(.borderedProminent)
                 .disabled(entitlements.isPurchasing)
 
-                Text(String(localized: "年額プラン") + "・" + ProPricing.purchaseCaption(for: yearly, eligibleIDs: trialEligibleIDs))
+                Text(String(localized: "買い切り") + "・" + ProPricing.purchaseCaption(for: lifetime, eligibleIDs: trialEligibleIDs))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -621,7 +622,7 @@ struct ProComparisonSheet: View {
                         .multilineTextAlignment(.center)
                 }
 
-                Button("ほかのプランを見る") { showPaywall = true }
+                Button("年額プラン（1週間無料）など、ほかのプランを見る") { showPaywall = true }
                     .font(.subheadline)
                     .disabled(entitlements.isPurchasing)
             } else if entitlements.isLoadingProducts {

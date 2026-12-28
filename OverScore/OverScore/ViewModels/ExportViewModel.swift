@@ -50,9 +50,11 @@ final class ExportViewModel {
     /// 比較画像つきの Pro 案内を自動で出すタイミングになったら true（表示したら呼び出し元が false に戻す）
     var shouldAutoPresentComparison = false
 
-    /// ウォーターマークありで書き出した回数。この回数目に Pro 案内を自動で出す
-    static let autoPresentComparisonCounts: Set<Int> = [1, 3]
-    private static let watermarkedExportCountKey = "export.watermarkedExportCount"
+    /// 無料の書き出し（FreeExportQuota）の何回目に、Pro 案内を自動で出すか。3回目は無料で書き出せる最後の回
+    static let autoPresentComparisonCounts: Set<Int> = [1, FreeExportQuota.limit]
+
+    /// 最後の書き出しが、無料で書き出せる最後の回だったか
+    private(set) var usedLastFreeExport = false
 
     init(match: Match, isHighlight: Bool = false) {
         self.match = match
@@ -127,6 +129,7 @@ final class ExportViewModel {
         exportedWithWatermark = addWatermark
         watermarkComparison = nil
         shouldAutoPresentComparison = false
+        usedLastFreeExport = false
         ReviewRequester.cancelPendingPrompt()
         startStallWatch()
         Task {
@@ -139,15 +142,26 @@ final class ExportViewModel {
                     fadeTransitions: fadeTransitions
                 )
                 let duration = (try? await AVURLAsset(url: url).load(.duration))?.seconds ?? 0
+                // 無料（ロゴ入り）の書き出しは、成功したときだけ回数に数える
+                let freeExportCount = addWatermark ? FreeExportQuota.recordCompletedExport() : nil
                 Analytics.exportCompleted(
                     isHighlight: isHighlight,
                     watermark: addWatermark,
                     durationSeconds: duration,
+                    freeExportsUsed: freeExportCount.map(String.init) ?? "pro",
                     fallback: exportService.completedFallback?.label,
                     firstError: exportService.diagnostics["firstError"]
                 )
-                if addWatermark {
-                    await prepareWatermarkComparison(exportedURL: url, fadeTransitions: fadeTransitions)
+                if let freeExportCount {
+                    if freeExportCount == FreeExportQuota.limit {
+                        usedLastFreeExport = true
+                        Analytics.exportLimitReached()
+                    }
+                    await prepareWatermarkComparison(
+                        exportedURL: url,
+                        fadeTransitions: fadeTransitions,
+                        freeExportCount: freeExportCount
+                    )
                 }
                 // Pro 案内を自動で出す回は評価ダイアログを重ねない。
                 // 評価ダイアログは、この動画を共有し終えたか写真に保存した後に出す（shareDidFinish・saveToPhotos）
@@ -165,11 +179,7 @@ final class ExportViewModel {
 
     // MARK: - Pro 案内の比較画像
 
-    private func prepareWatermarkComparison(exportedURL: URL, fadeTransitions: Bool) async {
-        let defaults = UserDefaults.standard
-        let count = defaults.integer(forKey: Self.watermarkedExportCountKey) + 1
-        defaults.set(count, forKey: Self.watermarkedExportCountKey)
-
+    private func prepareWatermarkComparison(exportedURL: URL, fadeTransitions: Bool, freeExportCount count: Int) async {
         guard let comparison = await makeWatermarkComparison(exportedURL: exportedURL, fadeTransitions: fadeTransitions),
               exportedURL == exportService.exportedURL else { return }
         watermarkComparison = comparison
