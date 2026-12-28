@@ -3,6 +3,7 @@
 状態: **案**（2026-12-28、ASO担当）。仕様は /mnt/project-files/marketing/model-c-spec.md。
 公開中の文言は、案Cを入れた版の公開まで変えない。その版のメタデータ入力時に、下の「変更後」を貼る。名前・サブタイトル・キーワード・スクショは変えない（無料・料金に触れていない）。
 価格は文言に書かない（App Store が課金アイテムの価格を表示する。米国の価格は未確定）。
+12/28 追記: 買い切りは ¥2,000。2027-01-15 00:00 JST より前に買い切りを購入した人には追加デザイン4種を自動で無料付与（PR 41）、値下げはその後。デザインの1行はこの方針に合わせた。
 
 ## 方針
 
@@ -41,7 +42,7 @@ Pro でできること
 以前に有料版を購入された方、Pro をお持ちの方は、これまでどおりすべての機能をご利用いただけます。これまでに書き出した動画や試合のデータは、そのまま使えます。
 ```
 
-追加デザイン（2.3.0）が公開済みなら、この節の最後に1行足す: `※スコアボードの追加デザイン（LED・Stadium・Neon・Chalk）は Pro とは別売りです。`
+追加デザイン（2.3.0）が公開済みなら、この節の最後に1行足す: `※スコアボードの追加デザイン（LED・Stadium・Neon・Chalk）は Pro とは別売りです。2027年1月15日より前に買い切りを購入された方には、4種すべてを追加料金なしでお付けしています。`
 
 ### 最新情報
 
@@ -83,7 +84,7 @@ With Pro:
 * If you bought the paid version of OverScore or already have Pro, nothing changes. Videos you've exported and your match data stay as they are.
 ```
 
-If 2.3.0 is live, add: `* The extra scoreboard designs (LED, Stadium, Neon, Chalk) are sold separately from Pro.`
+If 2.3.0 is live, add: `* The extra scoreboard designs (LED, Stadium, Neon, Chalk) are sold separately from Pro. If you bought the one-time Pro before January 15, 2027, all four designs are included at no extra cost.`
 
 ### What's New
 
@@ -123,7 +124,9 @@ Pro로 할 수 있는 것
 이전에 유료 버전을 구매하신 분, Pro를 이용 중인 분은 지금처럼 모든 기능을 이용하실 수 있습니다. 지금까지 내보낸 영상과 경기 데이터도 그대로 사용할 수 있습니다.
 ```
 
-### 이번 버전의 새로운 기능
+#추가 디자인(2.3.0)이 공개되어 있으면 이 단락 끝에 추가: `※ 스코어보드 추가 디자인(LED·Stadium·Neon·Chalk)은 Pro와 별도로 판매됩니다. 2027년 1월 15일 이전에 평생 이용권을 구매하신 분께는 4종 모두 추가 요금 없이 제공됩니다.`
+
+## 이번 버전의 새로운 기능
 
 ```
 • 영상 내보내기를 3회까지 무료로 체험할 수 있게 되었습니다. 4회째부터는 OverScore Pro(1회 구매)로 무제한 내보낼 수 있습니다
@@ -160,6 +163,8 @@ Con Pro:
 - Futuras funciones Pro
 * Si compraste la versión de pago de OverScore o ya tienes Pro, no cambia nada. Los videos que ya exportaste y los datos de tus partidos se mantienen.
 ```
+
+Si la 2.3.0 ya está publicada, añadir al final: `* Los diseños de marcador adicionales (LED, Stadium, Neon, Chalk) se venden por separado de Pro. Si compraste Pro de pago único antes del 15 de enero de 2027, los cuatro diseños están incluidos sin coste adicional.`
 
 ### Novedades
 
@@ -198,6 +203,8 @@ Mit Pro:
 - Künftige Pro-Funktionen
 * Wenn Sie die frühere Bezahlversion gekauft haben oder Pro bereits besitzen, ändert sich nichts. Bereits exportierte Videos und Ihre Spieldaten bleiben erhalten.
 ```
+
+Falls 2.3.0 veröffentlicht ist, am Ende ergänzen: `* Die zusätzlichen Anzeigetafel-Designs (LED, Stadium, Neon, Chalk) sind separat von Pro erhältlich. Wenn Sie Pro als Einmalkauf vor dem 15. Januar 2027 gekauft haben, sind alle vier Designs ohne Aufpreis enthalten.`
 
 ### Neuerungen
 
