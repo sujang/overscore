@@ -75,6 +75,8 @@ final class EntitlementStore {
     private(set) var purchasedProductIDs: Set<String> = []
     private(set) var isLegacyPurchaser = false
     private(set) var isLoadingProducts = false
+    /// すべての商品情報を読み込めたか
+    @ObservationIgnored private var hasLoadedAllProducts = false
     private(set) var isPurchasing = false
     var errorMessage: String?
 
@@ -175,13 +177,15 @@ final class EntitlementStore {
 
     // MARK: - Products
 
+    /// 商品情報を読み込む。一部の商品しか返ってこなかったとき（公開直後など）は、次に呼ばれたときに取り直す
     func loadProducts() async {
-        guard products.isEmpty || designProducts.isEmpty, !isLoadingProducts else { return }
+        guard !hasLoadedAllProducts, !isLoadingProducts else { return }
         isLoadingProducts = true
         defer { isLoadingProducts = false }
 
         do {
             let loaded = try await Product.products(for: ProductID.all)
+            hasLoadedAllProducts = Set(loaded.map(\.id)).isSuperset(of: ProductID.all)
             // 表示順は ProductID.pro に揃える
             products = ProductID.pro.compactMap { id in loaded.first { $0.id == id } }
             designProducts = DesignCatalog.productIDs.compactMap { id in loaded.first { $0.id == id } }
