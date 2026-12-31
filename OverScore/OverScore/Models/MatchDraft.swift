@@ -47,6 +47,12 @@ enum MatchDraftStore {
         return try? JSONDecoder().decode(MatchDraft.self, from: data)
     }
 
+    /// 下書きが使っている動画のファイル名。下書きがなければ空、あるのに読み取れなければ nil。
+    static func referencedVideoFileNames() -> Set<String>? {
+        guard UserDefaults.standard.object(forKey: key) != nil else { return [] }
+        return load().map { Set($0.videos.map(\.fileName)) }
+    }
+
     /// 保存する。入力が空なら下書き自体を消す。
     static func save(_ draft: MatchDraft) {
         guard !draft.isEmpty, let data = try? JSONEncoder().encode(draft) else {
