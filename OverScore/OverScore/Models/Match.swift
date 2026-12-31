@@ -87,6 +87,33 @@ final class Match {
         }
     }
 
+    /// この試合が使っている動画のファイル名。1つでも読み取れなければ nil。
+    ///
+    /// `videoURLs` は解決できないブックマークを黙って除くため、削除してよいかの判定には使えない。
+    /// ここでは解決に失敗しても、ブックマークに記録されたファイル名を使う。
+    var referencedVideoFileNames: Set<String>? {
+        var bookmarks: [Data] = []
+        if let data = videoBookmarksData {
+            guard let decoded = try? JSONDecoder().decode([Data].self, from: data) else { return nil }
+            bookmarks = decoded
+        }
+        if let videoBookmark { bookmarks.append(videoBookmark) }
+
+        var names = Set<String>()
+        for bookmark in bookmarks {
+            var isStale = false
+            let resolvedName = (try? URL(
+                resolvingBookmarkData: bookmark,
+                bookmarkDataIsStale: &isStale
+            ))?.lastPathComponent
+            let recordedName = URL.resourceValues(forKeys: [.nameKey], fromBookmarkData: bookmark)?.name
+            let found = [resolvedName, recordedName].compactMap { $0 }
+            guard !found.isEmpty else { return nil }
+            names.formUnion(found)
+        }
+        return names
+    }
+
     var timerSegments: [TimerSegment] {
         get {
             if let data = timerSegmentsData,

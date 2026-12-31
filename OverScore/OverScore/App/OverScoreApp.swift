@@ -37,31 +37,26 @@ struct OverScoreApp: App {
         // エクスポート一時ファイルを削除
         VideoImportService.cleanupTempExportFiles()
 
-        // 孤立した動画ファイルを削除
+        // 孤立した動画ファイルを削除。
+        // 使用中の動画を1つでも特定できないときは、使用中の動画を消さないよう何も削除しない
         let context = ModelContext(container)
-        let referencedURLs = collectReferencedVideoURLs(context: context)
-        VideoImportService.cleanupOrphanedVideos(referencedURLs: referencedURLs)
+        if let referencedNames = collectReferencedVideoFileNames(context: context) {
+            VideoImportService.cleanupOrphanedVideos(referencedFileNames: referencedNames)
+        }
 
         // 既存の試合からチームプリセットを作成（初回のみ）
         TeamPresetStore.backfillIfNeeded(from: (try? context.fetch(FetchDescriptor<Match>())) ?? [])
     }
 
-    private func collectReferencedVideoURLs(context: ModelContext) -> Set<URL> {
-        var urls = Set<URL>()
-        do {
-            let matches = try context.fetch(FetchDescriptor<Match>())
-            for match in matches {
-                for url in match.videoURLs {
-                    urls.insert(url)
-                }
-            }
-        } catch {
-            // フェッチ失敗時は安全のため何も削除しない
+    /// 試合と下書きが使っている動画のファイル名。すべてを特定できなければ nil。
+    private func collectReferencedVideoFileNames(context: ModelContext) -> Set<String>? {
+        guard let matches = try? context.fetch(FetchDescriptor<Match>()),
+              // 入力途中の新規試合（下書き）が取り込んだ動画も残す
+              var names = MatchDraftStore.referencedVideoFileNames() else { return nil }
+        for match in matches {
+            guard let matchNames = match.referencedVideoFileNames else { return nil }
+            names.formUnion(matchNames)
         }
-        // 入力途中の新規試合（下書き）が取り込んだ動画も残す
-        if let draft = MatchDraftStore.load() {
-            urls.formUnion(draft.videoURLs)
-        }
-        return urls
+        return names
     }
 }
