@@ -115,8 +115,12 @@ struct VideoImportService {
         }
     }
 
-    /// Documents/Videos/ 内の孤立ファイル（どのMatchからも参照されていない）を削除
-    static func cleanupOrphanedVideos(referencedURLs: Set<URL>) {
+    /// Documents/Videos/ 内の孤立ファイル（どの試合・下書きからも参照されていない）を削除する。
+    ///
+    /// 使用中のファイル名をすべて特定できたときだけ呼ぶこと。漏れがあると使用中の動画を消してしまう。
+    /// 端末では同じファイルのパスが /var と /private/var の2通りになり、アプリの更新でも変わるため、
+    /// パスではなくファイル名で比較する。
+    static func cleanupOrphanedVideos(referencedFileNames: Set<String>) {
         let fileManager = FileManager.default
         let documentsDir = fileManager.urls(for: .documentDirectory, in: .userDomainMask).first!
         let videosDir = documentsDir.appendingPathComponent("Videos", isDirectory: true)
@@ -126,20 +130,9 @@ struct VideoImportService {
             includingPropertiesForKeys: nil
         ) else { return }
 
-        // 端末では /var が /private/var へのシンボリックリンクで、contentsOfDirectory や
-        // ブックマークの解決は /private/var 側、自前で組み立てた URL は /var 側になる。
-        // URL のまま比較すると同じファイルを別物と判定して消してしまうため、実パスで比較する。
-        let referencedPaths = Set(referencedURLs.map(canonicalPath))
-        for file in files {
-            if !referencedPaths.contains(canonicalPath(file)) {
-                try? fileManager.removeItem(at: file)
-            }
+        for file in files where !referencedFileNames.contains(file.lastPathComponent) {
+            try? fileManager.removeItem(at: file)
         }
-    }
-
-    /// シンボリックリンクを解決した比較用のパス
-    static func canonicalPath(_ url: URL) -> String {
-        url.resolvingSymlinksInPath().standardizedFileURL.path
     }
 
     /// /tmp/ 内の OverScore が作った一時ファイルを削除する。
