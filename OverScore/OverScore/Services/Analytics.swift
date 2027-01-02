@@ -10,7 +10,7 @@ import TelemetryDeck
 /// - 手動: 新規試合の入力（スポーツ選択・最初の動画の取り込み）、試合作成、書き出し完了・失敗、写真への保存、共有のタップ・共有の完了、
 ///   評価のお願い、購入画面の表示・プラン選択・購入ボタンのタップ・購入せずに閉じた、比較シートで無料のまま続けた、購入完了、
 ///   別売りデザインのプレビュー・購入画面の表示・購入
-/// - 全シグナルに Pro かどうかと、アプリ内 A/B 実験の割り当て（Experiment）を付ける
+/// - 全シグナルに Pro かどうかを付ける（A/B 実験 paywallV3・onboardingV1 は課金方法の見直しで終了し、割り当ては送らない）
 ///
 /// 再生・シーク・得点入力のように1回の利用で何度も起きる操作は送らないこと。
 ///
@@ -44,8 +44,6 @@ enum Analytics {
 
     /// アプリ起動時（App.init）に呼ぶ
     static func start() {
-        // 実験の割り当ては計測のオン・オフに関係なく起動時に確定する（表示の切り替えに使うため）
-        Experiment.assignAll()
         guard !appID.isEmpty, !isOptedOut else { return }
         if let config {
             config.analyticsDisabled = false
@@ -57,12 +55,7 @@ enum Analytics {
         // ダッシュボードで Test Mode をオンにすると見られる
         config.testMode = isTestBuild
         config.defaultParameters = {
-            var parameters = ["isPro": UserDefaults.standard.bool(forKey: isProKey) ? "true" : "false"]
-            // A/B 実験の割り当て。これがないと実験の群を分けて集計できない
-            for experiment in Experiment.allCases {
-                parameters[experiment.rawValue] = experiment.storedVariant?.rawValue ?? "none"
-            }
-            return parameters
+            ["isPro": UserDefaults.standard.bool(forKey: isProKey) ? "true" : "false"]
         }
         TelemetryDeck.initialize(config: config)
         self.config = config
@@ -126,6 +119,7 @@ enum Analytics {
         isHighlight: Bool,
         watermark: Bool,
         durationSeconds: Double,
+        freeExportsUsed: String,
         fallback: String? = nil,
         firstError: String? = nil
     ) {
@@ -134,6 +128,8 @@ enum Analytics {
             "watermark": watermark ? "true" : "false",
             // 細かい値はばらつくだけなので分単位に丸める
             "durationMinutes": String(Int((durationSeconds / 60).rounded())),
+            // 無料の書き出しを何回使ったか（1〜）。Pro は "pro"
+            "freeExportsUsed": freeExportsUsed,
         ]
         if let fallback { parameters["fallback"] = fallback }
         if let firstError { parameters["firstError"] = firstError }
@@ -141,6 +137,11 @@ enum Analytics {
     }
 
     /// - Parameter details: 書き出しの条件（VideoExportService.diagnostics）と、失敗の理由（error）
+    /// 無料で書き出せる最後の回（3回目）の書き出しが終わったとき
+    static func exportLimitReached() {
+        signal("Export.limitReached", ["limit": String(FreeExportQuota.limit)])
+    }
+
     static func exportFailed(isHighlight: Bool, details: [String: String] = [:]) {
         var parameters = details
         parameters["content"] = isHighlight ? "highlight" : "fullMatch"
@@ -235,44 +236,5 @@ enum Analytics {
     static func purchaseCompleted(_ transaction: StoreKit.Transaction) {
         guard isRunning else { return }
         TelemetryDeck.purchaseCompleted(transaction: transaction)
-    }
-}
-
-// MARK: - アプリ内の A/B 実験
-
-/// アプリ内の A/B 実験。インストールごとに A・B を乱数で決めて保存し、全シグナルに載せる。
-/// 計画と判定基準はリポジトリの experiments/conversion/ を参照。
-/// 計測をオフにしたユーザーにも割り当てる（表示の切り替えは計測と関係なく行う）。
-enum Experiment: String, CaseIterable {
-    /// 書き出し後の比較シートを、完了直後ではなく最初の共有・保存のタップ時に出す（B）
-    case paywallV3 = "expPaywallV3"
-    /// 試合が0件の一覧に、仕上がりの見本と3ステップを出す（B）
-    case onboardingV1 = "expOnboardingV1"
-
-    enum Variant: String {
-        case a = "A"
-        case b = "B"
-    }
-
-    private var storageKey: String { "experiment.\(rawValue)" }
-
-    /// 保存済みの割り当て。defaultParameters（別スレッド）からも読むので UserDefaults だけを使う
-    var storedVariant: Variant? {
-        UserDefaults.standard.string(forKey: storageKey).flatMap(Variant.init(rawValue:))
-    }
-
-    /// 割り当て（まだなければ決める）
-    var variant: Variant {
-        if let storedVariant { return storedVariant }
-        let assigned: Variant = Bool.random() ? .a : .b
-        UserDefaults.standard.set(assigned.rawValue, forKey: storageKey)
-        return assigned
-    }
-
-    var isB: Bool { variant == .b }
-
-    /// 起動時に全実験の割り当てを確定する
-    static func assignAll() {
-        for experiment in allCases { _ = experiment.variant }
     }
 }

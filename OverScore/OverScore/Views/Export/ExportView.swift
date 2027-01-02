@@ -17,8 +17,12 @@ struct ExportView: View {
     @State private var comparisonSheetAction: ProComparisonSheet.ContinueAction?
     /// 比較シートで「今はこのまま◯◯」を選んだとき、シートを閉じた後に続ける操作
     @State private var actionAfterComparison: ProComparisonSheet.ContinueAction?
-    /// 実験 paywallV3 の B: 比較シートを自動で出す回で、まだ出していない（最初の共有・保存のタップで出す）
+    /// 比較シートを自動で出す回で、まだ出していない（最初の共有・保存のタップで出す）
     @State private var comparisonPendingUntilShareOrSave = false
+    /// 無料の書き出しを使い切ったときの購入画面
+    @State private var showExportLimitPaywall = false
+    /// 無料の書き出しの上限で止めた書き出し。Pro になったら購入画面を閉じた後に始める
+    @State private var exportAfterLimitPaywall: ExportViewModel?
     /// 別売りデザインの購入画面
     @State private var showDesignPurchase = false
     /// 購入画面を閉じた後に始める書き出し
@@ -46,6 +50,20 @@ struct ExportView: View {
     }
 
     private func startExport(vm: ExportViewModel, addWatermark: Bool) {
+        // 無料版は、成功した書き出しが FreeExportQuota.limit 回に達したら購入を求める
+        if addWatermark && !entitlements.isPro && FreeExportQuota.isExhausted {
+            Task {
+                // 有料版の購入者特典を起動直後に判定しきれていない場合に備えて、止める前に確かめ直す
+                await entitlements.refreshLegacyPurchase()
+                if entitlements.isPro {
+                    startExport(vm: vm, addWatermark: false)
+                } else {
+                    exportAfterLimitPaywall = vm
+                    showExportLimitPaywall = true
+                }
+            }
+            return
+        }
         if needsDesignPurchase {
             exportAfterDesignPurchase = (vm, addWatermark)
             useStandardTheme = false
@@ -94,6 +112,16 @@ struct ExportView: View {
         .sheet(isPresented: $showPaywall) {
             ProPaywallView(trigger: .watermark)
         }
+        .sheet(isPresented: $showExportLimitPaywall, onDismiss: {
+            // Pro になっていれば、止めていた書き出しをロゴなしで始める。何もせず閉じたら元の画面のまま
+            guard let vm = exportAfterLimitPaywall else { return }
+            exportAfterLimitPaywall = nil
+            if entitlements.isPro {
+                startExport(vm: vm, addWatermark: false)
+            }
+        }) {
+            ProPaywallView(trigger: .exportLimit)
+        }
         .sheet(isPresented: $showDesignPurchase, onDismiss: designPurchaseDidClose) {
             DesignPurchaseSheet(theme: match.scoreboardStyle.theme, trigger: .export) {
                 useStandardTheme = true
@@ -140,6 +168,10 @@ struct ExportView: View {
                     Divider()
                     noLogoToggleRow
                     Divider()
+                    if !entitlements.isPro {
+                        summaryRow(label: String(localized: "無料の書き出し"), value: freeExportsLeftText)
+                        Divider()
+                    }
                     if hasTransitions {
                         Toggle(isOn: $fadeTransitions) {
                             Text(isHighlight ? String(localized: "場面の切り替わりをフェード") : String(localized: "動画の切り替わりをフェード"))
@@ -179,6 +211,14 @@ struct ExportView: View {
         .task(id: outputOptions) { await vm.loadOutputPreview(options: outputOptions) }
     }
 
+    /// 「あと2回」「使い切りました」
+    private var freeExportsLeftText: String {
+        let remaining = FreeExportQuota.remaining
+        return remaining > 0
+            ? String(localized: "あと\(remaining)回")
+            : String(localized: "使い切りました（次は Pro が必要です）")
+    }
+
     /// 「ロゴを入れない（Pro）」。無料版でオンにしようとすると購入画面を開く。
     /// Pro になれば addWatermark が変わるので、その場でオンに切り替わる
     private var noLogoToggleRow: some View {
@@ -213,13 +253,13 @@ struct ExportView: View {
         comparisonSheetAction = continueAction
     }
 
-    /// 比較シートを自動で出す（A は完了直後、B は最初の共有・保存のタップ時）。出した日は評価のお願いを出さない
+    /// 比較シートを自動で出す（最初の共有・保存のタップ時）。出した日は評価のお願いを出さない
     private func autoPresentComparison(continueAction: ProComparisonSheet.ContinueAction) {
         presentComparison(continueAction: continueAction)
         ReviewRequester.upsellDidAutoPresent()
     }
 
-    /// 実験 paywallV3 の B で、共有・保存の前に比較シートを挟むか
+    /// 共有・保存の前に比較シートを挟むか
     private func shouldPresentComparisonBeforeShareOrSave(vm: ExportViewModel) -> Bool {
         comparisonPendingUntilShareOrSave && !entitlements.isPro && vm.watermarkComparison != nil
     }
@@ -240,6 +280,16 @@ struct ExportView: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
+            // 残りの無料の書き出し。3回目（最後）のときは、次から購入が必要なことをはっきり伝える
+            if vm.usedLastFreeExport || FreeExportQuota.isExhausted {
+                Text("無料で書き出せるのはここまでです。これからも書き出すには OverScore Pro をご利用ください")
+                    .font(.caption.weight(.semibold))
+                    .multilineTextAlignment(.center)
+            } else {
+                Text("無料の書き出し：あと\(FreeExportQuota.remaining)回")
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
             Button {
                 player?.pause()
                 // 比較画像ができていれば、ロゴあり・なしを並べた案内を出す
@@ -351,17 +401,13 @@ struct ExportView: View {
                 )
             }
         }
-        // 無料版の書き出しの1回目・3回目は、比較つきの Pro 案内を自動で出す。
-        // 実験 paywallV3 の A は完了直後、B は最初に「共有」か「写真に保存」を押したとき
+        // 無料の書き出しの1回目・3回目は、比較つきの Pro 案内を、最初に「共有」か「写真に保存」を押したときに出す
+        // （実験 paywallV3 の B を採用。experiments/conversion/2026-12-15_paywall_v3.md）
         .onChange(of: vm.shouldAutoPresentComparison) { _, shouldPresent in
             guard shouldPresent else { return }
             vm.shouldAutoPresentComparison = false
             guard !entitlements.isPro && vm.exportedURL != nil else { return }
-            if Experiment.paywallV3.isB {
-                comparisonPendingUntilShareOrSave = true
-            } else {
-                autoPresentComparison(continueAction: .save)
-            }
+            comparisonPendingUntilShareOrSave = true
         }
     }
 

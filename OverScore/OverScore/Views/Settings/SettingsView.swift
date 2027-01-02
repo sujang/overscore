@@ -105,6 +105,10 @@ struct SettingsView: View {
                 get: { entitlements.debugForceLegacy },
                 set: { entitlements.debugForceLegacy = $0 }
             ))
+            LabeledContent("無料の書き出し（使用済み）", value: "\(FreeExportQuota.usedCount) / \(FreeExportQuota.limit)")
+            Button("無料の書き出し回数を0に戻す") {
+                FreeExportQuota.reset()
+            }
         }
     }
     #endif

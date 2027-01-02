@@ -16,15 +16,17 @@ How to test the core features:
 6. Tap "Done", then "Export" to write the video.
 
 In-App Purchases (OverScore Pro):
-- The app is free. OverScore Pro is offered as an auto-renewing subscription (monthly / yearly, same subscription group) and as a non-consumable lifetime purchase.
+- The app is free to download. Free users can complete 3 exports (with a small "OverScore" logo). From the 4th export, OverScore Pro is required. Recording scores, previews and highlight editing stay unlimited.
+- OverScore Pro is offered mainly as a non-consumable lifetime purchase, and also as an auto-renewing yearly subscription. The monthly subscription is no longer shown in the app, but stays on sale so existing subscribers keep their access.
   - com.sujang.overscore.pro.monthly
   - com.sujang.overscore.pro.yearly (1-week free trial for new subscribers)
   - com.sujang.overscore.pro.lifetime
 - Pro removes the watermark from exported videos, lets users adjust the highlight clip length, and removes the limit of 3 highlight markers per match.
 - Where to find the purchase screen:
+  - Start a 4th export as a free user: the purchase screen opens instead of exporting (the remaining free exports are shown on the export confirmation screen)
   - Settings (gear icon on the match list) > "Upgrade to Pro"
   - Export confirmation screen > turn on "Remove logo (PRO)"
-  - After an export finishes > "Remove watermark with Pro" (a comparison sheet is also shown automatically after the 1st and 3rd export)
+  - After an export finishes > "Remove watermark with Pro" (after the 1st and 3rd free export, a comparison sheet is also shown when the user first taps "Share" or "Save to Photos")
 - "Restore Purchases" is available on the purchase screen and in Settings.
 - Users who bought the app while it was a paid app get Pro for free. This is determined from AppTransaction.originalAppVersion, so in the review/sandbox environment the app behaves as a new free user and the purchase screen is shown normally.
 
@@ -33,9 +35,10 @@ Network: the app only connects to the App Store for in-app purchases. Everything
 
 ### 日本語訳（確認用）
 
-- アプリは無料。OverScore Pro は自動更新サブスクリプション（月額・年額、同じサブスクリプショングループ）と、買い切り（非消耗型）で提供
+- アプリのダウンロードは無料。無料で書き出せるのは3回まで（ロゴ入り）。4回目から OverScore Pro が必要。スコアの記録・プレビュー・ハイライトの編集は無制限
+- OverScore Pro は買い切り（非消耗型）が主で、年額の自動更新サブスクリプションも提供。月額はアプリに表示しないが、契約中の人が使い続けられるよう販売は続ける
 - Pro の内容: 書き出し動画のウォーターマークなし、ハイライトの切り出す長さの調整、マーカーの上限（1試合3個）解除
-- 購入画面の場所: 設定（試合一覧の歯車）>「Pro にアップグレード」、エクスポート確認画面 >「ロゴを入れない（PRO）」をオン、書き出し完了後 >「Pro でウォーターマークを消す」（1回目・3回目の書き出し後は比較シートを自動表示）
+- 購入画面の場所: 無料ユーザーが4回目の書き出しを始める（書き出さずに購入画面を出す。残りの無料回数はエクスポート確認画面に表示）、設定（試合一覧の歯車）>「Pro にアップグレード」、エクスポート確認画面 >「ロゴを入れない（PRO）」をオン、書き出し完了後 >「Pro でウォーターマークを消す」（無料の1回目・3回目の書き出し後は、最初に「共有」か「写真に保存」を押したときに比較シートを表示）
 - 「購入を復元」は購入画面と設定画面にある
 - 有料版の購入者は `AppTransaction.originalAppVersion` で判定して Pro を付与する。審査・サンドボックスでは originalAppVersion が "1.0" になるため、新規の無料ユーザーとして動く
 
